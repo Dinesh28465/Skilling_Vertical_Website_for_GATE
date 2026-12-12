@@ -70,6 +70,9 @@ jobs:
             git push origin HEAD:main
           fi
 
+      - name: Stamp a version on the site's files so browsers fetch the new ones
+        run: sed -i "s/__V__/${GITHUB_SHA::8}/g" site/index.html
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

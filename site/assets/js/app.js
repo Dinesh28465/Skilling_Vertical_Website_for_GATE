@@ -49,7 +49,10 @@
 
   /* ---------- lazy data ---------- */
   const loading = {};
-  const loadScript = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
+  /* every deploy stamps a version on the files (see pages.yml), so browsers never mix old and new ones */
+  const AV = ((document.querySelector('meta[name=asset-version]') || {}).content || '').replace('__V__', '');
+  const ver = src => AV ? `${src}${src.includes('?') ? '&' : '?'}v=${AV}` : src;
+  const loadScript = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = ver(src); el.onload = res; el.onerror = rej; document.head.appendChild(el); });
   function loadContent(sid) {
     if (window.GATE_CONTENT && window.GATE_CONTENT[sid]) return Promise.resolve(window.GATE_CONTENT[sid]);
     return loading[sid] || (loading[sid] = loadScript(`assets/data/content-${sid}.js`).then(() => window.GATE_CONTENT[sid]));
@@ -878,7 +881,7 @@
       cloud.onChange(onAuth);
     }, { once: true });
     const s = document.createElement('script');
-    s.type = 'module'; s.src = 'assets/js/cloud.js'; s.onerror = fail;
+    s.type = 'module'; s.src = ver('assets/js/cloud.js'); s.onerror = fail;
     document.head.appendChild(s);
     setTimeout(fail, 20000);
   }
