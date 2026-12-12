@@ -3,7 +3,7 @@
 A free, all-in-one resource website for GATE EC aspirants. It has topic-wise guides written by TAs that link to NPTEL
 lectures, textbooks, notes and practice, plus a personalised week-by-week study planner.
 
-**Live site:** see the link under *About* (top right of this page) or the *Deployments* section.
+**Live site:** https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/
 
 ## Editing on GitHub (nothing to install)
 
