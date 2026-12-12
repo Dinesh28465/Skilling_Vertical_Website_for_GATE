@@ -35,7 +35,8 @@
   };
   let done = store.get('gatehub.done.v1', {});
   const isDone = (s, t) => !!done[s + '/' + t];
-  function setDone(s, t, v) { if (v) done[s + '/' + t] = 1; else delete done[s + '/' + t]; store.set('gatehub.done.v1', done); }
+  function setDone(s, t, v) { if (v) done[s + '/' + t] = 1; else delete done[s + '/' + t]; store.set('gatehub.done.v1', done); localChanged(); }
+  function savePlan(p) { store.set('gatehub.plan.v1', p); store.set('gatehub.planAt', Date.now()); localChanged(); }
   const subjectProgress = s => { const ts = study(s); const d = ts.filter(t => isDone(s.id, t.id)).length; return { d, n: ts.length, p: ts.length ? d / ts.length : 0 }; };
 
   /* ---------- dates ---------- */
@@ -91,10 +92,12 @@
     const hpw = Math.max(1, Number(inp.hpw));
     const cap = studyWeeks * hpw;
     const subs = M.filter(s => inp.include[s.id] !== false);
+    const excl = new Set(inp.excl || []);   /* topics already ticked when the plan was made */
     const items = {}, needBy = {};
     subs.forEach(s => {
       const f = (LEVELS[inp.levels[s.id]] || LEVELS[1]).f;
-      const list = s.topics.filter(t => !t.ref && t.hours > 0 && (inp.optional || !t.opt) && !(inp.skipDone && isDone(s.id, t.id)));
+      const skipped = k => inp.excl ? excl.has(k) : isDone(s.id, k.split('/')[1]);
+      const list = s.topics.filter(t => !t.ref && t.hours > 0 && (inp.optional || !t.opt) && !(inp.skipDone && skipped(s.id + '/' + t.id)));
       items[s.id] = list.map(t => ({ sid: s.id, tid: t.id, title: t.title, need: t.hours * f, week: t.week || 0, ci: t.ci }));
       needBy[s.id] = items[s.id].reduce((a, x) => a + x.need, 0);
     });
@@ -242,7 +245,7 @@
       <div class="steps">
         <div class="step glass">${ic('book')}<h3>Open a topic</h3><p>Each topic lists what to watch, read and practise, with a note on why it's useful. Click a row to go to the source.</p></div>
         <div class="step glass">${ic('cal')}<h3>Plan your weeks</h3><p>Set your hours per week and how well you know each subject. You get a week-by-week plan up to the exam, with revision weeks at the end.</p></div>
-        <div class="step glass">${ic('check')}<h3>Tick as you go</h3><p>Mark topics done on the topic page or in the plan. Progress is saved in this browser only.</p></div>
+        <div class="step glass">${ic('check')}<h3>Tick as you go</h3><p>Mark topics done on the topic page or in the plan. Progress saves in this browser, and in your account if you <a href="#account">sign in</a>.</p></div>
       </div>
     </section>
 
@@ -309,6 +312,7 @@
           <div class="tagline"><span class="chip">≈ ${s.marks} marks in GATE</span><span class="chip">${ic('clock')} ~${s.hours} h from scratch</span><span class="chip">${study(s).length} topics</span><span class="chip">${ic('ext')} ${linkCount(s)} direct links</span></div>
           <div class="row">
             ${first ? `<a class="btn primary" href="${tHref(s.id, first.id)}">Start with ${esc(first.title.length > 34 ? first.title.slice(0, 32) + '…' : first.title)} ${ic('right')}</a>` : ''}
+            ${s.pqs ? `<a class="btn" href="${esc(s.pqs)}" target="_blank" rel="noopener">${ic('target')} Past GATE questions</a>` : ''}
             ${SITE.guides ? `<a class="btn" href="${esc(s.guide)}" target="_blank" rel="noopener">${ic('down')} Full guide (PDF)</a>` : ''}
           </div>
           ${credits.length ? `<p class="credit">Prepared by the ${esc(s.short)} TA team. ${credits.map(c => esc(c.replace(/^members:\s*/i, ''))).join(' · ')}</p>` : ''}
@@ -338,6 +342,11 @@
           </div>
           <div class="row">
             <button class="btn done-btn" type="button" id="doneBtn" aria-pressed="${d}">${ic('check')} <span>${d ? 'Done' : 'Mark as done'}</span></button>
+            ${t.pq ? `<a class="btn" href="${esc(t.pq)}" target="_blank" rel="noopener">${ic('target')} Past GATE questions</a>` : ''}
+          </div>
+          <div class="row tools">
+            <button class="btn ghost small" type="button" id="shareBtn">${ic('link')} Share this topic</button>
+            <a class="btn ghost small" href="#feedback" id="reportBtn">${ic('flag')} Report a problem</a>
             ${SITE.guides ? `<a class="btn ghost small" href="${esc(s.guide)}" target="_blank" rel="noopener">${ic('down')} Full ${esc(s.short)} guide</a>` : ''}
           </div>
         </section>
@@ -358,6 +367,16 @@
       const lc = $('#linkCount');
       if (lc) lc.innerHTML = `${ic('ext')} ${direct} direct link${direct === 1 ? '' : 's'}${searches ? ` · ${searches} search` : ''}`;
     }).catch(() => { const b = $('#topicBody'); if (b) b.innerHTML = '<p>Could not load this subject. Check your connection and reload.</p>'; });
+    const s = SUB[sid], t = s.topics.find(x => x.id === tid);
+    const rep = $('#reportBtn');
+    if (rep) rep.addEventListener('click', () => { try { sessionStorage.setItem('gatehub.reportPage', `${s.name} › ${t.title} (#t-${sid}--${tid})`); } catch (e) { /* ignore */ } });
+    const sh = $('#shareBtn');
+    if (sh) sh.addEventListener('click', async () => {
+      const url = (SITE.url || location.href.split('#')[0]) + `topics/${sid}/${tid}.html`;
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: `${t.title}: GATE EC resources`, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(url); toast('Link copied. It opens a page with this topic\u2019s resources.'); }
+      catch (e) { toast(url, 8000); }
+    });
     const btn = $('#doneBtn');
     if (btn) btn.addEventListener('click', () => {
       const v = !isDone(sid, tid);
@@ -389,6 +408,7 @@
     const inp = loadInputs();
     if (inp && !editing) return vPlan(inp);
     draft = inp || defaults();
+    delete draft.excl;
     const segL = s => `<div class="seg" role="group" aria-label="${esc(s.name)} knowledge">${LEVELS.map((l, i) => `<button type="button" data-lvl="${s.id}" data-v="${i}" aria-pressed="${draft.levels[s.id] === i}" title="${l.hint}">${l.label}</button>`).join('')}<button type="button" data-skip="${s.id}" aria-pressed="${draft.include[s.id] === false}" title="Leave this subject out">Skip</button></div>`;
     return `<div class="plan-grid">
       <div class="pane">
@@ -458,7 +478,7 @@
       const plan = computePlan(draft);
       $('#planSummary').innerHTML = summaryHTML(plan);
       const mk = $('#makePlan');
-      if (mk) mk.addEventListener('click', () => { if (plan.error) return; store.set('gatehub.plan.v1', draft); editing = false; render(); window.scrollTo(0, 0); });
+      if (mk) mk.addEventListener('click', () => { if (plan.error) return; draft.excl = draft.skipDone ? Object.keys(done) : []; savePlan(draft); editing = false; render(); window.scrollTo(0, 0); });
       const cc = $('#cancelEdit');
       if (cc) cc.addEventListener('click', () => { editing = false; render(); });
     };
@@ -532,6 +552,8 @@
           <span class="right">${w.revision ? '' : `<span class="chip">${ic('clock')} ${fmtH(w.hours)}</span>`}</span></div>${body}</section>`;
     }).join('');
     const nowWeek = plan.weeks.find(w => t >= w.start && t <= w.end);
+    const behind = plan.weeks.filter(w => w.end < t).reduce((a, w) => a + LANES.reduce((b, [k]) => b + w.lanes[k].filter(x => !isDone(x.sid, x.tid)).length, 0), 0);
+    const canCatch = behind > 0 && daysTo(dayStr(plan.exam)) >= 7;
     return `
       <section class="head-card glass">
         <div class="plan-head">
@@ -540,7 +562,8 @@
           <div class="row no-print">
             ${nowWeek ? `<a class="btn small" href="#planner" id="jumpNow">${ic('target')} This week</a>` : ''}
             <button class="btn small" type="button" id="editPlan">${ic('edit')} Edit inputs</button>
-            ${inFrame ? '' : `<button class="btn small" type="button" id="printPlan">${ic('down')} Print or save as PDF</button>`}
+            ${inFrame ? '' : `<button class="btn small" type="button" id="icsPlan">${ic('cal')} Add to calendar</button>
+            <button class="btn small" type="button" id="printPlan">${ic('down')} Print or save as PDF</button>`}
           </div>
         </div>
         <div class="kpis">
@@ -551,11 +574,47 @@
         </div>
         <div style="margin-top:16px"><div class="row" style="justify-content:space-between;font-size:14px"><span id="planCount">${doneN} of ${keys.size} planned topics done</span><span class="muted">${plan.ratio < 1 ? `Some topics are a quick pass (${Math.round(plan.ratio * 100)}% of the ideal time)` : 'Every topic gets its full time'}</span></div>
           <div class="bar" style="margin-top:6px;height:10px"><i id="planBar" style="width:${keys.size ? doneN / keys.size * 100 : 0}%"></i></div></div>
+        ${canCatch ? `<div class="catch no-print"><div><b>${behind} topic${behind === 1 ? '' : 's'} from past weeks ${behind === 1 ? 'isn\u2019t' : 'aren\u2019t'} ticked yet.</b> Catch up spreads everything you haven\u2019t ticked across the weeks from today to the exam, with the same settings.</div><button class="btn small primary" type="button" id="catchUp">${ic('spark')} Catch up</button></div>` : ''}
       </section>
       <div class="weeks">${weeks}</div>`;
   }
 
+  function icsText(plan) {
+    const ex = v => String(v).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    const d8 = d => dayStr(d).replace(/-/g, '');
+    const fold = line => { const out = []; let rest = line; while (rest.length > 73) { out.push(rest.slice(0, 73)); rest = ' ' + rest.slice(73); } out.push(rest); return out.join('\r\n'); };
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const id = d8(plan.start);
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GATE EC Hub//Study plan//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:GATE study plan'];
+    const ev = (uid, from, to, title, desc) => L.push('BEGIN:VEVENT', `UID:${uid}@gate-ec-hub`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d8(from)}`, `DTEND;VALUE=DATE:${d8(to)}`, `SUMMARY:${ex(title)}`, `DESCRIPTION:${ex(desc)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT');
+    const link = (SITE.url || '') + '#planner';
+    plan.weeks.forEach(w => {
+      const lines = w.revision ? ['Revision: previous-year papers, full mock tests, formula sheets and your error log.']
+        : LANES.flatMap(([k, label]) => w.lanes[k].length ? [label.toUpperCase()].concat(w.lanes[k].map(x => `- ${x.title} (${fmtH(x.h)}${x.part ? ', ' + x.part : ''})`)) : []);
+      ev(`plan-${id}-w${w.n}`, w.start, addDays(w.end, 1), `GATE week ${w.n}${w.revision ? ': revision' : `: ${fmtH(w.hours)} of study`}`, lines.join('\n') + `\n\nTick topics off at ${link}`);
+    });
+    ev(`plan-${id}-exam`, plan.exam, addDays(plan.exam, 1), 'GATE exam window starts', `Check your paper's exact date, centre and reporting time on ${SITE.officialSite || 'the official GATE site'}.`);
+    L.push('END:VCALENDAR');
+    return L.map(fold).join('\r\n') + '\r\n';
+  }
+
   function wirePlan() {
+    const ics = $('#icsPlan');
+    if (ics) ics.addEventListener('click', () => {
+      const inp = loadInputs(), plan = inp && computePlan(inp);
+      if (!plan || plan.error) return;
+      download('gate-study-plan.ics', icsText(plan), 'text/calendar');
+      toast('Saved gate-study-plan.ics. Open it to add one event per week to your calendar.', 5000);
+    });
+    const cu = $('#catchUp');
+    if (cu) cu.addEventListener('click', () => {
+      const inp = loadInputs();
+      if (!inp) return;
+      Object.assign(inp, { start: dayStr(today()), skipDone: true, excl: Object.keys(done) });
+      savePlan(inp);
+      render(); window.scrollTo(0, 0);
+      toast('Re-planned from today. Everything you haven\u2019t ticked is spread over the weeks left.', 5000);
+    });
     const e = $('#editPlan');
     if (e) e.addEventListener('click', () => { editing = true; render(); window.scrollTo(0, 0); });
     const p = $('#printPlan');
@@ -671,9 +730,11 @@
       <div class="about section" style="margin-top:16px">
         <section class="card glass"><h2>How to use it</h2>
           <ul><li>Open <a href="#subjects">Subjects</a>, pick a topic, and work through its resources in order: watch, read, then practise.</li>
-          <li>Rows marked <span class="find-demo">Search ↗</span> name a book or lecture the guide gave without a link; the button runs a web search for it.</li>
+          <li>Most rows link straight to the source. <span class="find-demo">Find book</span> opens the book on Google Books; <span class="find-demo">Search</span> appears where the guide named a resource without a link.</li>
           <li>Use the <a href="#planner">Planner</a> to spread topics across your weeks; tick topics as you finish them.</li>
-          <li>Progress and your plan are saved only in this browser. Nothing is sent anywhere.</li></ul></section>
+          <li>Progress and your plan are saved in this browser. <a href="#account">Sign in</a> to keep them in your account and use them on any device.</li>
+          <li>Each topic has a <b>Past GATE questions</b> button that opens the matching chapter of previous papers on ExamSIDE.</li>
+          <li>Found a problem? Use <a href="#feedback">Feedback</a>, or the <b>Report a problem</b> button on any topic.</li></ul></section>
         <section class="card glass"><h2>Marks and study time</h2><p class="sub">Approximate GATE EC marks from recent papers, and our estimate of study hours from scratch.</p>
           <table class="wtable"><tbody>${M.map(s => `<tr><td>${esc(s.name)}</td><td>≈ ${s.marks} marks · ~${s.hours} h</td></tr>`).join('')}</tbody></table></section>
         <section class="card glass"><h2>Teams</h2><ul>${M.map(s => {
@@ -688,6 +749,443 @@
       </div>`;
   }
 
+  /* ======================================================================
+     Beyond GATE
+     ====================================================================== */
+  function vBeyond() {
+    const card = (icon, title, body, links) => `<section class="card glass beyond-card"><div class="bc-head">${ic(icon)}<h2>${title}</h2></div>${body}
+      ${links && links.length ? `<div class="row bc-links">${links.map(([u, l]) => `<a class="btn small" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ${ic('ext')}</a>`).join('')}</div>` : ''}</section>`;
+    return `
+      <section class="head-card glass"><div class="crumbs"><span>Beyond GATE</span></div><h1>Where a GATE EC score takes you</h1>
+        <p class="muted" style="margin:8px 0 0;max-width:68ch">Admissions, PSU jobs and the other exams EC graduates often take alongside GATE, with the official sites. Every organisation changes its rules and dates each year, so read its current notice before you act. Checked on 12 December 2026.</p>
+        <div class="tagline"><span class="chip">${ic('clock')} A GATE score stays valid for three years</span><span class="chip">${ic('info')} Not an official website</span></div></section>
+      <div class="beyond section" style="margin-top:16px">
+        ${card('book', 'M.Tech, MS and PhD at IISc and the IITs',
+          `<p>Apply on each institute's own admission portal, usually between March and April once GATE results are out. Many departments add a written test or interview.</p>
+           <p>Offers then arrive on <b>COAP</b>, the Common Offer Acceptance Portal, in rounds from about May to July. In each round you accept, keep or reject the offer you have. COAP is not an application form: you register there and still apply to every institute separately. The coordinating IIT, and so the COAP web address, changes every year.</p>`,
+          [['https://iisc.ac.in/admissions/m-tech-m-des/', 'IISc M.Tech admissions']])}
+        ${card('layers', 'M.Tech at NITs, IIITs and other central institutes',
+          `<p><b>CCMT</b> runs one common registration and choice-filling for M.Tech seats at NITs, IIITs and other centrally funded technical institutes, based on your GATE score. Registration usually opens in spring, a little after GATE results.</p>`,
+          [['https://ccmt.admissions.nic.in', 'CCMT portal']])}
+        ${card('target', 'PSU jobs through GATE',
+          `<p>Several public sector companies hire graduate engineers on their GATE score, then interview a shortlist. NTPC, NPCIL and POWERGRID have done this in recent years.</p>
+           <p>Which companies take Electronics candidates, and when they apply, changes every year. Watch the careers pages of the companies you want from about December, because some ask you to apply before GATE results come out.</p>`, [])}
+        ${card('cal', 'UPSC Engineering Services (ESE) 2027',
+          `<p>A separate UPSC exam for Group A engineering posts. Electronics and Telecommunication is one of its four streams. It doesn't use GATE scores, but the syllabus overlaps heavily.</p>
+           <ul><li>Notified on 16 September 2026</li><li>Preliminary exam: 31 January 2027</li><li>Main exam: 18 June 2027</li></ul>`,
+          [['https://upsc.gov.in', 'UPSC website']])}
+        ${card('spark', 'BARC scientific officers (OCES/DGFS) 2027',
+          `<p>BARC trains Scientific Officers through its OCES and DGFS programmes. You get to the interview in one of two ways: BARC's own online test, or a valid GATE 2025, 2026 or 2027 score.</p>
+           <ul><li>Apply by 12 January 2027</li><li>BARC online test: 13 and 14 March 2027</li><li>GATE score upload: 26 to 31 March 2027</li><li>Interviews: 11 May to 11 June 2027. The interview decides the final selection.</li></ul>`,
+          [['https://barc.gov.in', 'BARC website']])}
+        ${card('play', 'ISRO Scientist/Engineer ‘SC’ (Electronics)',
+          `<p>ISRO's Centralised Recruitment Board hires Scientist/Engineer 'SC' in Electronics. Its July 2026 advertisement shortlisted candidates on their GATE score; other cycles have used ISRO's own written test. Each advertisement says which route it uses.</p>`,
+          [['https://www.isro.gov.in/CurrentOpportunities.html', 'ISRO current opportunities']])}
+      </div>
+      <section class="quick glass section"><span>Keep in mind</span>Dates on this page come from each organisation's notice as of 12 December 2026. If something has changed, <a href="#feedback">tell us</a> and we'll update it.</section>`;
+  }
+
+  /* ======================================================================
+     Accounts, sync and reports (Firebase; optional)
+     ====================================================================== */
+  let cloud = null;
+  let cst = { ready: false, user: null, admin: false };
+  let cloudStatus = 'off';            // off | loading | ready | failed
+  let sync = { state: 'idle', at: 0, err: '' };
+  let pushTimer = null, lastUid;
+  const cloudWanted = () => !!(window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) && !inFrame && /^https?:$/.test(location.protocol);
+
+  function localChanged() {
+    store.set('gatehub.dirty', 1);
+    if (cloud && cst.user) { clearTimeout(pushTimer); pushTimer = setTimeout(pushNow, 1200); }
+  }
+  async function pushNow() {
+    clearTimeout(pushTimer); pushTimer = null;
+    if (!cloud || !cst.user) return;
+    setSync('syncing');
+    try {
+      await cloud.save(done, store.get('gatehub.plan.v1', null));
+      store.set('gatehub.dirty', 0);
+      setSync('saved');
+    } catch (e) { setSync('error', cloud.friendly(e)); }
+  }
+  const cleanDone = o => { const d = {}; Object.keys(o || {}).forEach(k => { if (/^[a-z]+\/[a-z0-9-]+$/.test(k)) d[k] = 1; }); return d; };
+  const PLAN_KEYS = ['start', 'exam', 'hpw', 'rev', 'order', 'skipDone', 'optional', 'levels', 'include', 'excl'];
+  function cleanPlan(p) {
+    if (!p || typeof p !== 'object') return null;
+    const o = {};
+    PLAN_KEYS.forEach(k => { if (p[k] !== undefined) o[k] = p[k]; });
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(o.start || '') || !/^\d{4}-\d{2}-\d{2}$/.test(o.exam || '')) return null;
+    o.hpw = Math.min(80, Math.max(1, Number(o.hpw) || 20));
+    o.levels = typeof o.levels === 'object' && o.levels ? Object.fromEntries(Object.entries(o.levels).filter(([k, v]) => SUB[k] && [0, 1, 2, 3].includes(v))) : {};
+    o.include = typeof o.include === 'object' && o.include ? Object.fromEntries(Object.entries(o.include).filter(([k]) => SUB[k]).map(([k, v]) => [k, v !== false])) : {};
+    o.excl = Array.isArray(o.excl) ? o.excl.filter(k => typeof k === 'string' && /^[a-z]+\/[a-z0-9-]+$/.test(k)).slice(0, 1500) : undefined;
+    if (!o.excl) delete o.excl;
+    return o;
+  }
+  /* First sync after sign-in. If this browser last synced with the same account and has no unsaved
+     changes, the account's copy wins. If it holds progress made before signing in, both are combined.
+     If it was last used with a different account, that progress stays out of this one. */
+  async function pullMerge(uid) {
+    setSync('syncing');
+    try {
+      const remote = await cloud.load();
+      const owner = store.get('gatehub.syncedUid', '');
+      const dirty = !!store.get('gatehub.dirty', 0);
+      const before = JSON.stringify([Object.keys(done).sort(), store.get('gatehub.plan.v1', null)]);
+      const rDone = cleanDone(remote && remote.done), rPlan = cleanPlan(remote && remote.plan);
+      let upload = !remote;
+      if (owner && owner !== uid) {
+        done = rDone;
+        if (rPlan) store.set('gatehub.plan.v1', rPlan); else { try { localStorage.removeItem('gatehub.plan.v1'); } catch (e) { /* ignore */ } }
+        store.set('gatehub.planAt', remote ? remote.updatedAt : 0);
+      } else if (owner === uid && !dirty) {
+        if (remote) { done = rDone; if (rPlan) { store.set('gatehub.plan.v1', rPlan); store.set('gatehub.planAt', remote.updatedAt); } }
+      } else {
+        Object.keys(rDone).forEach(k => { done[k] = 1; });
+        const localPlan = store.get('gatehub.plan.v1', null);
+        if (rPlan && (!localPlan || remote.updatedAt > store.get('gatehub.planAt', 0))) { store.set('gatehub.plan.v1', rPlan); store.set('gatehub.planAt', remote.updatedAt); }
+        upload = true;
+      }
+      store.set('gatehub.done.v1', done);
+      store.set('gatehub.syncedUid', uid);
+      if (upload) await cloud.save(done, store.get('gatehub.plan.v1', null));
+      store.set('gatehub.dirty', 0);
+      setSync('saved');
+      if (JSON.stringify([Object.keys(done).sort(), store.get('gatehub.plan.v1', null)]) !== before && !['feedback', 'account'].includes(route().v)) { editing = false; render(); }
+      else if (route().v === 'account') drawAccount();
+    } catch (e) { console.warn(e); setSync('error', cloud.friendly(e)); }
+  }
+  function setSync(state, err) {
+    sync = { state, at: state === 'saved' ? Date.now() : sync.at, err: err || '' };
+    const el = $('#syncLine');
+    if (el) el.innerHTML = syncText();
+    paintAccountBtn();
+  }
+  function syncText() {
+    if (sync.state === 'syncing') return `${ic('clock')} Saving to your account…`;
+    if (sync.state === 'error') return `<span class="t-bad">${ic('info')} Not saved: ${esc(sync.err)}</span> <button class="btn ghost small" type="button" data-act="sync">Try again</button>`;
+    if (sync.state === 'saved') return `<span class="t-ok">${ic('check')} Saved to your account at ${new Date(sync.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</span>`;
+    return `${ic('check')} Saves to your account as you go`;
+  }
+  function initCloud() {
+    if (!cloudWanted()) { cloudStatus = 'off'; return; }
+    cloudStatus = 'loading';
+    const fail = () => { if (cloudStatus === 'loading') { cloudStatus = 'failed'; refreshCloudViews(); } };
+    window.addEventListener('gatecloud', () => {
+      cloud = window.GateCloud; cloudStatus = 'ready';
+      cloud.onChange(onAuth);
+    }, { once: true });
+    const s = document.createElement('script');
+    s.type = 'module'; s.src = 'assets/js/cloud.js'; s.onerror = fail;
+    document.head.appendChild(s);
+    setTimeout(fail, 20000);
+  }
+  function onAuth(st) {
+    cst = st;
+    const uid = st.user ? st.user.uid : null;
+    if (st.ready && uid !== lastUid) { lastUid = uid; if (uid) pullMerge(uid); }
+    paintAccountBtn();
+    refreshCloudViews();
+  }
+  function refreshCloudViews() { const v = route().v; if (v === 'account') drawAccount(); if (v === 'feedback') drawFeedback(); }
+  function paintAccountBtn() {
+    const b = $('#accountBtn');
+    if (!b) return;
+    const u = cst.user;
+    b.classList.toggle('signed', !!u);
+    b.classList.toggle('warn', sync.state === 'error');
+    b.setAttribute('aria-label', u ? `Your account: ${u.name || u.email}` : 'Sign in or manage your progress');
+    const want = u && u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : u ? `<span class="initial">${esc((u.name || u.email || '?').trim().charAt(0).toUpperCase())}</span>` : ic('user');
+    if (b.dataset.k !== want) { b.innerHTML = want; b.dataset.k = want; }
+  }
+  async function signIn(btn) {
+    if (!cloud) return;
+    if (btn) btn.disabled = true;
+    try { await cloud.signIn(); } catch (e) { toast(cloud.friendly(e)); }
+    if (btn) btn.disabled = false;
+  }
+  async function signOutNow() {
+    if (!cloud) return;
+    if (pushTimer) await pushNow();
+    await cloud.signOut();
+    setSync('idle');
+    toast('Signed out. Your progress stays in this browser too.');
+  }
+  const download = (name, text, type) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  };
+  /* two-step buttons: first press arms, second press within 5 s confirms */
+  function armed(btn, label) {
+    if (btn.dataset.armed) return true;
+    const orig = btn.innerHTML;
+    btn.dataset.armed = 1; btn.classList.add('danger'); btn.innerHTML = label;
+    setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.classList.remove('danger'); btn.innerHTML = orig; } }, 5000);
+    return false;
+  }
+
+  /* ---------- progress code (works without an account) ---------- */
+  const b64e = s => btoa(unescape(encodeURIComponent(s)));
+  const b64d = s => decodeURIComponent(escape(atob(s)));
+  const progressCode = () => 'GATEHUB1:' + b64e(JSON.stringify({ d: Object.keys(done), p: store.get('gatehub.plan.v1', null) }));
+  function readCode(text) {
+    const m = String(text || '').trim().match(/^GATEHUB1:([A-Za-z0-9+/=\s]+)$/);
+    if (!m) throw new Error('That doesn’t look like a progress code. It should start with GATEHUB1:');
+    const o = JSON.parse(b64d(m[1].replace(/\s+/g, '')));
+    const d = {}; (Array.isArray(o.d) ? o.d : []).forEach(k => { if (typeof k === 'string') d[k] = 1; });
+    return { done: cleanDone(d), plan: cleanPlan(o.p) };
+  }
+
+  function vAccount() {
+    return `
+      <section class="head-card glass"><div class="crumbs"><span>Account</span></div><h1>Your progress, everywhere</h1>
+        <p class="muted" style="margin:8px 0 0;max-width:66ch">Ticks and your study plan are always saved in this browser. Sign in with Google to keep them in your account too, so you can pick up on your phone, laptop or a lab computer.</p></section>
+      <div class="acct section" style="margin-top:16px">
+        <section class="card glass" id="acctCard"></section>
+        <section class="card glass">
+          <h2>Move progress without an account</h2>
+          <p class="sub">Copy a progress code here, then paste it on another device. Ticks from both devices are kept, and the plan in the code replaces the plan there.</p>
+          <div class="row"><button class="btn small" type="button" data-act="code">${ic('link')} Show my progress code</button></div>
+          <textarea id="codeOut" class="code" rows="3" readonly hidden aria-label="Your progress code"></textarea>
+          <label class="field" style="margin:16px 0 8px"><span>Paste a code</span><textarea id="codeIn" class="code" rows="3" placeholder="GATEHUB1:…" spellcheck="false"></textarea></label>
+          <div class="row"><button class="btn small" type="button" data-act="load">${ic('down')} Load progress</button><button class="btn ghost small" type="button" data-act="clear">Clear this browser’s progress</button></div>
+        </section>
+        <section class="card glass">
+          <h2>${ic('shield')} What is stored, and who can see it</h2>
+          <ul class="plain-list">
+            <li><b>In this browser:</b> your ticks and planner settings. Nothing leaves the browser unless you sign in.</li>
+            <li><b>In your account (if you sign in):</b> your Google name, email and photo, your ticks, your planner settings, and any reports you send.</li>
+            <li><b>Who can read it:</b> only you. The database rules block everyone else, including other signed-in users. Site admins can read reports you send, and nothing else of yours.</li>
+            <li><b>Passwords:</b> never seen or stored. Google handles the sign-in.</li>
+            <li><b>Leaving:</b> download everything as a file, or delete it all, from this page.</li>
+          </ul>
+        </section>
+      </div>`;
+  }
+  function drawAccount() {
+    const el = $('#acctCard');
+    if (!el) return;
+    const u = cst.user;
+    if (cloudStatus === 'off' || cloudStatus === 'failed') {
+      el.innerHTML = `<h2>Sign-in</h2><p class="sub">${cloudStatus === 'failed' ? 'Sign-in couldn’t load. Check your connection, or a content blocker, and reload the page.' : inFrame ? 'Sign-in works on the published site, not inside this preview.' : 'Sign-in isn’t set up for this copy of the site.'} Your progress is still saved in this browser, and you can move it with a progress code.</p>`;
+      return;
+    }
+    if (!cst.ready) { el.innerHTML = `<h2>Sign-in</h2><p class="sub">Checking whether you’re signed in…</p>`; return; }
+    if (!u) {
+      el.innerHTML = `<h2>Sign in</h2><p class="sub">Use your Google account. Your ticks and plan from this browser are added to your account the first time you sign in.</p>
+        <button class="btn primary" type="button" data-act="signin">${ic('user')} Sign in with Google</button>
+        <p class="muted small" style="margin-top:12px">On a shared computer, sign out when you’re done.</p>`;
+      return;
+    }
+    const n = Object.keys(done).length;
+    el.innerHTML = `<div class="who">${u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="initial">${esc((u.name || u.email).charAt(0).toUpperCase())}</span>`}
+        <div><b>${esc(u.name || 'Signed in')}</b><span>${esc(u.email)}</span>${cst.admin ? '<span class="chip" style="margin-top:4px">Admin</span>' : ''}</div></div>
+      <p class="sync" id="syncLine">${syncText()}</p>
+      <p class="sub">${n} topic${n === 1 ? '' : 's'} ticked${store.get('gatehub.plan.v1', null) ? ' and a study plan' : ''} in your account.</p>
+      <div class="row">
+        <button class="btn small" type="button" data-act="sync">${ic('check')} Sync now</button>
+        <button class="btn small" type="button" data-act="signout">Sign out</button>
+        ${cst.admin ? `<a class="btn small" href="#feedback">${ic('chat')} Tester reports</a>` : ''}
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost small" type="button" data-act="export">${ic('down')} Download my data</button>
+        <button class="btn ghost small" type="button" data-act="wipe">Delete my account data</button>
+      </div>`;
+  }
+  async function accountClick(e) {
+    const b = e.target.closest('[data-act]');
+    if (!b || !$('#acctCard')) return;
+    const act = b.dataset.act;
+    try {
+      if (act === 'signin') await signIn(b);
+      else if (act === 'signout') await signOutNow();
+      else if (act === 'sync') { if (cst.user) await pushNow(); }
+      else if (act === 'export') {
+        const data = await cloud.exportMine();
+        download('gate-ec-hub-my-data.json', JSON.stringify(data, null, 2), 'application/json');
+      } else if (act === 'wipe') {
+        if (!armed(b, 'Press again to delete everything')) return;
+        b.disabled = true;
+        await cloud.deleteMine();
+        store.set('gatehub.syncedUid', '');
+        store.set('gatehub.dirty', 1);
+        await cloud.signOut();
+        toast('Your account data is deleted and you’re signed out. This browser still has its own copy.');
+      } else if (act === 'code') {
+        const out = $('#codeOut');
+        out.hidden = false; out.value = progressCode(); out.focus(); out.select();
+        try { await navigator.clipboard.writeText(out.value); toast('Progress code copied.'); } catch (err) { toast('Select the code and copy it.'); }
+      } else if (act === 'load') {
+        const r = readCode($('#codeIn').value);
+        const before = Object.keys(done).length;
+        Object.assign(done, r.done);
+        store.set('gatehub.done.v1', done);
+        if (r.plan) savePlan(r.plan); else localChanged();
+        toast(`Loaded. ${Object.keys(done).length - before} new tick${Object.keys(done).length - before === 1 ? '' : 's'}${r.plan ? ', and the plan from the code' : ''}.`);
+        $('#codeIn').value = '';
+        drawAccount();
+      } else if (act === 'clear') {
+        if (!armed(b, 'Press again to clear this browser')) return;
+        done = {}; store.set('gatehub.done.v1', done);
+        try { localStorage.removeItem('gatehub.plan.v1'); } catch (err) { /* ignore */ }
+        if (cst.user) await pushNow(); else store.set('gatehub.dirty', 0);
+        toast(cst.user ? 'Cleared here and in your account.' : 'Cleared this browser’s progress.');
+        drawAccount();
+      }
+    } catch (err) { toast(err && err.message && !err.code ? err.message : cloud ? cloud.friendly(err) : 'That didn’t work.'); }
+  }
+  app.addEventListener('click', accountClick);
+
+  /* ---------- feedback ---------- */
+  const CATS = [['bug', 'Something is broken'], ['broken-link', 'A link doesn’t work'], ['content', 'Wrong or missing content'], ['design', 'Layout or display problem'], ['suggestion', 'Suggestion'], ['other', 'Other']];
+  const CAT = Object.fromEntries(CATS);
+  const STATUS = { open: 'Open', 'in-progress': 'In progress', resolved: 'Resolved', 'wont-fix': 'Won’t fix' };
+  let adminFilter = 'open';
+  const deviceInfo = () => {
+    const ua = navigator.userAgent;
+    const os = /Android [\d.]+/.exec(ua) || /iPhone OS [\d_]+/.exec(ua) || /iPad/.exec(ua) || /Windows NT [\d.]+/.exec(ua) || /Mac OS X [\d_]+/.exec(ua) || /CrOS|Linux/.exec(ua) || ['Other'];
+    const br = /Edg\/\d+/.exec(ua) || /OPR\/\d+/.exec(ua) || /SamsungBrowser\/\d+/.exec(ua) || /Firefox\/\d+/.exec(ua) || /CriOS\/\d+/.exec(ua) || /Chrome\/\d+/.exec(ua) || /Version\/[\d.]+ .*Safari/.exec(ua) || ['Browser'];
+    return `${os[0].replace(/_/g, '.')} · ${br[0].replace(/ .*Safari/, ' Safari')} · ${window.innerWidth}×${window.innerHeight}`.slice(0, 200);
+  };
+  const ghIssue = () => `https://github.com/${SITE.repo || ''}/issues/new?title=${encodeURIComponent('Report: ')}&body=${encodeURIComponent('Page:\n\nWhat happened:\n\nDevice: ' + deviceInfo())}`;
+
+  function vFeedback() {
+    return `
+      <section class="head-card glass"><div class="crumbs"><span>Feedback</span></div><h1>Feedback and reports</h1>
+        <p class="muted" style="margin:8px 0 0;max-width:66ch">Found a broken link, a wrong formula, or something that looks off on your phone? Tell the team here. Reports go only to the site admins, and you can follow their replies on this page.</p></section>
+      <div class="fb section" style="margin-top:16px">
+        <section class="card glass" id="fbForm"></section>
+        <section class="card glass" id="fbMine"><h2>Your reports</h2><p class="sub">Sign in to see reports you’ve sent and any replies.</p></section>
+      </div>
+      <section class="card glass section" id="fbAdmin" hidden></section>`;
+  }
+  function drawFeedback() {
+    const f = $('#fbForm');
+    if (!f) return;
+    const alt = SITE.repo ? `<p class="muted small" style="margin-top:14px">No Google account? <a href="${esc(ghIssue())}" target="_blank" rel="noopener">Open an issue on GitHub</a> instead.</p>` : '';
+    if (cloudStatus === 'off' || cloudStatus === 'failed' || !cst.ready || !cst.user) {
+      const why = cloudStatus === 'failed' ? 'Sign-in couldn’t load. Check your connection and reload.'
+        : cloudStatus === 'off' ? (inFrame ? 'Reports work on the published site, not inside this preview.' : 'Reports aren’t set up for this copy of the site.')
+        : !cst.ready ? 'Checking whether you’re signed in…' : 'Sign in with Google to send a report. It lets us reply to you and keeps out spam. Only your name and email are attached.';
+      f.innerHTML = `<h2>Send a report</h2><p class="sub">${why}</p>${cloudStatus === 'ready' && cst.ready ? `<button class="btn primary" type="button" data-fb="signin">${ic('user')} Sign in with Google</button>` : ''}${alt}`;
+      const m = $('#fbMine'); if (m) m.innerHTML = '<h2>Your reports</h2><p class="sub">Sign in to see reports you’ve sent and any replies.</p>';
+      const a = $('#fbAdmin'); if (a) a.hidden = true;
+      return;
+    }
+    let ctx = '';
+    try { ctx = sessionStorage.getItem('gatehub.reportPage') || ''; } catch (e) { /* ignore */ }
+    f.innerHTML = `<h2>Send a report</h2>
+      <form id="fbF" novalidate>
+        <label class="field"><span>What kind of problem?</span><select id="fbCat">${CATS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>
+        <label class="field"><span>Where is it?</span><input type="text" id="fbPage" maxlength="300" value="${esc(ctx)}" placeholder="Page or topic, e.g. Signals › Fourier series"></label>
+        <label class="field"><span>What happened?</span><textarea id="fbMsg" rows="6" maxlength="2000" placeholder="What you saw, and what you expected. For a broken link, say which row."></textarea>
+          <small id="fbCount">0 / 2000</small></label>
+        <p class="muted small">Your device and screen size are added to help fix layout problems: <code>${esc(deviceInfo())}</code></p>
+        <div class="row"><button class="btn primary" type="submit" id="fbSend">${ic('chat')} Send report</button><span class="muted small">Signed in as ${esc(cst.user.email)}</span></div>
+      </form>${alt}`;
+    const msg = $('#fbMsg');
+    msg.addEventListener('input', () => { $('#fbCount').textContent = `${msg.value.length} / 2000`; });
+    $('#fbF').addEventListener('submit', sendReport);
+    drawMine();
+    drawAdmin();
+  }
+  async function sendReport(e) {
+    e.preventDefault();
+    const msg = $('#fbMsg').value.trim();
+    if (msg.length < 5) { toast('Write a little more about the problem.'); $('#fbMsg').focus(); return; }
+    const btn = $('#fbSend');
+    btn.disabled = true;
+    try {
+      await cloud.report({ category: $('#fbCat').value, page: $('#fbPage').value.trim(), message: msg.slice(0, 2000), device: deviceInfo() });
+      try { sessionStorage.removeItem('gatehub.reportPage'); } catch (err) { /* ignore */ }
+      $('#fbMsg').value = ''; $('#fbPage').value = ''; $('#fbCount').textContent = '0 / 2000';
+      toast('Thanks! Your report was sent to the admins.');
+      drawMine(); drawAdmin();
+    } catch (err) {
+      toast(/permission/.test((err && err.code) || '') ? 'You can send one report a minute. Wait a moment, then try again.' : cloud.friendly(err), 5000);
+    }
+    btn.disabled = false;
+  }
+  const when = ms => ms ? new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'just now';
+  const statusChip = s => `<span class="st st-${esc(s)}">${esc(STATUS[s] || s)}</span>`;
+  async function drawMine() {
+    const m = $('#fbMine');
+    if (!m || !cst.user) return;
+    m.innerHTML = '<h2>Your reports</h2><p class="sub">Loading…</p>';
+    try {
+      const list = await cloud.myReports();
+      m.innerHTML = `<h2>Your reports</h2>${list.length ? list.map(r => `<div class="rep">
+          <div class="rep-top">${statusChip(r.status)}<span class="badge">${esc(CAT[r.category] || r.category)}</span><span class="muted small">${when(r.createdAt)}</span></div>
+          ${r.page ? `<div class="muted small">${esc(r.page)}</div>` : ''}<p class="rep-msg">${esc(r.message)}</p>
+          ${r.reply ? `<div class="reply"><b>Reply from the team</b><p>${esc(r.reply)}</p></div>` : ''}
+          <button class="btn ghost small" type="button" data-fb="withdraw" data-id="${esc(r.id)}">Withdraw</button></div>`).join('') : '<p class="sub">You haven’t sent any reports yet.</p>'}`;
+    } catch (e) { m.innerHTML = `<h2>Your reports</h2><p class="sub">${esc(cloud.friendly(e))}</p>`; }
+  }
+  async function drawAdmin() {
+    const a = $('#fbAdmin');
+    if (!a) return;
+    if (!cst.admin) { a.hidden = true; return; }
+    a.hidden = false;
+    a.innerHTML = '<h2>All tester reports</h2><p class="sub">Loading…</p>';
+    let list;
+    try { list = await cloud.allReports(); } catch (e) { a.innerHTML = `<h2>All tester reports</h2><p class="sub">${esc(cloud.friendly(e))}</p>`; return; }
+    const count = s => list.filter(r => s === 'all' || r.status === s).length;
+    const shown = list.filter(r => adminFilter === 'all' || r.status === adminFilter);
+    a.innerHTML = `<div class="section-head" style="margin:0 0 12px"><div><h2>All tester reports</h2><p>Only admins see this. Testers see your reply under their report.</p></div>
+        <button class="btn small" type="button" data-fb="csv">${ic('down')} Download CSV</button></div>
+      <div class="seg" role="group" aria-label="Filter by status">${[['open', 'Open'], ['in-progress', 'In progress'], ['resolved', 'Resolved'], ['wont-fix', 'Won’t fix'], ['all', 'All']].map(([v, l]) => `<button type="button" data-fb="filter" data-v="${v}" aria-pressed="${adminFilter === v}">${l} (${count(v)})</button>`).join('')}</div>
+      <div class="admin-list">${shown.length ? shown.map(r => `<div class="rep" data-id="${esc(r.id)}">
+          <div class="rep-top">${statusChip(r.status)}<span class="badge">${esc(CAT[r.category] || r.category)}</span><span class="muted small">${when(r.createdAt)} · ${esc(r.name || '')} &lt;${esc(r.email)}&gt;</span></div>
+          ${r.page ? `<div class="small"><b>Where:</b> ${esc(r.page)}</div>` : ''}
+          <p class="rep-msg">${esc(r.message)}</p>
+          <div class="muted small">${esc(r.device)}</div>
+          <div class="admin-act">
+            <select aria-label="Status">${Object.entries(STATUS).map(([v, l]) => `<option value="${v}" ${r.status === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+            <textarea rows="2" maxlength="2000" placeholder="Reply to the tester (optional)" aria-label="Reply">${esc(r.reply)}</textarea>
+            <div class="row"><button class="btn small primary" type="button" data-fb="save">Save</button><button class="btn ghost small" type="button" data-fb="del">Delete</button></div>
+          </div></div>`).join('') : '<p class="sub" style="margin-top:12px">Nothing here.</p>'}</div>`;
+    a._list = list;
+  }
+  async function feedbackClick(e) {
+    const b = e.target.closest('[data-fb]');
+    if (!b) return;
+    const act = b.dataset.fb;
+    try {
+      if (act === 'signin') await signIn(b);
+      else if (act === 'withdraw') {
+        if (!armed(b, 'Press again to withdraw')) return;
+        await cloud.deleteReport(b.dataset.id); toast('Report withdrawn.'); drawMine(); drawAdmin();
+      } else if (act === 'filter') { adminFilter = b.dataset.v; drawAdmin(); }
+      else if (act === 'save') {
+        const box = b.closest('.rep');
+        b.disabled = true;
+        await cloud.answer(box.dataset.id, $('select', box).value, $('textarea', box).value.trim().slice(0, 2000));
+        toast('Saved. The tester sees your reply on their Feedback page.'); drawAdmin();
+      } else if (act === 'del') {
+        if (!armed(b, 'Press again to delete')) return;
+        await cloud.deleteReport(b.closest('.rep').dataset.id); toast('Report deleted.'); drawAdmin();
+      } else if (act === 'csv') {
+        const list = ($('#fbAdmin') || {})._list || [];
+        const q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+        const rows = [['created', 'status', 'category', 'name', 'email', 'page', 'message', 'device', 'reply']].concat(list.map(r => [new Date(r.createdAt).toISOString(), r.status, r.category, r.name, r.email, r.page, r.message, r.device, r.reply]));
+        download('gate-ec-hub-reports.csv', rows.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv');
+      }
+    } catch (err) { b.disabled = false; toast(cloud ? cloud.friendly(err) : 'That didn’t work.'); }
+  }
+  app.addEventListener('click', feedbackClick);
+
+  /* ---------- small helpers ---------- */
+  let toastT;
+  function toast(msg, ms = 3600) {
+    const t = $('#toast');
+    if (!t) return;
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms);
+  }
+
   function vNotFound() {
     return `<section class="head-card glass"><h1>Page not found</h1><p class="muted">That page doesn't exist. <a href="#home">Go to the home page</a>.</p></section>`;
   }
@@ -700,7 +1198,7 @@
     if (h.startsWith('t-')) { const k = h.slice(2), i = k.indexOf('--'); return { v: 'topic', tab: 'subjects', sid: k.slice(0, i), tid: k.slice(i + 2) }; }
     if (h.startsWith('s-')) return { v: 'subject', tab: 'subjects', sid: h.slice(2) };
     if (h.startsWith('week-')) return { v: 'planner', tab: 'planner' };
-    if (['home', 'subjects', 'planner', 'resources', 'about'].includes(h)) return { v: h, tab: h };
+    if (['home', 'subjects', 'planner', 'resources', 'about', 'beyond', 'feedback', 'account'].includes(h)) return { v: h, tab: h };
     return { v: 'home', tab: 'home' };
   }
   let last = '';
@@ -708,27 +1206,53 @@
     const r = route();
     const key = r.v + (r.sid || '') + (r.tid || '');
     const html = r.v === 'home' ? vHome() : r.v === 'subjects' ? vSubjects() : r.v === 'subject' ? vSubject(r.sid)
-      : r.v === 'topic' ? vTopic(r.sid, r.tid) : r.v === 'planner' ? vPlanner() : r.v === 'resources' ? vResources() : r.v === 'about' ? vAbout() : vNotFound();
+      : r.v === 'topic' ? vTopic(r.sid, r.tid) : r.v === 'planner' ? vPlanner() : r.v === 'resources' ? vResources() : r.v === 'about' ? vAbout()
+      : r.v === 'beyond' ? vBeyond() : r.v === 'feedback' ? vFeedback() : r.v === 'account' ? vAccount() : vNotFound();
     app.innerHTML = html;
     if (r.v === 'subject') wireSidebar();
     if (r.v === 'topic') { wireSidebar(); afterTopic(r.sid, r.tid); }
     if (r.v === 'planner') { if ($('#planSummary')) wirePlannerForm(); else wirePlan(); }
     if (r.v === 'resources') wireResources();
-    if (key !== last) { window.scrollTo(0, 0); last = key; }
-    const titles = { home: '', subjects: 'Subjects', planner: 'Planner', resources: 'All resources', about: 'About' };
+    if (r.v === 'account') drawAccount();
+    if (r.v === 'feedback') drawFeedback();
+    if (key !== last) { window.scrollTo(0, 0); last = key; if (document.activeElement && document.activeElement !== document.body && !app.contains(document.activeElement) && !pal.contains(document.activeElement)) app.focus({ preventScroll: true }); }
+    const titles = { home: '', subjects: 'Subjects', planner: 'Planner', resources: 'All resources', about: 'About', beyond: 'Beyond GATE', feedback: 'Feedback', account: 'Account' };
     const s = SUB[r.sid];
     const t = s && r.tid ? s.topics.find(x => x.id === r.tid) : null;
     document.title = [t ? t.title : s ? s.name : titles[r.v], SITE.name || 'GATE EC Hub'].filter(Boolean).join(' · ');
     setTab(r.tab);
+    toggleMore(false);
+    count();
   }
+  const moreBtn = $('#moreBtn'), sheet = $('#moreSheet');
   function setTab(tab) {
-    $$('.tabs a').forEach(a => { const on = a.dataset.tab === tab; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    const on = $('.tabs a.on'), lens = $('.lens');
-    if (on && lens) { lens.style.left = on.offsetLeft + 'px'; lens.style.width = on.offsetWidth + 'px'; lens.style.opacity = 1; }
+    const shown = el => el && el.getClientRects().length > 0;
+    let el = $$('.tabs a').find(a => a.dataset.tab === tab && shown(a));
+    if (!el && ['beyond', 'feedback', 'about', 'account'].includes(tab) && shown(moreBtn) && !(tab === 'account' && shown($('#accountBtn')))) el = moreBtn;
+    $$('.tabs a, .tabs .more-btn').forEach(a => { const on = a === el; a.classList.toggle('on', on); if (on && a.tagName === 'A') a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    $$('a', sheet).forEach(a => { if (a.getAttribute('href') === '#' + tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    const ab = $('#accountBtn');
+    if (ab) ab.classList.toggle('on', tab === 'account');
+    const lens = $('.lens');
+    if (el && lens) { lens.style.left = el.offsetLeft + 'px'; lens.style.width = el.offsetWidth + 'px'; lens.style.opacity = 1; }
     else if (lens) lens.style.opacity = 0;
   }
+  function toggleMore(open) {
+    if (!sheet || !moreBtn) return;
+    const o = open == null ? sheet.hidden : open;
+    sheet.hidden = !o;
+    moreBtn.setAttribute('aria-expanded', String(o));
+    if (o && window.innerWidth > 720) {
+      const r = moreBtn.getBoundingClientRect();
+      sheet.style.top = (r.bottom + 10) + 'px';
+      sheet.style.left = Math.max(12, Math.min(window.innerWidth - sheet.offsetWidth - 12, r.left + r.width / 2 - sheet.offsetWidth / 2)) + 'px';
+    } else { sheet.style.top = ''; sheet.style.left = ''; }
+    if (o) { const f = $('a', sheet); if (f) f.focus({ preventScroll: true }); }
+  }
+  if (moreBtn) moreBtn.addEventListener('click', e => { e.stopPropagation(); toggleMore(); });
+  document.addEventListener('click', e => { if (sheet && !sheet.hidden && !sheet.contains(e.target) && !moreBtn.contains(e.target)) toggleMore(false); });
   window.addEventListener('hashchange', render);
-  window.addEventListener('resize', () => setTab(route().tab));
+  window.addEventListener('resize', () => { setTab(route().tab); if (sheet && !sheet.hidden) toggleMore(true); });
 
   /* ======================================================================
      Search palette
@@ -770,10 +1294,34 @@
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !pal.hidden) closeSearch();
+    if (e.key === 'Escape' && sheet && !sheet.hidden) { toggleMore(false); moreBtn.focus(); }
     const typing = /input|textarea|select/i.test((document.activeElement || {}).tagName || '');
     if (!typing && (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'))) { e.preventDefault(); openSearch(); }
   });
 
+  /* ---------- privacy-friendly visit counts (optional: set SITE.goatcounter) ---------- */
+  let counterReady = false;
+  function count() {
+    if (!counterReady || !window.goatcounter || !window.goatcounter.count) return;
+    window.goatcounter.count({ path: location.pathname + (location.hash || '#home'), title: document.title });
+  }
+  function initCounter() {
+    if (!SITE.goatcounter || inFrame || !/^https:$/.test(location.protocol)) return;
+    window.goatcounter = { no_onload: true };
+    const sc = document.createElement('script');
+    sc.async = true; sc.src = 'https://gc.zgo.at/count.js';
+    sc.dataset.goatcounter = `https://${SITE.goatcounter}.goatcounter.com/count`;
+    sc.onload = () => { counterReady = true; count(); };
+    document.head.appendChild(sc);
+  }
+
   if (!M.length) { app.innerHTML = '<section class="head-card glass"><h1>Content missing</h1><p>The subject data did not load. Check that assets/data/manifest.js is uploaded.</p></section>'; return; }
   render();
+  initCloud();
+  initCounter();
+  paintAccountBtn();
+  /* offline support: same-origin pages and data you have opened keep working without a connection */
+  if ('serviceWorker' in navigator && !inFrame && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
 })();

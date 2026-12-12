@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fourier transform basics · Signals and Systems · GATE EC Hub</title>
+<meta name="description" content="Fourier transform basics (Signals and Systems) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/signals/fourier-transform-basics.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GATE EC Hub">
+<meta property="og:title" content="Fourier transform basics · Signals and Systems · GATE EC Hub"><meta property="og:description" content="Fourier transform basics (Signals and Systems) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/signals/fourier-transform-basics.html"><meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head><body class="static">
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><nav class="nav glass" aria-label="Main">
+<a class="brand" href="../../index.html#home"><span class="logo">G</span><span class="brand-name">GATE EC Hub</span></a>
+<div class="static-links"><a class='btn small' href='index.html'>All Signals topics</a><a class='btn small primary' href='../../index.html#t-signals--fourier-transform-basics'>Open in the app</a></div></nav></header>
+<main><div class="pane">
+<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a><span>›</span><a href='index.html'>Signals and Systems</a><span>›</span><span>Continuous-Time Fourier Transform (CTFT)</span></div><h1>Fourier transform basics</h1><div class='tagline'><span class='chip'>about 2.0 h</span><a class='chip' href='https://questions.examside.com/past-years/gate/gate-ece/signals-and-systems/fourier-transform' target='_blank' rel='noopener'>Past GATE questions ↗</a></div></section><article class='prose glass'><h3 class="sub">Before you start: what the sources are</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td>Oppenheim textbook: Signals and Systems (2nd Edition), by Alan V. Oppenheim and Alan S. Willsky, with S. Hamid Nawab, Pearson/Prentice-Hall, 1997. <a class="find book" href="https://www.google.com/search?tbm=bks&amp;q=Signals+and+Systems+Oppenheim+Willsky+Nawab" rel="noopener" target="_blank">Find book</a></td>
+<td>The “Practice” numbers below (for example 4.1, 4.2) are end-of-chapter problems from this book.</td>
+</tr>
+<tr>
+<td><span class="badge b-notes">MIT OCW</span></td>
+<td>MIT RES.6-007: <a class="chip" href="https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/" rel="noopener" target="_blank">MIT OCW course</a></td>
+<td>the Massachusetts Institute of Technology (MIT) video lecture series Signals and Systems, free on MIT OpenCourseWare.</td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td>NPTEL: the National Programme on Technology Enhanced Learning, an Indian government video course platform. <a class="find" href="https://www.google.com/search?q=NPTEL+NPTEL%3A+the+National+Programme+on+Technology+Enhanced+Learning%2C+an+Indian+government+video+course+platform." rel="noopener" target="_blank">Search</a></td>
+<td><ul>
+<li><p>Signals and Systems by Prof. K.S. Venkatesh, Indian Institute of Technology (IIT) Kanpur.</p></li>
+<li><p>Principles of Signals and Systems by Prof. Aditya K. Jagannatham, IIT Kanpur.</p></li>
+<li><p>Analog Communication by Prof. Goutam Das, IIT Kharagpur.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><span class="badge b-notes">Course Notes</span></td>
+<td><p>MIT 6.011 course notes: Signals, Systems and Inference,</p>
+<p>Free PDF: <a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/mit6011_s10_coursetextbook.pdf" rel="noopener" target="_blank">https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/mit6011_s10_coursetextbook.pdf</a></p></td>
+<td>class notes by Alan V. Oppenheim and George C. Verghese, MIT.</td>
+</tr>
+<tr>
+<td><span class="badge b-book">Exam</span></td>
+<td>GATE: Graduate Aptitude Test in Engineering.</td>
+<td>“GATE previous year questions” are past exam questions, available by topic on the GATE Overflow website.</td>
+</tr>
+</tbody>
+</table></div><p><strong>Note on the textbook:</strong> Items 20 to 23 are in Oppenheim Chapter 6 (“Time and Frequency Characterization of Signals and Systems”), not Chapter 4. The book does not group them with the Fourier Transform chapter, even though this topic list does. Oppenheim also does not cover correlation or spectral density anywhere, so items 24 and 25 use the MIT 6.011 course notes instead.</p><h3 class="sub">Before Starting: Basic Fourier Transform Intuition</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-video">YouTube</span></td>
+<td>Watch 3Blue1Brown (YouTube), “But what is the Fourier Transform?”</td>
+<td>Use it to build an intuitive picture of frequency content before starting the formal treatment.</td>
+</tr>
+</tbody>
+</table></div><h3 class="sub">Section 4.1.1: Development of the Continuous-Time Fourier Transform for Aperiodic (Non-Repeating) Signals</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td>Textbook pages: 285-289</td>
+<td>Then: Oppenheim Section 4.1.1 for the formal derivation and final notes.</td>
+</tr>
+<tr>
+<td><span class="badge b-notes">MIT OCW</span></td>
+<td>First: MIT RES.6-007 Signals and Systems, Lecture 8, “Continuous-Time Fourier Transform”. <a class="chip" href="https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/" rel="noopener" target="_blank">MIT OCW course</a></td>
+<td>Best for understanding how the Continuous-Time Fourier Transform develops from the Fourier Series as the period becomes very large.</td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td>If needed: NPTEL Signals and Systems (Prof. K.S. Venkatesh, IIT Kanpur), Lecture 28, “Fourier Transform”, <a class="chip" href="https://nptel.ac.in/courses/117104074" rel="noopener" target="_blank">NPTEL course</a></td>
+<td>for a slower explanation.</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Practice</span></td>
+<td colspan="2">Practice problems: 4.1, 4.2</td>
+</tr>
+</tbody>
+</table></div><h3 class="sub">Section 4.1.2: Convergence of Fourier Transforms</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td>Textbook pages: 289-290</td>
+<td>Read Oppenheim first for the conditions under which the transform exists. If required, continue with NPTEL Lecture 28, “Fourier Transform”, for another explanation of existence and convergence.</td>
+</tr>
+</tbody>
+</table></div><h3 class="sub">Section 4.1.3: Examples of the Continuous-Time Fourier Transform</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td>Textbook pages: 290-295</td>
+<td>Work through the book examples first, then use the examples from MIT Lecture 8, “Continuous-Time Fourier Transform”, to interpret the spectra better.</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Practice</span></td>
+<td colspan="2"><p>Practice problems: 4.1, 4.2, 4.4</p>
+<p>Additional problems: 4.21, 4.22</p></td>
+</tr>
+</tbody>
+</table></div><h3 class="sub">Section 4.2: Fourier Transform for Periodic Signals</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td>Textbook pages: 296-299</td>
+<td>Then: Oppenheim Section 4.2 for the exact treatment.</td>
+</tr>
+<tr>
+<td><span class="badge b-notes">MIT OCW</span></td>
+<td>First: MIT Lecture 8, “Continuous-Time Fourier Transform”, <a class="find" href="https://www.google.com/search?q=First%3A+MIT+Lecture+8%2C+%E2%80%9CContinuous-Time+Fourier+Transform%E2%80%9D%2C" rel="noopener" target="_blank">Search</a></td>
+<td>particularly the relationship between the Fourier Series and the Fourier Transform for periodic signals.</td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td colspan="2">If needed: NPTEL Lecture 28, “Fourier Transform”. <a class="find" href="https://www.google.com/search?q=NPTEL+If+needed%3A+NPTEL+Lecture+28%2C+%E2%80%9CFourier+Transform%E2%80%9D." rel="noopener" target="_blank">Search</a></td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Practice</span></td>
+<td colspan="2"><p>Practice problems: 4.3, 4.13</p>
+<p>Additional problem: 4.27</p></td>
+</tr>
+</tbody>
+</table></div></article><nav class='pager'><a class='glass' href='fourier-series-and-lti-systems.html'><small>Previous</small>Fourier series and LTI systems</a><a class='glass next' href='fourier-transform-properties.html'><small>Next</small>Fourier transform properties</a></nav></div></main>
+<footer class="foot"><div class="glass foot-in"><p><strong>GATE EC Hub</strong>: free, TA-curated GATE EC resources with a
+personalised study planner. Every link goes to the original source.</p>
+<p class="muted">Not an official GATE website.</p></div></footer>
+</body></html>

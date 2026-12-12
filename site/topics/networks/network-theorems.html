@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network theorems · Network Theory · GATE EC Hub</title>
+<meta name="description" content="Network theorems (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/network-theorems.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GATE EC Hub">
+<meta property="og:title" content="Network theorems · Network Theory · GATE EC Hub"><meta property="og:description" content="Network theorems (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/network-theorems.html"><meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head><body class="static">
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><nav class="nav glass" aria-label="Main">
+<a class="brand" href="../../index.html#home"><span class="logo">G</span><span class="brand-name">GATE EC Hub</span></a>
+<div class="static-links"><a class='btn small' href='index.html'>All Networks topics</a><a class='btn small primary' href='../../index.html#t-networks--network-theorems'>Open in the app</a></div></nav></header>
+<main><div class="pane">
+<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a><span>›</span><a href='index.html'>Network Theory</a><span>›</span><span>Topics</span></div><h1>Network theorems</h1><div class='tagline'><span class='chip'>about 6.0 h</span><a class='chip' href='https://questions.examside.com/past-years/gate/gate-ece/network-theory/network-theorems' target='_blank' rel='noopener'>Past GATE questions ↗</a></div></section><article class='prose glass'><h4 class="lec">Superposition, linearity and source transformation (L51–L52) <a class="src" href="https://nptel.ac.in/courses/108105159" rel="noopener" target="_blank">NPTEL course</a></h4><div class="table-wrap"><table class="plain">
+
+<tbody>
+<tr>
+<td><strong>Lectures</strong></td>
+<td><p>L51 Network Theorem – I</p>
+<p>L52 Network Theorem – II</p></td>
+</tr>
+<tr>
+<td><strong>What is covered</strong></td>
+<td><p><strong>L51:</strong> Linearity of networks and the superposition theorem: finding a response by adding the responses to each independent source acting alone.</p>
+<p><strong>L52:</strong> Source transformation and further examples of superposition.</p></td>
+</tr>
+<tr>
+<td><strong>Formulas / points to remember</strong></td>
+<td><ul>
+<li><p>Superposition: in a linear network, any voltage or current = sum of its values due to each independent source acting alone.</p></li>
+<li><p>To deactivate: voltage source → short circuit; current source → open circuit. Dependent sources are never deactivated.</p></li>
+<li><p>Superposition does not apply to power (power is quadratic in V or I).</p></li>
+<li><p>Linearity also means scaling: doubling every source doubles every response. Used in "if the source is changed to X, find the new value" questions.</p></li>
+<li><p>Source transformation: voltage V in series with R ⇔ current V/R in parallel with R. Not applicable to an ideal source with no series (or parallel) resistance.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Usual GATE questions</strong></td>
+<td><ul>
+<li><p>Response with one source removed or changed</p></li>
+<li><p>Find V when both sources act, given responses to each</p></li>
+<li><p>Simplify a ladder by repeated source transformation</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Book reference</strong></td>
+<td><p><strong>Sadiku (4th ed):</strong> 4.2 Linearity property p.128; 4.3 Superposition p.130; 4.4 Source transformation p.135</p>
+<p><strong>Hayt (8th ed):</strong> 5.1 Linearity and superposition p.123; 5.2 Source transformations p.133</p></td>
+</tr>
+</tbody>
+</table></div><h4 class="lec">Thevenin's and Norton's theorems (L53–L54) <a class="src" href="https://nptel.ac.in/courses/108105159" rel="noopener" target="_blank">NPTEL course</a></h4><div class="table-wrap"><table class="plain">
+
+<tbody>
+<tr>
+<td><strong>Lectures</strong></td>
+<td><p>L53 Norton's Theorem</p>
+<p>L54 Thevenin Theorem</p></td>
+</tr>
+<tr>
+<td><strong>What is covered</strong></td>
+<td><p><strong>L53:</strong> Norton equivalent: short-circuit current in parallel with the equivalent resistance.</p>
+<p><strong>L54:</strong> Thevenin equivalent: open-circuit voltage in series with the equivalent resistance; worked examples.</p></td>
+</tr>
+<tr>
+<td><strong>Formulas / points to remember</strong></td>
+<td><ul>
+<li><p>Any linear two-terminal network ⇔ Vth in series with Rth ⇔ IN in parallel with RN, where RN = Rth and Vth = IN·Rth.</p></li>
+<li><p>Vth = open-circuit voltage at the terminals; IN = short-circuit current at the terminals.</p></li>
+<li><p>Rth with only independent sources: deactivate them and find the resistance seen at the terminals.</p></li>
+<li><p>Rth with dependent sources: keep them active; apply a test source (1 V or 1 A) at the terminals, Rth = V_test/I_test. Or compute Vth and IN and divide.</p></li>
+<li><p>Rth can be negative when dependent sources are present – this is not an error.</p></li>
+<li><p>AC version: Vth is a phasor and Zth is complex; same methods apply.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Usual GATE questions</strong></td>
+<td><ul>
+<li><p>Thevenin or Norton equivalent seen by a given branch (very frequent, usually with a dependent source)</p></li>
+<li><p>Current in a load for several values of load resistance</p></li>
+<li><p>Zth of an AC network</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Book reference</strong></td>
+<td><p><strong>Sadiku (4th ed):</strong> 4.5 Thevenin's theorem p.139; 4.6 Norton's theorem p.145; 10.6 Thevenin and Norton equivalent circuits (AC) p.427</p>
+<p><strong>Hayt (8th ed):</strong> 5.3 Thevenin and Norton equivalent circuits p.141; 10.7 (AC) p.401</p></td>
+</tr>
+</tbody>
+</table></div><h4 class="lec">Maximum power transfer (L58) <a class="src" href="https://nptel.ac.in/courses/108105159" rel="noopener" target="_blank">NPTEL course</a></h4><div class="table-wrap"><table class="plain">
+
+<tbody>
+<tr>
+<td><strong>Lectures</strong></td>
+<td>L58 Maximum Power Transfer Theorem</td>
+</tr>
+<tr>
+<td><strong>What is covered</strong></td>
+<td><strong>L58:</strong> Derives the condition for maximum power to a load from a network and discusses efficiency at that point.</td>
+</tr>
+<tr>
+<td><strong>Formulas / points to remember</strong></td>
+<td><ul>
+<li><p>DC: replace the network by its Thevenin equivalent; power to R<sub>L</sub> is maximum when R<sub>L</sub> = Rth; P<sub>max</sub> = Vth²/(4Rth).</p></li>
+<li><p>Efficiency at maximum power transfer is only 50%.</p></li>
+<li><p>AC, load fully adjustable: Z<sub>L</sub> = Zth* (conjugate match); P<sub>max</sub> = |Vth|²/(4Rth) with RMS Vth.</p></li>
+<li><p>AC, load purely resistive: R<sub>L</sub> = |Zth|.</p></li>
+<li><p>AC, only the load reactance adjustable: X<sub>L</sub> = −Xth.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Usual GATE questions</strong></td>
+<td><ul>
+<li><p>R<sub>L</sub> for maximum power and the value of P<sub>max</sub></p></li>
+<li><p>Z<sub>L</sub> for maximum power from a source with complex internal impedance</p></li>
+<li><p>Power delivered under conjugate matching</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Book reference</strong></td>
+<td><p><strong>Sadiku (4th ed):</strong> 4.8 Maximum power transfer p.150; 11.3 Maximum average power transfer p.462</p>
+<p><strong>Hayt (8th ed):</strong> 5.4 Maximum power transfer p.152</p></td>
+</tr>
+</tbody>
+</table></div><h4 class="lec">Star-delta (wye-delta) transformation (L55) <a class="src" href="https://nptel.ac.in/courses/108105159" rel="noopener" target="_blank">NPTEL course</a></h4><div class="table-wrap"><table class="plain">
+
+<tbody>
+<tr>
+<td><strong>Lectures</strong></td>
+<td>L55 Star-Delta and Delta-Star Transformation</td>
+</tr>
+<tr>
+<td><strong>What is covered</strong></td>
+<td><strong>L55:</strong> Derives the equivalence between star and delta connections and applies it to networks that cannot be reduced by series-parallel combination.</td>
+</tr>
+<tr>
+<td><strong>Formulas / points to remember</strong></td>
+<td><ul>
+<li><p>Δ → Y: R₁ = R<sub>b</sub>·R_c/(R<sub>a</sub> + R<sub>b</sub> + R<sub>c</sub>) – product of the two adjacent Δ arms divided by their sum.</p></li>
+<li><p>Y → Δ: R<sub>a</sub> = (R₁R₂ + R₂R₃ + R₃R₁)/R₁ – sum of pairwise products divided by the opposite Y arm.</p></li>
+<li><p>Balanced case: R_Δ = 3R_Y.</p></li>
+<li><p>The same formulas hold for impedances in AC circuits.</p></li>
+<li><p>Balanced bridge (R₁/R₂ = R₃/R₄): no current in the bridge arm – remove it instead of transforming.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Usual GATE questions</strong></td>
+<td><ul>
+<li><p>Equivalent resistance of a bridge or lattice network</p></li>
+<li><p>Resistance between two nodes of a symmetric network</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Book reference</strong></td>
+<td><p><strong>Sadiku (4th ed):</strong> 2.7 Wye-delta transformations p.52</p>
+<p><strong>Hayt (8th ed):</strong> 5.5 Delta-wye conversion p.154</p></td>
+</tr>
+</tbody>
+</table></div><h4 class="lec">Tellegen's theorem and reciprocity (L56–L57) <a class="src" href="https://nptel.ac.in/courses/108105159" rel="noopener" target="_blank">NPTEL course</a></h4><div class="table-wrap"><table class="plain">
+
+<tbody>
+<tr>
+<td><strong>Lectures</strong></td>
+<td><p>L56 Tellegen's Theorem</p>
+<p>L57 Reciprocity Theorem</p></td>
+</tr>
+<tr>
+<td><strong>What is covered</strong></td>
+<td><p><strong>L56:</strong> Tellegen's theorem from KVL and KCL alone, and its consequence that power is conserved.</p>
+<p><strong>L57:</strong> Reciprocity theorem: interchanging the positions of excitation and response.</p></td>
+</tr>
+<tr>
+<td><strong>Formulas / points to remember</strong></td>
+<td><ul>
+<li><p>Tellegen: Σ v<sub>k</sub>·i<sub>k</sub> = 0 over all branches of any network whose voltages satisfy KVL and currents satisfy KCL – linear or nonlinear, time-varying or not.</p></li>
+<li><p>Tellegen also holds when the voltages are taken from one network and the currents from another with the same topology.</p></li>
+<li><p>Reciprocity: in a linear passive network with a single independent source, the ratio response/excitation is unchanged when the source and the measuring point are interchanged (voltage source ↔︎ ammeter, or current source ↔︎ voltmeter).</p></li>
+<li><p>Networks made of R, L, C (and ideal transformers) are reciprocal. Dependent sources usually make a network non-reciprocal.</p></li>
+<li><p>Reciprocity in two-port form: Z₁₂ = Z₂₁, Y₁₂ = Y₂₁, h₁₂ = −h₂₁, AD − BC = 1 (Section 15).</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Usual GATE questions</strong></td>
+<td><ul>
+<li><p>"Is this network reciprocal?"</p></li>
+<li><p>Use reciprocity to find a current after interchanging source and meter</p></li>
+<li><p>Power-balance checks using Tellegen</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Book reference</strong></td>
+<td><p><strong>Sadiku (4th ed):</strong> No standalone section; reciprocity is defined in 19.2 (Fig. 19.4) and the conditions for each parameter set are in Table 19.1 (19.6)</p>
+<p><strong>Hayt (8th ed):</strong> No standalone section; see Ch.17 two-port reciprocity conditions</p></td>
+</tr>
+</tbody>
+</table></div><h4>Our notes on network theorems</h4><ul>
+<li><p>Superposition with a dependent source: the dependent source stays in every sub-circuit and its controlling variable takes the value of that sub-circuit.</p></li>
+<li><p>In Thevenin problems with dependent sources, the deactivate-and-combine method gives the wrong Rth. Always use the test source or Vth/IN.</p></li>
+<li><p>Do not confuse maximum power with maximum efficiency. At R<sub>L</sub> = Rth only half the power leaves the source.</p></li>
+<li><p>Before using star-delta, check whether the bridge is balanced; if it is, the problem is much simpler.</p></li>
+<li><p>For reciprocity, check for dependent sources first – that is usually the whole question.</p></li>
+</ul><h4>Self-check on network theorems</h4><ul>
+<li><p>A 12 V source with 4 Ω in series feeds terminals across which there is 12 Ω. Find Vth, Rth and the maximum power to a load. [Ans: Vth = 9 V; Rth = 3 Ω; P<sub>max</sub> = 81/12 = 6.75 W]</p></li>
+<li><p>A 10 V source with 5 Ω feeds a node that also has 5 Ω to ground and a 2 A current source into it. Find the node voltage by superposition. [Ans: 5 V + 5 V = 10 V]</p></li>
+<li><p>Terminals a–b: a current i enters at a, flows through 2 Ω and then a CCVS of value 4i (as a drop) to b. Find Rth. [Ans: V = 6i, Rth = 6 Ω]</p></li>
+<li><p>Three 9 Ω resistors in delta. Find the equivalent star. [Ans: 3 Ω each]</p></li>
+<li><p>A source 20∠0° V with internal impedance 4 + j3 Ω. Find Z<sub>L</sub> for maximum power and P<sub>max</sub>. [Ans: Z<sub>L</sub> = 4 − j3 Ω; P<sub>max</sub> = 400/16 = 25 W]</p></li>
+</ul><h4>Other lectures / material we found useful (optional)</h4><ul>
+<li><p><strong>NPTEL Basic Electric Circuits, Prof. Ankush Sharma, IIT Kanpur (course 108104139):</strong> network theorems lectures; more worked numericals, especially with dependent sources.</p></li>
+<li><p><strong>Sadiku 4.5 examples with dependent sources:</strong> the closest to GATE-style Thevenin questions.</p></li>
+</ul></article><nav class='pager'><a class='glass' href='node-and-mesh-analysis-dc-ac-with-dependent-sources.html'><small>Previous</small>Node and mesh analysis (DC, AC, with dependent sources)</a><a class='glass next' href='inductor-capacitor-and-first-order-rl-rc-transients.html'><small>Next</small>Inductor, capacitor and first-order RL/RC transients</a></nav></div></main>
+<footer class="foot"><div class="glass foot-in"><p><strong>GATE EC Hub</strong>: free, TA-curated GATE EC resources with a
+personalised study planner. Every link goes to the original source.</p>
+<p class="muted">Not an official GATE website.</p></div></footer>
+</body></html>

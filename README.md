@@ -1,7 +1,8 @@
 # GATE EC Hub
 
 A free, all-in-one resource website for GATE EC aspirants. It has topic-wise guides written by TAs that link to NPTEL
-lectures, textbooks, notes and practice, plus a personalised week-by-week study planner.
+lectures, textbooks, notes, past GATE questions and practice, plus a personalised week-by-week study planner. Students
+can sign in with Google to keep their progress on every device, and testers can send reports to the admins.
 
 **Live site:** https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/
 
@@ -14,7 +15,8 @@ tick means the change is live.
 
 | To change | Edit this file |
 | --- | --- |
-| Site name, exam dates, official GATE link | `site/index.html`: the `window.SITE` block near the top |
+| Site name, exam dates, official GATE link | `site/assets/js/config.js`: the `window.SITE` block |
+| Beyond GATE page (M.Tech, PSUs, ESE, BARC, ISRO) | `site/assets/js/app.js`: the `vBeyond` function |
 | Home page text, planner, menus | `site/assets/js/app.js` |
 | Colours, glass effect, spacing | `site/assets/css/style.css` |
 | Approximate marks or study hours per subject | `tools/build_content.py`: the `SUBJECTS` list (rebuilds the pages) |
@@ -36,7 +38,19 @@ The converter reads the guides' existing layout:
 - **PDF guides:** exported from Word with clear heading sizes.
 
 Paste real URLs into the guide wherever you can. A resource without a link shows up on the site with a dashed
-**Search** button instead.
+**Search** button instead. Books get a **Find book** button, and well-known NPTEL courses get a course link
+automatically (the lists are in `tools/site_rules.py`).
+
+### Fill in missing links without touching a guide
+
+After every rebuild, `guides-src/links-to-add.csv` lists each resource that still has no link. Open it on GitHub, click
+the pencil, paste the right URL at the end of a row (after the last comma), and commit. The next rebuild uses it, and
+the row stays in the file as a record. Wrap a URL in quotes if it contains a comma.
+
+### Past-question buttons
+
+Each topic's **Past GATE questions** button opens the matching ExamSIDE chapter. The topic-to-chapter rules are in
+`PYQ` in `tools/site_rules.py`.
 
 ### Add a new subject
 
@@ -50,15 +64,67 @@ Open **Actions**, click the failed run, and read the red step. To undo a bad edi
 the last good version, and restore it. To force a full rebuild, use **Actions → Build and publish the site → Run
 workflow**.
 
+## Accounts, saved progress and tester reports
+
+Sign-in, saved progress and reports use Firebase (project `gate-ec-hub`). The browser talks to Firebase directly;
+there is no server of our own.
+
+- **Config:** `window.FIREBASE_CONFIG` in `site/assets/js/config.js`. These values are public by design: they only
+  say which project to talk to. Leave `FIREBASE_CONFIG` empty to switch accounts off; the site then works as before,
+  saving progress in the browser only.
+- **Security rules:** `firebase/firestore.rules`. They decide who can read or write what, so they are the real
+  protection. After changing the file, paste it into Firebase console → Firestore Database → Rules → **Publish**.
+  - Each person can read and change only their own progress (`users/{uid}`).
+  - Anyone signed in can file a report, one a minute (`complaints`, `limits`). Testers see only their own.
+  - Admins read every report, change its status and reply.
+  - Nobody can make themselves an admin from the website.
+- **Add or remove an admin:** Firebase console → Firestore Database → Data → collection `admins` → add a document
+  whose ID is the person's Google email in lowercase (any field, for example `role: admin`). Delete the document to
+  remove them. Admins see **All tester reports** at the bottom of the Feedback page.
+- **Sign-in domains:** Firebase console → Authentication → Settings → Authorized domains must include
+  `dinesh28465.github.io` (and `localhost` for testing).
+- **Optional hardening:** in Google Cloud console → APIs & Services → Credentials, restrict the browser API key to
+  HTTP referrers `https://dinesh28465.github.io/*` and `https://gate-ec-hub.firebaseapp.com/*`.
+- **Privacy:** the Account page lets each person download or delete everything stored about them. No passwords are
+  ever seen; Google handles sign-in.
+
+Other security measures: a Content-Security-Policy in `site/index.html` allows scripts only from this site, Google
+sign-in and (if switched on) GoatCounter; all report text is shown as plain text, never as HTML; the Firebase SDK is
+stored in `site/assets/vendor/firebase` instead of being loaded from a CDN.
+
+## Maintenance that runs on its own
+
+- **Weekly link check** (`.github/workflows/link-check.yml`): every Monday it checks every outside link and keeps one
+  GitHub issue, labelled `broken-links`, listing links that are really gone. Fix them in the guide or in
+  `links-to-add.csv`. The issue closes itself when all links work.
+- **Dependabot** opens a pull request when a GitHub Action used here has a new version.
+- **Offline use:** `site/sw.js` keeps a copy of pages and subjects a visitor has opened, so they still load without a
+  connection. Visitors can also install the site as an app from the browser menu.
+
+## Getting found on Google
+
+Each subject and topic also has its own plain page under `site/topics/`, listed in `site/sitemap.xml`. To speed up
+indexing, add the live address above in [Google Search Console](https://search.google.com/search-console) as a
+URL-prefix property. Choose the **HTML tag** check and paste the tag it gives you into the `<head>` of
+`site/index.html`. Once verified, submit `sitemap.xml` under Sitemaps.
+
+## Visit counts (optional)
+
+Create a free site on [GoatCounter](https://www.goatcounter.com) (no cookies, no personal data), then put its code in
+`goatcounter` in `site/assets/js/config.js`, for example `goatcounter: "gate-ec-hub"`. Leave it empty to count nothing.
+
 ## Layout
 
 ```
-site/          the website that gets published (static HTML, CSS, JS)
-  assets/data/ generated from the guides; don't edit by hand
-  guides/      PDF copies of each guide, offered as downloads
-guides-src/    the TA guides (source of the topic pages)
-tools/         build_content.py, the converter
-.github/       the build-and-publish workflow
+site/            the website that gets published (static HTML, CSS, JS)
+  assets/js/     app.js (the app), config.js (settings), cloud.js (sign-in and reports)
+  assets/data/   generated from the guides; don't edit by hand
+  topics/        generated plain pages for search engines and sharing
+  guides/        PDF copies of each guide, offered as downloads
+guides-src/      the TA guides (source of the topic pages) and links-to-add.csv
+tools/           build_content.py (converter), site_rules.py (links and past-question rules), check_links.py
+firebase/        firestore.rules, the database security rules
+.github/         publish, weekly link check, Dependabot
 ```
 
 ## Previewing on your own computer (optional)
@@ -71,4 +137,5 @@ python -m http.server 8000
 Then open http://localhost:8000. To rebuild the pages locally you need pandoc, LibreOffice, and
 `pip install pymupdf beautifulsoup4 lxml`. Then run `python tools/build_content.py`.
 
-Not an official GATE website. Visitors' progress and plans are stored only in their own browser.
+Not an official GATE website. Progress is stored in the visitor's browser, and in their Firebase account only if they
+sign in.

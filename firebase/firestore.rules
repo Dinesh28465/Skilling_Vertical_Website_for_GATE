@@ -1,0 +1,87 @@
+rules_version = '2';
+
+// Security rules for GATE EC Hub (Cloud Firestore).
+// Paste into Firebase console -> Firestore Database -> Rules -> Publish.
+//
+// Who can do what:
+//   users/{uid}       each signed-in person reads and writes only their own progress and plan
+//   limits/{uid}      one report per person per minute (spam brake)
+//   complaints/{id}   signed-in testers file reports and read their own; admins read and answer all
+//   admins/{email}    the admin list; edited only in the Firebase console
+// Anything not listed here is denied.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+
+    // ---- Saved progress: ticks and planner settings -------------------------------------------
+    match /users/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['done', 'plan', 'updatedAt'])
+        && request.resource.data.done is map
+        && request.resource.data.done.size() <= 1500
+        && (request.resource.data.plan == null
+            || (request.resource.data.plan is map && request.resource.data.plan.size() <= 20))
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // ---- Spam brake: one report per person per 60 seconds ---------------------------------------
+    match /limits/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['lastReport'])
+        && request.resource.data.lastReport == request.time;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['lastReport'])
+        && request.resource.data.lastReport == request.time
+        && request.time > resource.data.lastReport + duration.value(60, 's');
+    }
+
+    // ---- Tester reports ----------------------------------------------------------------------
+    match /complaints/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(
+             ['uid', 'name', 'email', 'category', 'page', 'message', 'device', 'status', 'reply', 'createdAt', 'updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.category in ['bug', 'broken-link', 'content', 'design', 'suggestion', 'other']
+        && request.resource.data.page is string && request.resource.data.page.size() <= 300
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 5 && request.resource.data.message.size() <= 2000
+        && request.resource.data.device is string && request.resource.data.device.size() <= 200
+        && request.resource.data.status == 'open'
+        && request.resource.data.reply == ''
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        // must be written together with the spam brake above, in the same batch
+        && getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data.lastReport == request.time;
+
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reply', 'updatedAt'])
+        && request.resource.data.status in ['open', 'in-progress', 'resolved', 'wont-fix']
+        && request.resource.data.reply is string && request.resource.data.reply.size() <= 2000
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // ---- Admin list --------------------------------------------------------------------------
+    match /admins/{email} {
+      allow read: if signedIn() && request.auth.token.email == email;
+      allow write: if false;
+    }
+  }
+}

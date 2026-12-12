@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inductor, capacitor and first-order RL/RC transients · Network Theory · GATE EC Hub</title>
+<meta name="description" content="Inductor, capacitor and first-order RL/RC transients (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/inductor-capacitor-and-first-order-rl-rc-transients.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GATE EC Hub">
+<meta property="og:title" content="Inductor, capacitor and first-order RL/RC transients · Network Theory · GATE EC Hub"><meta property="og:description" content="Inductor, capacitor and first-order RL/RC transients (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/inductor-capacitor-and-first-order-rl-rc-transients.html"><meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head><body class="static">
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><nav class="nav glass" aria-label="Main">
+<a class="brand" href="../../index.html#home"><span class="logo">G</span><span class="brand-name">GATE EC Hub</span></a>
+<div class="static-links"><a class='btn small' href='index.html'>All Networks topics</a><a class='btn small primary' href='../../index.html#t-networks--inductor-capacitor-and-first-order-rl-rc-transients'>Open in the app</a></div></nav></header>
+<main><div class="pane">
+<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a><span>›</span><a href='index.html'>Network Theory</a><span>›</span><span>Topics</span></div><h1>Inductor, capacitor and first-order RL/RC transients</h1><div class='tagline'><span class='chip'>about 5.5 h</span><a class='chip' href='https://questions.examside.com/past-years/gate/gate-ece/network-theory/transient-response' target='_blank' rel='noopener'>Past GATE questions ↗</a></div></section><article class='prose glass'><h4 class="lec">Inductor and RL circuits (L09–L13) <a class="src" href="https://nptel.ac.in/courses/108105159" rel="noopener" target="_blank">NPTEL course</a></h4><div class="table-wrap"><table class="plain">
+
+<tbody>
+<tr>
+<td><strong>Lectures</strong></td>
+<td><p>L09 Inductor – I</p>
+<p>L10 Initial Condition for Inductor</p>
+<p>L11 Energy Stored in Inductor with Example</p>
+<p>L12 R-L Series Circuit Analysis</p>
+<p>L13 Retrieving Energy or Discharging of Inductor Energy</p></td>
+</tr>
+<tr>
+<td><strong>What is covered</strong></td>
+<td><p><strong>L09:</strong> Starts the inductor from electromagnetism and finds the current and voltage across it, very intuitively.</p>
+<p><strong>L10:</strong> Considers initial current and explains how it adds to the current equation as it varies with time.</p>
+<p><strong>L11:</strong> Finds energy stored in the inductor from the basic power–energy relation, with an example.</p>
+<p><strong>L12:</strong> RL series circuit; finds the current through the different elements using the time-domain equation. Helpful for finding inductor current intuitively without solving the circuit fully.</p>
+<p><strong>L13:</strong> Intuitive understanding of retrieving and discharging energy from the inductor.</p></td>
+</tr>
+<tr>
+<td><strong>Formulas / points to remember</strong></td>
+<td><ul>
+<li><p>v = L di/dt; W = ½ L i². Inductor current cannot change instantly: iL(0⁻) = iL(0⁺).</p></li>
+<li><p>At t = 0⁺ with no initial current an inductor acts as an open circuit; at DC steady state as a short circuit.</p></li>
+<li><p>Series inductors add; parallel inductors combine like parallel resistors.</p></li>
+<li><p>RL charging from DC: i(t) = (V/R)(1 − e^(−t/τ)), τ = L/R; vL(t) = V e^(−t/τ).</p></li>
+<li><p>RL discharge through R: i(t) = I₀ e^(−t/τ); all of ½ L I₀² is dissipated in R.</p></li>
+<li><p>General first-order formula: x(t) = x(∞) + [x(0⁺) − x(∞)] e^(−t/τ), valid for any voltage or current in the circuit.</p></li>
+<li><p>τ = L/Rth, where Rth is the resistance seen by L with independent sources deactivated.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Usual GATE questions</strong></td>
+<td><ul>
+<li><p>i(t) or vL(t) after a switch closes or opens</p></li>
+<li><p>di/dt at t = 0⁺ (use vL(0⁺) = L di/dt)</p></li>
+<li><p>Time constant with several resistors around one inductor</p></li>
+<li><p>Energy dissipated in a resistor during discharge</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Book reference</strong></td>
+<td><p><strong>Sadiku (4th ed):</strong> 6.4 Inductors p.226; 6.5 Series and parallel inductors p.230; 7.3 Source-free RL circuit p.259; 7.6 Step response of an RL circuit p.280</p>
+<p><strong>Hayt (8th ed):</strong> 7.2 The inductor p.225; 7.3 Inductance combinations p.235; 8.1–8.3 Source-free RL circuit pp.261–275; 8.7 Driven RL circuits p.291</p></td>
+</tr>
+</tbody>
+</table></div><h4 class="lec">Capacitor and RC circuits; linearity of R, L, C (L14–L17) <a class="src" href="https://nptel.ac.in/courses/108105159" rel="noopener" target="_blank">NPTEL course</a></h4><div class="table-wrap"><table class="plain">
+
+<tbody>
+<tr>
+<td><strong>Lectures</strong></td>
+<td><p>L14 Capacitor: Relationship of Voltage and Current and Initial Condition</p>
+<p>L15 Charging of a Capacitor – Voltage, Current and Energy During Charging</p>
+<p>L16 Discharge of a Charged Capacitor</p>
+<p>L17 Linearity of R, L, C – Inductor with Initial Current and Capacitor with Initial Voltage</p></td>
+</tr>
+<tr>
+<td><strong>What is covered</strong></td>
+<td><p><strong>L14:</strong> Basic concept of the capacitor, its current–voltage relation and its operation under initial condition.</p>
+<p><strong>L15:</strong> How the capacitor charges when connected to a source, and how the energy varies during charging.</p>
+<p><strong>L16:</strong> How the capacitor discharges, explained from a very basic point of view; helpful for drawing v(t) and i(t) intuitively.</p>
+<p><strong>L17:</strong> Linearity of R, L and C, and how an inductor with initial current or a capacitor with initial voltage is replaced by the element plus a source.</p></td>
+</tr>
+<tr>
+<td><strong>Formulas / points to remember</strong></td>
+<td><ul>
+<li><p>i = C dv/dt; W = ½ C v². Capacitor voltage cannot change instantly: vC(0⁻) = vC(0⁺).</p></li>
+<li><p>At t = 0⁺ with no initial voltage a capacitor acts as a short circuit; at DC steady state as an open circuit.</p></li>
+<li><p>Parallel capacitors add; series capacitors combine like parallel resistors.</p></li>
+<li><p>RC charging: vC(t) = V(1 − e^(−t/τ)), i(t) = (V/R) e^(−t/τ), τ = RC.</p></li>
+<li><p>RC discharge: vC(t) = V₀ e^(−t/τ); ½ C V₀² is dissipated in R, independent of R.</p></li>
+<li><p>Charging from a DC source is always 50% efficient: half the energy goes into the capacitor, half is lost in R, whatever R is.</p></li>
+<li><p>Initial conditions as sources (L17): inductor with I₀ ≡ uncharged inductor with a parallel current source I₀; capacitor with V₀ ≡ uncharged capacitor with a series voltage source V₀. The Laplace-domain models in Section 13 are built on this.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Usual GATE questions</strong></td>
+<td><ul>
+<li><p>vC(t) or i(t) after a switching event, often with two sources or a change of resistance</p></li>
+<li><p>dv/dt at t = 0⁺ (use iC(0⁺) = C dv/dt)</p></li>
+<li><p>Energy lost when a charged capacitor is connected to an uncharged one</p></li>
+<li><p>Time constant with several resistors around one capacitor</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Book reference</strong></td>
+<td><p><strong>Sadiku (4th ed):</strong> 6.2 Capacitors p.216; 6.3 Series and parallel capacitors p.222; 7.2 Source-free RC circuit p.254; 7.5 Step response of an RC circuit p.273; 7.9 Applications p.293</p>
+<p><strong>Hayt (8th ed):</strong> 7.1 The capacitor p.217; 7.3 Capacitance combinations p.235; 8.4 Source-free RC circuit p.275; 8.6 Driven RC circuits p.286; 8.9 Sequential switching p.300</p></td>
+</tr>
+</tbody>
+</table></div><h4>Our notes</h4><ul>
+<li><p>Always ask two questions first: what is iL (or vC) just before the switch acts, and what does the circuit look like a long time after. Everything else follows from x(0⁺), x(∞) and τ.</p></li>
+<li><p>τ is not simply L/R or RC with the nearest resistor – it is L/Rth or Rth·C, with Rth seen by the element with independent sources deactivated. Several GATE questions are built on exactly this trap.</p></li>
+<li><p>Voltage across an inductor and current through a capacitor can jump at t = 0⁺; only iL and vC are continuous. Do not write vL(0⁻) = vL(0⁺).</p></li>
+<li><p>When a charged capacitor is connected to an uncharged one, charge is conserved but energy is not – the missing energy is lost in the connecting resistance, however small.</p></li>
+<li><p>If the switch acts at t = t₀ rather than 0, write e^(−(t − t₀)/τ) and check the answer at t = t₀⁺.</p></li>
+<li><p>The 50% charging efficiency result is worth remembering as a fact; it has come as a one-mark question.</p></li>
+</ul><h4>Self-check</h4><ul>
+<li><p>A 2 H inductor carrying 3 A is switched into a 6 Ω resistor. Write i(t) and find the total energy dissipated. [Ans: 3e^(−3t) A; 9 J]</p></li>
+<li><p>A 10 µF capacitor charged to 100 V is connected across an uncharged 10 µF capacitor. Find the final voltage and the energy lost. [Ans: 50 V; 25 mJ]</p></li>
+<li><p>RL circuit: 12 V source, R = 4 Ω, L = 2 H, switched on at t = 0. Find di/dt at 0⁺ and i at t = 1 s. [Ans: 6 A/s; 3(1 − e^(−2)) ≈ 2.59 A]</p></li>
+<li><p>In one line: why does a capacitor look like a short at t = 0⁺ but an open at t = ∞?</p></li>
+</ul><h4>Other lectures / material we found useful (optional)</h4><ul>
+<li><p><strong>NPTEL Circuit Theory, Prof. S. C. Dutta Roy, IIT Delhi:</strong> lectures on first-order circuits and step response; compact treatment of initial conditions and the general first-order formula.</p></li>
+<li><p><strong>NPTEL Basic Electric Circuits, Prof. Ankush Sharma, IIT Kanpur:</strong> capacitors, inductors and first-order transient lectures; more worked numericals.</p></li>
+<li><p><strong>Sadiku 7.9 and Hayt 8.9 (sequential switching):</strong> two-switch examples, closest to the type of transient question GATE asks.</p></li>
+</ul></article><nav class='pager'><a class='glass' href='network-theorems.html'><small>Previous</small>Network theorems</a><a class='glass next' href='general-differential-equation-method-sinusoidal-and-exponent.html'><small>Next</small>General differential-equation method; sinusoidal and exponential excitation</a></nav></div></main>
+<footer class="foot"><div class="glass foot-in"><p><strong>GATE EC Hub</strong>: free, TA-curated GATE EC resources with a
+personalised study planner. Every link goes to the original source.</p>
+<p class="muted">Not an official GATE website.</p></div></footer>
+</body></html>

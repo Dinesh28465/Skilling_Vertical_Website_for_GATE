@@ -16,12 +16,18 @@ Usage (from the Website folder):
 Re-run it whenever a guide changes. Subject names, guide file names, approximate
 GATE marks and study hours are set in SUBJECTS below.
 """
-import argparse, html, json, math, re, shutil, subprocess, sys, tempfile, unicodedata
+import argparse, csv, html, json, math, os, re, shutil, subprocess, sys, tempfile, unicodedata
 from pathlib import Path
 from urllib.parse import quote_plus, urlparse
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 import pymupdf
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import site_rules as R  # noqa: E402
+
+# Public address of the site (used for the sitemap and share previews).
+SITE_URL = os.environ.get("GATE_SITE_URL", "https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/")
 
 # --------------------------------------------------------------------------------------
 # Subject list. marks = approximate GATE EC marks (recent papers; varies by year).
@@ -52,7 +58,9 @@ SUBJECTS = [
 
 # Verified course page for the lecture series the Networks guide is built on.
 NETWORKS_NPTEL = "https://nptel.ac.in/courses/108105159"
+SUBJECT_ID_BY_NAME_INIT = True
 
+SUBJECT_ID_BY_NAME = {}
 ZW = re.compile(r"[​‌‍﻿­]")
 ACRONYMS = {"BJT", "MOSFET", "IC", "ICS", "FET", "OP-AMP", "AM", "FM", "PCM", "DC", "AC", "COA", "ALU",
             "FSM", "PLD", "PLDS", "RAM", "ROM", "CMOS", "MOS", "LTI", "DFT", "FFT", "DTFT", "CTFT", "PDE",
@@ -109,6 +117,37 @@ def slug(s):
 # --------------------------------------------------------------------------------------
 # Document model: a subject is a list of chapters, each a list of topics with HTML.
 # --------------------------------------------------------------------------------------
+def apply_merge(doc, rules):
+    """Combine small topics into bigger pages (rules in site_rules.MERGE)."""
+    for ch in doc.chapters:
+        for crx, groups in rules:
+            if not re.search(crx, ch["title"]):
+                continue
+            new, used = [], {}
+            for t in ch["topics"]:
+                g = next((i for i, (_, pats) in enumerate(groups) if any(re.search(p, t["title"]) for p in pats)), None)
+                if g is None:
+                    new.append(t)
+                    continue
+                if g not in used:
+                    used[g] = dict(title=groups[g][0], html=[], meta={"week": t["meta"].get("week")}, members=[])
+                    new.append(used[g])
+                m = used[g]
+                m["members"].append(t)
+                m["html"].append(f"<h3 class='sub'>{html.escape(t['title'])}</h3>")
+                m["html"].extend(t["html"])
+            for m in used.values():
+                mem = m.pop("members")
+                if all(x["meta"].get("reference") for x in mem):
+                    m["meta"]["reference"] = True
+                if all(x["meta"].get("optional") for x in mem):
+                    m["meta"]["optional"] = True
+                if len(mem) == 1:
+                    m["html"] = mem[0]["html"]
+            ch["topics"] = new
+            break
+
+
 class Doc:
     def __init__(self, sid):
         self.sid = sid
@@ -484,6 +523,9 @@ def span_html(s, links):
 
 def line_html(spans, links):
     parts, cur_uri, buf = [], None, []
+    real = [x for x in spans if x["text"].strip()]
+    mx = max((x["size"] for x in real), default=0)
+    base = next((x["origin"][1] for x in real if x["size"] >= mx - 0.01), None)
 
     def flush():
         if buf:
@@ -494,45 +536,51 @@ def line_html(spans, links):
         t, uri = span_html(s, links)
         if not t and not s["text"]:
             continue
+        if t and base is not None and s["text"].strip() and s["size"] < 0.86 * mx:
+            dy = s["origin"][1] - base
+            if (s["flags"] & 1) or dy < -0.4:
+                t = f"<sup>{t}</sup>"
+            elif dy > 0.4:
+                t = f"<sub>{t}</sub>"
         if uri != cur_uri:
             flush()
             buf, cur_uri = [], uri
         buf.append(t if t else html.escape(s["text"]))
     flush()
-    return "".join(parts).replace("</strong><strong>", "").replace("</em><em>", "")
+    out = "".join(parts)
+    for tag in ("strong", "em", "sub", "sup"):
+        out = out.replace(f"</{tag}><{tag}>", "")
+    return out
+
+
+def cell_html(page, rect, links):
+    d = page.get_text("dict", clip=rect)
+    lines = []
+    for b in d["blocks"]:
+        if b["type"] != 0:
+            continue
+        for l in b["lines"]:
+            text = clean("".join(x["text"] for x in l["spans"]))
+            if text:
+                lines.append((round(l["bbox"][1]), l["bbox"][0], text, l["spans"]))
+    lines.sort(key=lambda x: (x[0], x[1]))
+    out = []
+    for _, _, text, spans in lines:
+        h = line_html(spans, links)
+        out.append(("<br>" if BULLET.match(text) and out else "") + h)
+    return clean(" ".join(out)).replace(" <br>", "<br>")
 
 
 def table_html(tab, page, links):
-    rows = tab.extract()
-    cell_rows = tab.rows
     out = []
-    for ri, row in enumerate(rows):
+    for row in tab.rows:
         cells = []
-        for ci, val in enumerate(row):
-            if val is None:
+        for c in row.cells:
+            if c is None:
                 continue
-            v = html.escape(clean(val.replace("\n", " ")))
-            try:
-                rect = pymupdf.Rect(cell_rows[ri].cells[ci])
-            except Exception:
-                rect = None
-            if rect is not None:
-                by_uri = {}
-                for lr, uri in links:
-                    if rect.intersects(lr) and (rect & lr).get_area() > 0.3 * max(lr.get_area(), 1):
-                        by_uri.setdefault(uri, []).append(lr)
-                for uri, rects in by_uri.items():
-                    rects.sort(key=lambda r: (round(r.y0), r.x0))
-                    anchor = clean(" ".join(page.get_textbox(r) for r in rects))
-                    a_esc = html.escape(anchor)
-                    href = html.escape(uri)
-                    if anchor and len(anchor) >= 4 and a_esc in v and f'href="{href}"' not in v:
-                        v = v.replace(a_esc, f'<a href="{href}">{a_esc}</a>', 1)
-                    elif f'href="{href}"' not in v:
-                        label = re.sub(r"^www\.", "", urlparse(uri).netloc) or "Link"
-                        v += f' <a class="chip" href="{href}">{html.escape(label)}</a>'
-            cells.append(v)
-        out.append(cells)
+            cells.append(cell_html(page, pymupdf.Rect(c), links))
+        if any(re.sub(r"<[^>]+>", "", c).strip() for c in cells):
+            out.append(cells)
     return out
 
 
@@ -562,6 +610,7 @@ def pdf_items(path, style_of, skip_line, first_page=0):
         tabs = [t for t in tabs if t.row_count >= 1 and t.col_count >= 2]
         trects = [pymupdf.Rect(t.bbox) for t in tabs]
         items = [(t.bbox[1], "table", table_html(t, page, links)) for t in tabs]
+        items = [x for x in items if x[2]]
         for b in page.get_text("dict")["blocks"]:
             if b["type"] != 0:
                 continue
@@ -584,8 +633,9 @@ def pdf_items(path, style_of, skip_line, first_page=0):
         for _, kind, payload in items:
             if kind == "table":
                 rows = payload
-                if pending_table is not None and len(rows[0]) == len(pending_table[0]):
-                    if rows[0] == pending_table[0]:
+                strip = lambda r: [re.sub(r"<[^>]+>", "", c).strip().lower() for c in r]
+                if pending_table is not None and rows and len(rows[0]) == len(pending_table[0]):
+                    if strip(rows[0]) == strip(pending_table[0]):
                         rows = rows[1:]
                     pending_table.extend(rows)
                     continue
@@ -766,8 +816,41 @@ def build_comm(path, doc):
         doc.chapter(stream)
         for t in topics:
             doc.topic(t["title"], **t["meta"])
-            for f in t["html"]:
-                doc.add(f)
+            doc.add(comm_table(t["html"]))
+
+
+COMM_DESC = re.compile(r"^(read|chapters?|content|lectures?|covers|link|provides|focus|explains|this|it |useful|sections?|"
+                       r"pages?|topics?|week|includes|discusses|introduces|describes|gives|explores|study|derivation|"
+                       r"mathematical|foundational|emphasis|also|good|ideal|best|helps|start)", re.I)
+
+
+def comm_table(frags):
+    """Turn 'Reference Books / Videos / Lecture Notes' paragraphs into one resource table."""
+    rows, kind, cur = [], "Resource", None
+    for f in frags:
+        el = BeautifulSoup(f, "html.parser").find()
+        if el is None:
+            continue
+        t = clean(el.get_text(" ", strip=True))
+        if el.name == "h4":
+            kind, cur = t, None
+            continue
+        inner = el.decode_contents() if el.name == "p" else str(el)
+        numbered = re.match(r"^\d+\.\s", t)
+        title_like = len(t) < 140 and not t.endswith(".") and not COMM_DESC.match(t)
+        if cur is not None and not cur["desc"] and not numbered and title_like and len(re.sub(r"<[^>]+>", "", cur["title"])) < 40:
+            cur["title"] += " — " + inner
+            continue
+        if cur is None or numbered or title_like:
+            cur = dict(kind=kind, title=re.sub(r"^\s*\d+\.\s*", "", inner), desc=[])
+            rows.append(cur)
+        else:
+            cur["desc"].append(inner)
+    if not rows:
+        return "".join(frags)
+    body = "".join(f"<tr><td>{html.escape(r['kind'])}</td><td>{r['title']}</td><td>{' '.join(r['desc'])}</td></tr>" for r in rows)
+    return ("<table><thead><tr><th>Resource type</th><th>Resource</th><th>What it focuses on</th></tr></thead>"
+            f"<tbody>{body}</tbody></table>")
 
 
 def build_aptitude(path, doc):
@@ -887,7 +970,58 @@ GENERIC_NAME = re.compile(r"^(link:?|video|videos|link: video|here|playlist|note
                           r"stanford notes|nptel|syllabus|slides|youtube|website|open|click here)$", re.I)
 
 
-def process_topic(sid, tid, frags, resources):
+NOTATION_SUB = re.compile(r"(?<![\w/.@#=-])([A-Za-zα-ωΑ-Ω]{1,3})_(\{[^}]{1,12}\}|[A-Za-z0-9]{1,5})(?![\w/])")
+NOTATION_SUP = re.compile(r"(?<![\w/.@#=])([A-Za-z0-9)α-ω]{1,3})\^(\{[^}]{1,12}\}|[-−+]?[A-Za-z0-9]{1,4})(?![\w/])")
+
+
+def notation(soup, root):
+    """Turn plain-text notation like V_a, E_F, x^2, s^{-1} into real subscripts and superscripts."""
+    for node in list(root.find_all(string=True)):
+        if node.find_parent(["a", "code", "math", "script", "style"]):
+            continue
+        s = str(node)
+        if ("_" not in s and "^" not in s) or "http" in s or "www." in s:
+            continue
+        t = html.escape(s)
+        t = NOTATION_SUB.sub(lambda m: f"{m.group(1)}<sub>{m.group(2).strip('{}')}</sub>", t)
+        t = NOTATION_SUP.sub(lambda m: f"{m.group(1)}<sup>{m.group(2).strip('{}')}</sup>", t)
+        if t != html.escape(s):
+            node.replace_with(BeautifulSoup(t, "html.parser"))
+
+
+def norm_key(t):
+    return re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()[:100]
+
+
+def resolve_link(sid, title, kind, ctx):
+    """Find something to click for a resource the guide named without a link.
+    Returns (style, url, label) or None. style: direct | course | book | search."""
+    fix = ctx["fixes"].get((sid, norm_key(title)))
+    if fix:
+        return ("direct", fix, None)
+    if sid == "networks":
+        return ("course", NETWORKS_NPTEL, "NPTEL course")
+    for rx, url in R.COURSES:
+        if re.search(rx, title):
+            return ("course", url, "NPTEL course")
+    o = R.ocw_url(title)
+    if o:
+        return ("course", o, "MIT OCW course")
+    for rx, url in R.FREE_BOOKS:
+        if re.search(rx, title, re.I):
+            return ("course", url, "Free textbook")
+    for rx, q in R.BOOKS:
+        if re.search(rx, title, re.I):
+            return ("book", R.GOOGLE_BOOKS + quote_plus(q), "Find book")
+    if R.INSTRUCTION.match(title) or len(title) < 15 or len(title.split()) < 3:
+        return None
+    if kind in ("video", "nptel", "notes", "link"):
+        return ("search", search_url(kind, re.sub(r"\s*\(.*?\)\s*", " ", title)), "Search")
+    return None
+
+
+def process_topic(sid, tid, frags, resources, ctx=None):
+    ctx = ctx or {"fixes": {}, "missing": [], "topic": ""}
     soup = BeautifulSoup("<div>" + "".join(frags) + "</div>", "lxml")
     root = soup.div
     for tag in root.find_all(["colgroup", "col"]):
@@ -906,6 +1040,7 @@ def process_topic(sid, tid, frags, resources):
         if ZW.search(s):
             s.replace_with(ZW.sub("", s))
     linkify(soup, root)
+    notation(soup, root)
     # merge a following "Link: ..." paragraph into the paragraph before it
     for p in root.find_all("p"):
         if re.match(r"^link\s*:", txt(p), re.I) and len(txt(p)) < 60 and p.find("a"):
@@ -977,12 +1112,28 @@ def process_topic(sid, tid, frags, resources):
             if res_col is None:
                 continue
             note = txt(cells[focus_col]) if focus_col is not None and focus_col < len(cells) and focus_col != res_col else ""
-            if not url and len(title) >= 15 and len(title.split()) >= 3 and not re.match(r"^(book:|pages?|then|see|same)", title, re.I):
-                s_url = search_url(kind, re.sub(r"\s*\(.*?\)\s*", " ", title))
-                find = soup.new_tag("a", attrs={"href": s_url, "class": "find"})
-                find.string = "Search"
-                title_cell.append(" ")
-                title_cell.append(find)
+            if not url and title:
+                found = resolve_link(sid, title, kind, ctx)
+                if found:
+                    style, link, label = found
+                    if style == "direct":
+                        url = link
+                        a_new = soup.new_tag("a", attrs={"href": link})
+                        for c in list(title_cell.contents):
+                            a_new.append(c.extract())
+                        title_cell.append(a_new)
+                    else:
+                        cls = {"course": "chip", "book": "find book", "search": "find"}[style]
+                        el = soup.new_tag("a", attrs={"href": link, "class": cls})
+                        el.string = label
+                        title_cell.append(" ")
+                        title_cell.append(el)
+                        if style == "course":
+                            resources.append(dict(s=sid, t=tid, k="nptel" if "nptel" in link else "notes",
+                                                  n=title[:200], d=note[:240], u=link))
+                if (not found or found[0] == "search") and kind in ("video", "nptel", "notes", "link") \
+                        and not R.INSTRUCTION.match(title) and len(title.split()) >= 3:
+                    ctx["missing"].append((sid, ctx.get("topic", tid), title, kind))
             if title and url:
                 name = re.sub(r"\s*\b(Link|Course page|Syllabus)\s*:?\s*$", "", title).strip()
                 resources.append(dict(s=sid, t=tid, k=kind, n=name[:200], d=note[:240], u=url))
@@ -1083,11 +1234,135 @@ REFERENCE_TITLE = re.compile(r"reference textbooks|further reading|video index|o
                              r"before you start|course video|full lecture index|book mapping", re.I)
 
 
-def build(src, site):
+LINKS_CSV = "links-to-add.csv"
+
+
+def read_link_fixes(src):
+    """Rows of links-to-add.csv where a TA filled in the url column."""
+    fixes, kept = {}, []
+    f = src / LINKS_CSV
+    if f.exists():
+        with open(f, newline="", encoding="utf-8-sig") as fh:
+            for row in csv.DictReader(fh):
+                url = (row.get("url") or "").strip()
+                sid = SUBJECT_ID_BY_NAME.get((row.get("subject") or "").strip(), (row.get("subject") or "").strip())
+                if url.startswith("http"):
+                    fixes[(sid, norm_key(row.get("resource") or ""))] = url
+                    kept.append(row)
+    return fixes, kept
+
+
+def write_link_todo(src, kept, missing):
+    names = {x["id"]: x["name"] for x in SUBJECTS}
+    seen, rows = set(), []
+    for row in kept:
+        seen.add((row.get("subject"), norm_key(row.get("resource") or "")))
+        rows.append(row)
+    for sid, topic, title, kind in missing:
+        key = (names.get(sid, sid), norm_key(title))
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append({"subject": names.get(sid, sid), "topic": topic, "type": kind, "resource": title, "url": ""})
+    with open(src / LINKS_CSV, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=["subject", "topic", "type", "resource", "url"])
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: r.get(k, "") for k in ["subject", "topic", "type", "resource", "url"]})
+    return len([r for r in rows if not r.get("url")])
+
+
+STATIC_HEAD = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GATE EC Hub">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}"><meta property="og:image" content="{base}assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head><body class="static">
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><nav class="nav glass" aria-label="Main">
+<a class="brand" href="../../index.html#home"><span class="logo">G</span><span class="brand-name">GATE EC Hub</span></a>
+<div class="static-links">{links}</div></nav></header>
+<main><div class="pane">
+"""
+STATIC_FOOT = """</div></main>
+<footer class="foot"><div class="glass foot-in"><p><strong>GATE EC Hub</strong>: free, TA-curated GATE EC resources with a
+personalised study planner. Every link goes to the original source.</p>
+<p class="muted">Not an official GATE website.</p></div></footer>
+</body></html>
+"""
+
+
+def write_static(site, manifest, contents, base):
+    """One plain HTML page per topic (for search engines and sharing) plus a sitemap."""
+    root = site / "topics"
+    if root.exists():
+        shutil.rmtree(root)
+    urls = [base]
+    esc = html.escape
+    for s in manifest:
+        d = root / s["id"]
+        d.mkdir(parents=True, exist_ok=True)
+        flat = [(ch["title"], t) for ch in s["chapters"] for t in ch["topics"]]
+        items = "".join(
+            f"<div class='chapter-card glass'><h3>{esc(ch['title'])}</h3>" +
+            "".join(f"<a class='topic-row' href='{t['id']}.html'>{esc(t['title'])}</a>" for t in ch["topics"]) + "</div>"
+            for ch in s["chapters"])
+        desc = (f"Free GATE EC {s['name']} resources, topic by topic: NPTEL lectures, textbook chapters, notes and "
+                f"practice sets curated by TAs, about {s['marks']} marks in GATE.")
+        url = f"{base}topics/{s['id']}/index.html"
+        urls.append(url)
+        (d / "index.html").write_text(
+            STATIC_HEAD.format(title=esc(f"{s['name']} for GATE EC · GATE EC Hub"), desc=esc(desc), url=url, base=base,
+                               links=f"<a class='btn small primary' href='../../index.html#s-{s['id']}'>Open in the app</a>") +
+            f"<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a>"
+            f"<span>›</span><span>{esc(s['name'])}</span></div><h1>{esc(s['name'])}</h1>"
+            f"<p class='muted' style='margin:10px 0 0'>{esc(desc)}</p></section>{items}" + STATIC_FOOT, encoding="utf-8")
+        for i, (chtitle, t) in enumerate(flat):
+            body = contents[s["id"]].get(t["id"], "")
+            title = f"{t['title']} · {s['name']} · GATE EC Hub"
+            desc = (f"{t['title']} ({s['name']}) for GATE EC: the best NPTEL lectures, textbook sections, notes and "
+                    f"practice, picked by TAs, with direct links.")
+            url = f"{base}topics/{s['id']}/{t['id']}.html"
+            urls.append(url)
+            prev = flat[i - 1][1] if i > 0 else None
+            nxt_t = flat[i + 1][1] if i + 1 < len(flat) else None
+            pager = ("<nav class='pager'>" +
+                     (f"<a class='glass' href='{prev['id']}.html'><small>Previous</small>{esc(prev['title'])}</a>" if prev else "<span></span>") +
+                     (f"<a class='glass next' href='{nxt_t['id']}.html'><small>Next</small>{esc(nxt_t['title'])}</a>" if nxt_t else "<span></span>") +
+                     "</nav>")
+            chips = (f"<span class='chip'>about {t['hours']} h</span>" if t.get("hours") else "") + \
+                    (f"<a class='chip' href='{esc(t['pq'])}' target='_blank' rel='noopener'>Past GATE questions ↗</a>" if t.get("pq") else "")
+            (d / f"{t['id']}.html").write_text(
+                STATIC_HEAD.format(title=esc(title), desc=esc(desc), url=url, base=base,
+                                   links=f"<a class='btn small' href='index.html'>All {esc(s['short'])} topics</a>"
+                                         f"<a class='btn small primary' href='../../index.html#t-{s['id']}--{t['id']}'>Open in the app</a>") +
+                f"<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a><span>›</span>"
+                f"<a href='index.html'>{esc(s['name'])}</a><span>›</span><span>{esc(chtitle)}</span></div>"
+                f"<h1>{esc(t['title'])}</h1><div class='tagline'>{chips}</div></section>"
+                f"<article class='prose glass'>{body}</article>{pager}" + STATIC_FOOT, encoding="utf-8")
+    from datetime import date
+    today = date.today().isoformat()
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    sm += [f"<url><loc>{esc(u)}</loc><lastmod>{today}</lastmod></url>" for u in urls]
+    sm.append("</urlset>")
+    (site / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
+    return len(urls)
+
+
+def build(src, site, skip_pdf=False):
     data = site / "assets" / "data"
     data.mkdir(parents=True, exist_ok=True)
     (site / "guides").mkdir(parents=True, exist_ok=True)
-    manifest, all_resources = [], []
+    manifest, all_resources, all_content = [], [], {}
+    fixes, kept = read_link_fixes(src)
+    missing = []
     builders = dict(analog=build_analog, digital=build_digital, control=build_control, emft=build_emft,
                     signals=build_signals, maths=build_maths, networks=build_networks)
     for subj in SUBJECTS:
@@ -1100,6 +1375,7 @@ def build(src, site):
             builders.get(subj["id"], build_generic)(docx_blocks(path), doc)
         else:
             dict(edc=build_edc, comm=build_comm, aptitude=build_aptitude)[subj["id"]](str(path), doc)
+        apply_merge(doc, R.MERGE.get(subj["id"], []))
         doc.finish()
         content, resources, flat = {}, [], []
         for ch in doc.chapters:
@@ -1108,7 +1384,8 @@ def build(src, site):
                     t["meta"]["reference"] = True
                 if re.search(r"optional", t["title"], re.I) or re.search(r"not in the syllabus", ch["title"], re.I):
                     t["meta"]["optional"] = True
-                body, words = process_topic(subj["id"], t["id"], t["html"], resources)
+                ctx = {"fixes": fixes, "missing": missing, "topic": t["title"]}
+                body, words = process_topic(subj["id"], t["id"], t["html"], resources, ctx)
                 content[t["id"]] = body
                 t["words"] = words
                 flat.append(t)
@@ -1121,7 +1398,9 @@ def build(src, site):
             counts[r["k"]] = counts.get(r["k"], 0) + 1
         # downloadable copy of the guide
         guide_name = f"{subj['id']}.pdf"
-        if path.suffix.lower() == ".pdf":
+        if skip_pdf and (site / "guides" / guide_name).exists():
+            pass
+        elif path.suffix.lower() == ".pdf":
             shutil.copy(path, site / "guides" / guide_name)
         else:
             with tempfile.TemporaryDirectory() as td:
@@ -1136,9 +1415,10 @@ def build(src, site):
         manifest.append(dict(
             id=subj["id"], name=subj["name"], short=subj["short"], glyph=subj["glyph"], stream=subj["stream"],
             marks=subj["marks"], hours=subj["hours"], guide="guides/" + guide_name,
+            pqs=R.EXAMSIDE + R.PYQ_SUBJECT.get(subj["id"], ""),
             credits=doc.credits, intro=intro_html, links=counts,
             chapters=[dict(title=ch["title"], topics=[
-                dict(id=t["id"], title=t["title"], hours=t["hours"],
+                dict(id=t["id"], title=t["title"], hours=t["hours"], pq=R.pyq_url(subj["id"], ch["title"], t["title"]),
                      **({"week": t["meta"]["week"]} if t["meta"].get("week") else {}),
                      **({"ref": 1} if t["meta"].get("reference") else {}),
                      **({"opt": 1} if t["meta"].get("optional") else {}))
@@ -1147,6 +1427,7 @@ def build(src, site):
         js = "window.GATE_CONTENT=window.GATE_CONTENT||{};window.GATE_CONTENT[%s]=%s;\n" % (
             json.dumps(subj["id"]), json.dumps(content, ensure_ascii=False, separators=(",", ":")))
         (data / f"content-{subj['id']}.js").write_text(js, encoding="utf-8")
+        all_content[subj["id"]] = content
         n_topics = sum(len(ch["topics"]) for ch in doc.chapters)
         print(f"{subj['id']:9s} chapters={len(doc.chapters):2d} topics={n_topics:3d} resources={len(resources):4d} "
               f"links={sum(1 for r in resources if r['u'])} credits={len(doc.credits)}")
@@ -1157,11 +1438,19 @@ def build(src, site):
         "window.GATE_RESOURCES=" + json.dumps(all_resources, ensure_ascii=False, separators=(",", ":")) + ";\n",
         encoding="utf-8")
     print("total resources", len(all_resources), "with direct links", sum(1 for r in all_resources if r["u"]))
+    todo = write_link_todo(src, kept, missing)
+    print(f"{LINKS_CSV}: {len(kept)} links filled in by TAs, {todo} still to find")
+    n = write_static(site, manifest, all_content, SITE_URL)
+    print("static pages + sitemap:", n, "urls")
+
+
+SUBJECT_ID_BY_NAME.update({x["name"]: x["id"] for x in SUBJECTS})
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default="guides-src", help="folder with the Theory_*.docx/.pdf guides")
     ap.add_argument("--site", default="site", help="website folder to write into")
+    ap.add_argument("--skip-pdf", action="store_true", help="keep existing guide PDFs (faster local rebuilds)")
     a = ap.parse_args()
-    build(Path(a.src), Path(a.site))
+    build(Path(a.src), Path(a.site), skip_pdf=a.skip_pdf)

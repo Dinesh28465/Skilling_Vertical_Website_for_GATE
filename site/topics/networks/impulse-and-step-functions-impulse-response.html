@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impulse and step functions; impulse response · Network Theory · GATE EC Hub</title>
+<meta name="description" content="Impulse and step functions; impulse response (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/impulse-and-step-functions-impulse-response.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GATE EC Hub">
+<meta property="og:title" content="Impulse and step functions; impulse response · Network Theory · GATE EC Hub"><meta property="og:description" content="Impulse and step functions; impulse response (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/impulse-and-step-functions-impulse-response.html"><meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head><body class="static">
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><nav class="nav glass" aria-label="Main">
+<a class="brand" href="../../index.html#home"><span class="logo">G</span><span class="brand-name">GATE EC Hub</span></a>
+<div class="static-links"><a class='btn small' href='index.html'>All Networks topics</a><a class='btn small primary' href='../../index.html#t-networks--impulse-and-step-functions-impulse-response'>Open in the app</a></div></nav></header>
+<main><div class="pane">
+<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a><span>›</span><a href='index.html'>Network Theory</a><span>›</span><span>Topics</span></div><h1>Impulse and step functions; impulse response</h1><div class='tagline'><span class='chip'>about 3.5 h</span><a class='chip' href='https://questions.examside.com/past-years/gate/gate-ece/network-theory/transient-response' target='_blank' rel='noopener'>Past GATE questions ↗</a></div></section><article class='prose glass'><h4 class="lec">Impulse and step (L33 second half, L34–L36) <a class="src" href="https://nptel.ac.in/courses/108105159" rel="noopener" target="_blank">NPTEL course</a></h4><div class="table-wrap"><table class="plain">
+
+<tbody>
+<tr>
+<td><strong>Lectures</strong></td>
+<td><p>L33 Introduction to Impulse Function (second half)</p>
+<p>L34 Odd and Even Functions, Relation between Unit Step and Impulse Function</p>
+<p>L35 Solution of Differential Equation with Impulse Excitation</p>
+<p>L36 Numerical Example when Excitation is Impulse</p></td>
+</tr>
+<tr>
+<td><strong>What is covered</strong></td>
+<td><p><strong>L33 (second half):</strong> The unit impulse as the limit of a narrow pulse of unit area; the sifting property.</p>
+<p><strong>L34:</strong> Even and odd functions; δ(t) = du(t)/dt and u(t) = ∫δ(t)dt; shifted versions.</p>
+<p><strong>L35:</strong> RL/RC with an impulse source: the impulse instantly sets an initial condition, then the circuit is source-free.</p>
+<p><strong>L36:</strong> Numerical example; comparison with the step response of the same circuit.</p></td>
+</tr>
+<tr>
+<td><strong>Formulas / points to remember</strong></td>
+<td><ul>
+<li><p>u(t) = 0 for t &lt; 0, 1 for t &gt; 0. δ(t) = du/dt; ∫δ(t)dt = 1; ∫f(t)δ(t − t₀)dt = f(t₀).</p></li>
+<li><p>An impulse voltage of strength A on an inductor changes its current instantly by A/L; an impulse current of strength A into a capacitor changes its voltage instantly by A/C.</p></li>
+<li><p>The impulse response is the natural response with the initial condition created by the impulse. Series RC driven by a voltage impulse: vC(t) = (1/RC) e^(−t/RC) u(t).</p></li>
+<li><p>Step response = integral of impulse response; impulse response = derivative of step response.</p></li>
+<li><p>A rectangular pulse = u(t) − u(t − T); its response = step response minus the delayed step response.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Usual GATE questions</strong></td>
+<td><ul>
+<li><p>Capacitor voltage or inductor current just after an impulse</p></li>
+<li><p>Impulse response from a given step response (or vice versa)</p></li>
+<li><p>Response to a rectangular pulse</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Book reference</strong></td>
+<td><p><strong>Sadiku (4th ed):</strong> 7.4 Singularity functions p.265</p>
+<p><strong>Hayt (8th ed):</strong> 8.5 The unit-step function p.282; 8.6 Driven RC circuits p.286; 14.4 p.543</p></td>
+</tr>
+</tbody>
+</table></div><h4>Our notes</h4><ul>
+<li><p>The impulse is the one case where iL or vC does jump at t = 0 – because an infinite voltage or current is applied for zero time.</p></li>
+<li><p>If a δ(t) term appears in h(t), the output is being taken across the element the impulse hits directly (e.g. vR in a series RC with a voltage impulse).</p></li>
+</ul></article><nav class='pager'><a class='glass' href='active-reactive-and-complex-power.html'><small>Previous</small>Active, reactive and complex power</a><a class='glass next' href='laplace-transform.html'><small>Next</small>Laplace transform</a></nav></div></main>
+<footer class="foot"><div class="glass foot-in"><p><strong>GATE EC Hub</strong>: free, TA-curated GATE EC resources with a
+personalised study planner. Every link goes to the original source.</p>
+<p class="muted">Not an official GATE website.</p></div></footer>
+</body></html>

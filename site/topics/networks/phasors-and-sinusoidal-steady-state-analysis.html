@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phasors and sinusoidal steady-state analysis · Network Theory · GATE EC Hub</title>
+<meta name="description" content="Phasors and sinusoidal steady-state analysis (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/phasors-and-sinusoidal-steady-state-analysis.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GATE EC Hub">
+<meta property="og:title" content="Phasors and sinusoidal steady-state analysis · Network Theory · GATE EC Hub"><meta property="og:description" content="Phasors and sinusoidal steady-state analysis (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/phasors-and-sinusoidal-steady-state-analysis.html"><meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head><body class="static">
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><nav class="nav glass" aria-label="Main">
+<a class="brand" href="../../index.html#home"><span class="logo">G</span><span class="brand-name">GATE EC Hub</span></a>
+<div class="static-links"><a class='btn small' href='index.html'>All Networks topics</a><a class='btn small primary' href='../../index.html#t-networks--phasors-and-sinusoidal-steady-state-analysis'>Open in the app</a></div></nav></header>
+<main><div class="pane">
+<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a><span>›</span><a href='index.html'>Network Theory</a><span>›</span><span>Topics</span></div><h1>Phasors and sinusoidal steady-state analysis</h1><div class='tagline'><span class='chip'>about 4.5 h</span><a class='chip' href='https://questions.examside.com/past-years/gate/gate-ece/network-theory/sinusoidal-steady-state-response' target='_blank' rel='noopener'>Past GATE questions ↗</a></div></section><article class='prose glass'><h4 class="lec">Circuit analysis with phasors (L26–L28, L33 first half) <a class="src" href="https://nptel.ac.in/courses/108105159" rel="noopener" target="_blank">NPTEL course</a></h4><div class="table-wrap"><table class="plain">
+
+<tbody>
+<tr>
+<td><strong>Lectures</strong></td>
+<td><p>L26 Circuit Analysis with Phasor – I</p>
+<p>L27 Circuit Analysis with Phasor – II</p>
+<p>L28 Circuit Analysis with Phasor – III</p>
+<p>L33 Mesh and Nodal Analysis in AC Circuit (first half)</p></td>
+</tr>
+<tr>
+<td><strong>What is covered</strong></td>
+<td><p><strong>L26:</strong> The phasor as a rotating vector / complex number; KVL and KCL hold for phasors.</p>
+<p><strong>L27:</strong> Impedance of R, L, C; series and parallel combinations; phasor diagrams.</p>
+<p><strong>L28:</strong> Worked examples on currents, voltages and phase angles; dividers in the phasor domain.</p>
+<p><strong>L33 (first half):</strong> Mesh and nodal analysis directly in the phasor domain.</p></td>
+</tr>
+<tr>
+<td><strong>Formulas / points to remember</strong></td>
+<td><ul>
+<li><p>v(t) = Vm cos(ωt + φ) ↔︎ V = Vm∠φ (peak) or (Vm/√2)∠φ (RMS). Use one convention consistently; power questions are usually in RMS.</p></li>
+<li><p>Z<sub>R</sub> = R, Z<sub>L</sub> = jωL, Z<sub>C</sub> = 1/(jωC) = −j/(ωC). Y = 1/Z = G + jB.</p></li>
+<li><p>All DC methods carry over with complex arithmetic: series/parallel, dividers, mesh, nodal, superposition, Thevenin/Norton, star-delta.</p></li>
+<li><p>Inductor current lags its voltage by 90°; capacitor current leads by 90°. Series RL: current lags the source by tan⁻¹(ωL/R); series RC: leads by tan⁻¹(1/ωRC).</p></li>
+<li><p>Phasor diagram: draw the common quantity (current for series, voltage for parallel) as reference, then the others at their angles.</p></li>
+<li><p>Sources at different frequencies: solve each frequency separately by superposition and add in the time domain.</p></li>
+<li><p>Note on resonance (not in the syllabus, but used): at ω₀ = 1/√(LC) the reactances cancel; series impedance is R (minimum), parallel impedance is maximum. Series Q = ω₀L/R, parallel Q = ω₀CR, bandwidth = ω₀/Q.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Usual GATE questions</strong></td>
+<td><ul>
+<li><p>Steady-state current or voltage in an R-L-C network</p></li>
+<li><p>Phase angle between two quantities, or the frequency giving a stated phase</p></li>
+<li><p>Value of L or C to make the circuit purely resistive</p></li>
+<li><p>AC node voltage or mesh current; AC Thevenin equivalent</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Book reference</strong></td>
+<td><p><strong>Sadiku (4th ed):</strong> 9.2 Sinusoids p.370; 9.3 Phasors p.376; 9.4 Phasor relationships for circuit elements p.383; 9.5 Impedance and admittance p.387; 9.6 Kirchhoff's laws in the frequency domain p.389; 9.7 Impedance combinations p.390; 10.2–10.6 AC nodal, mesh, superposition, source transformation, Thevenin/Norton pp.414–427</p>
+<p><strong>Hayt (8th ed):</strong> 10.1–10.4 Sinusoids, forced response, complex forcing function, the phasor pp.371–383; 10.5 Impedance and admittance p.389; 10.6 Nodal and mesh analysis p.394; 10.7 Superposition, source transformations and Thevenin's theorem p.401; 10.8 Phasor diagrams p.406</p></td>
+</tr>
+</tbody>
+</table></div><h4>Our notes</h4><ul>
+<li><p>Keep Z as a complex number until the end. Taking magnitudes early loses the phase and usually gives a wrong answer.</p></li>
+<li><p>Write j explicitly for every reactance; dropping a j turns a reactance into a resistance.</p></li>
+<li><p>The phasor method gives only the steady state. If a switch is mentioned and i(t) is asked, Section 8 or Section 13 is needed.</p></li>
+</ul><h4>Self-check</h4><ul>
+<li><p>Series R = 30 Ω, L = 0.1 H on 100 V RMS, 50 Hz. Find the current phasor. [Ans: ωL = 31.4 Ω, |Z| = 43.4 Ω, φ = 46.3°; I = 2.30∠−46.3° A]</p></li>
+<li><p>At what frequency is the current in a series RL (R = 10 Ω, L = 10 mH) lagging by 45°? [Ans: ωL = R → ω = 1000 rad/s]</p></li>
+<li><p>Two impedances 3 + j4 Ω and 3 − j4 Ω in parallel. Find the equivalent. [Ans: (25)/(6) = 4.17 Ω, purely resistive]</p></li>
+</ul><h4>Other lectures / material we found useful (optional)</h4><ul>
+<li><p><strong>Hayt 10.8 "Phasor diagrams" (p.406):</strong> the drawing procedure used in GATE phasor-diagram questions.</p></li>
+<li><p><strong>NPTEL Circuit Theory, Prof. S. C. Dutta Roy:</strong> lecture on tuned circuits, if resonance and Q are needed in more depth.</p></li>
+</ul></article><nav class='pager'><a class='glass' href='general-differential-equation-method-sinusoidal-and-exponent.html'><small>Previous</small>General differential-equation method; sinusoidal and exponential excitation</a><a class='glass next' href='active-reactive-and-complex-power.html'><small>Next</small>Active, reactive and complex power</a></nav></div></main>
+<footer class="foot"><div class="glass foot-in"><p><strong>GATE EC Hub</strong>: free, TA-curated GATE EC resources with a
+personalised study planner. Every link goes to the original source.</p>
+<p class="muted">Not an official GATE website.</p></div></footer>
+</body></html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-port networks · Network Theory · GATE EC Hub</title>
+<meta name="description" content="Two-port networks (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/two-port-networks.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GATE EC Hub">
+<meta property="og:title" content="Two-port networks · Network Theory · GATE EC Hub"><meta property="og:description" content="Two-port networks (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/two-port-networks.html"><meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head><body class="static">
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><nav class="nav glass" aria-label="Main">
+<a class="brand" href="../../index.html#home"><span class="logo">G</span><span class="brand-name">GATE EC Hub</span></a>
+<div class="static-links"><a class='btn small' href='index.html'>All Networks topics</a><a class='btn small primary' href='../../index.html#t-networks--two-port-networks'>Open in the app</a></div></nav></header>
+<main><div class="pane">
+<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a><span>›</span><a href='index.html'>Network Theory</a><span>›</span><span>Topics</span></div><h1>Two-port networks</h1><div class='tagline'><span class='chip'>about 5.0 h</span><a class='chip' href='https://questions.examside.com/past-years/gate/gate-ece/network-theory/two-port-networks' target='_blank' rel='noopener'>Past GATE questions ↗</a></div></section><article class='prose glass'><h4 class="lec">Two-port parameters: Z, Y, h, ABCD (L71–L74) <a class="src" href="https://nptel.ac.in/courses/108105159" rel="noopener" target="_blank">NPTEL course</a></h4><div class="table-wrap"><table class="plain">
+
+<tbody>
+<tr>
+<td><strong>Lectures</strong></td>
+<td><p>L71 Two Port Network – I</p>
+<p>L72 Two Port Network – II</p>
+<p>L73 Two Port Network – III</p>
+<p>L74 Two Port Network – IV</p></td>
+</tr>
+<tr>
+<td><strong>What is covered</strong></td>
+<td><p><strong>L71:</strong> Definition of a two-port and port conventions (both currents entering).</p>
+<p><strong>L72:</strong> Impedance (Z) and admittance (Y) parameters as open-circuit and short-circuit ratios.</p>
+<p><strong>L73:</strong> Hybrid (h) parameters and their use in transistor models.</p>
+<p><strong>L74:</strong> Transmission (ABCD) parameters and their suitability for cascades.</p></td>
+</tr>
+<tr>
+<td><strong>Formulas / points to remember</strong></td>
+<td><ul>
+<li><p>Convention: I₁ and I₂ both enter the network at the + terminal of each port.</p></li>
+<li><p>Z (open-circuit): V₁ = Z₁₁I₁ + Z₁₂I₂, V₂ = Z₂₁I₁ + Z₂₂I₂. Z₁₁ = V₁/I₁ with I₂ = 0; Z₁₂ = V₁/I₂ with I₁ = 0; etc.</p></li>
+<li><p>Y (short-circuit): I₁ = Y₁₁V₁ + Y₁₂V₂, I₂ = Y₂₁V₁ + Y₂₂V₂. Y = Z⁻¹.</p></li>
+<li><p>h: V₁ = h₁₁I₁ + h₁₂V₂, I₂ = h₂₁I₁ + h₂₂V₂. h₁₁ (Ω) input impedance with output shorted; h₂₁ forward current gain; h₁₂ reverse voltage gain; h₂₂ (S) output admittance with input open.</p></li>
+<li><p>ABCD: V₁ = AV₂ − BI₂, I₁ = CV₂ − DI₂. A = V₁/V₂ (I₂ = 0); B = −V₁/I₂ (V₂ = 0); C = I₁/V₂ (I₂ = 0); D = −I₁/I₂ (V₂ = 0).</p></li>
+<li><p>T network (series Z₁, Z₂; shunt Z₃): Z₁₁ = Z₁ + Z₃, Z₂₂ = Z₂ + Z₃, Z₁₂ = Z₂₁ = Z₃. For a π network, the same with admittances gives Y.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Usual GATE questions</strong></td>
+<td><ul>
+<li><p>One parameter of a T or π network</p></li>
+<li><p>A parameter from port measurements</p></li>
+<li><p>Parameters of a network with a dependent source</p></li>
+<li><p>Which parameter set is undefined for a given network</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Book reference</strong></td>
+<td><p><strong>Sadiku (4th ed):</strong> Ch.19: 19.2 Impedance parameters p.850; 19.3 Admittance parameters; 19.4 Hybrid parameters; 19.5 Transmission parameters</p>
+<p><strong>Hayt (8th ed):</strong> Ch.17: 17.1 One-port networks p.687; 17.2 Admittance parameters p.692; 17.4 Impedance parameters p.708; 17.5 Hybrid parameters p.713; 17.6 Transmission parameters p.716</p></td>
+</tr>
+</tbody>
+</table></div><h4 class="lec">Relationships, reciprocity, symmetry and interconnection (L75–L77) <a class="src" href="https://nptel.ac.in/courses/108105159" rel="noopener" target="_blank">NPTEL course</a></h4><div class="table-wrap"><table class="plain">
+
+<tbody>
+<tr>
+<td><strong>Lectures</strong></td>
+<td><p>L75 Two Port Network – V</p>
+<p>L76 Two Port Network – VI</p>
+<p>L77 Two Port Network – VII</p></td>
+</tr>
+<tr>
+<td><strong>What is covered</strong></td>
+<td><p><strong>L75:</strong> Conversion between parameter sets.</p>
+<p><strong>L76:</strong> Reciprocity and symmetry conditions in each parameter set.</p>
+<p><strong>L77:</strong> Series, parallel and cascade interconnection; worked examples.</p></td>
+</tr>
+<tr>
+<td><strong>Formulas / points to remember</strong></td>
+<td><ul>
+<li><p>Conversion: Y = Z⁻¹; [a b; c d]⁻¹ = (1/Δ)[d −b; −c a]. Learn Z ↔︎ Y and Z ↔︎ ABCD; use the Sadiku 19.6 table for the rest.</p></li>
+<li><p>Reciprocal: Z₁₂ = Z₂₁, Y₁₂ = Y₂₁, h₁₂ = −h₂₁, AD − BC = 1.</p></li>
+<li><p>Symmetric: Z₁₁ = Z₂₂, Y₁₁ = Y₂₂, Δh = 1, A = D.</p></li>
+<li><p>Series connection → add Z; parallel → add Y; cascade → multiply ABCD in order.</p></li>
+<li><p>Building blocks: series impedance Z → [1 Z; 0 1]; shunt admittance Y → [1 0; Y 1].</p></li>
+<li><p>Input impedance with load Z<sub>L</sub>: Z<sub>in</sub> = (A Z<sub>L</sub> + B)/(C Z<sub>L</sub> + D).</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Usual GATE questions</strong></td>
+<td><ul>
+<li><p>Reciprocity or symmetry check from a matrix</p></li>
+<li><p>Convert between parameter sets</p></li>
+<li><p>ABCD of a cascade; Z or Y of combined networks</p></li>
+<li><p>Input impedance of a terminated two-port</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Book reference</strong></td>
+<td><p><strong>Sadiku (4th ed):</strong> 19.6 Relationships between parameters (conversion table); 19.7 Interconnection of networks p.871</p>
+<p><strong>Hayt (8th ed):</strong> 17.3 Some equivalent networks p.699; 17.6 Transmission parameters (cascade) p.716</p></td>
+</tr>
+</tbody>
+</table></div><h4>Our notes</h4><ul>
+<li><p>Check the current direction convention: with I₂ entering, ABCD has −I₂.</p></li>
+<li><p>Z needs the other port open (I = 0); Y needs it shorted (V = 0).</p></li>
+<li><p>A single series impedance has no Z parameters; a single shunt admittance has no Y parameters.</p></li>
+<li><p>Reciprocity is h₁₂ = −h₂₁ (with a minus) and AD − BC = 1; A = D is symmetry.</p></li>
+<li><p>Multiply ABCD matrices in the order the signal passes through.</p></li>
+</ul><h4>Self-check</h4><ul>
+<li><p>T network: Z₁ = 2 Ω, Z₂ = 4 Ω, Z₃ = 6 Ω. Find Z. [Ans: Z₁₁ = 8, Z₂₂ = 10, Z₁₂ = Z₂₁ = 6 Ω]</p></li>
+<li><p>Z = [4 2; 2 6] Ω. Find Y. [Ans: [0.3 −0.1; −0.1 0.2] S]</p></li>
+<li><p>Series 2 Ω then shunt 0.5 S. Find ABCD and check reciprocity. [Ans: [2 2; 0.5 1]; AD − BC = 1, reciprocal]</p></li>
+<li><p>h₁₂ = 0.5, h₂₁ = −0.5. Reciprocal? [Ans: yes]</p></li>
+<li><p>Z₁₂ = 5 Ω, Z₂₁ = 20 Ω. What does this imply? [Ans: not reciprocal – contains a dependent source]</p></li>
+</ul><h4>Other lectures / material we found useful (optional)</h4><ul>
+<li><p><strong>Sadiku 19.6 conversion table:</strong> keep it at hand while solving problems.</p></li>
+<li><p><strong>Hayt 17.3 "Some equivalent networks":</strong> drawing a T or π with dependent sources from a given matrix.</p></li>
+<li><p><strong>NPTEL Circuit Theory, Prof. S. C. Dutta Roy:</strong> two-port lectures (stop before network synthesis).</p></li>
+</ul></article><nav class='pager'><a class='glass' href='second-order-rlc-circuits.html'><small>Previous</small>Second-order (RLC) circuits</a><a class='glass next' href='common-mistakes-across-the-whole-subject.html'><small>Next</small>Common mistakes across the whole subject</a></nav></div></main>
+<footer class="foot"><div class="glass foot-in"><p><strong>GATE EC Hub</strong>: free, TA-curated GATE EC resources with a
+personalised study planner. Every link goes to the original source.</p>
+<p class="muted">Not an official GATE website.</p></div></footer>
+</body></html>

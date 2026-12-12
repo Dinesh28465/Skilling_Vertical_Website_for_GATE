@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laplace transform, ROC and inverse · Signals and Systems · GATE EC Hub</title>
+<meta name="description" content="Laplace transform, ROC and inverse (Signals and Systems) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/signals/laplace-transform-roc-and-inverse.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GATE EC Hub">
+<meta property="og:title" content="Laplace transform, ROC and inverse · Signals and Systems · GATE EC Hub"><meta property="og:description" content="Laplace transform, ROC and inverse (Signals and Systems) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/signals/laplace-transform-roc-and-inverse.html"><meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head><body class="static">
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><nav class="nav glass" aria-label="Main">
+<a class="brand" href="../../index.html#home"><span class="logo">G</span><span class="brand-name">GATE EC Hub</span></a>
+<div class="static-links"><a class='btn small' href='index.html'>All Signals topics</a><a class='btn small primary' href='../../index.html#t-signals--laplace-transform-roc-and-inverse'>Open in the app</a></div></nav></header>
+<main><div class="pane">
+<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a><span>›</span><a href='index.html'>Signals and Systems</a><span>›</span><span>Laplace Transform and Z-Transform</span></div><h1>Laplace transform, ROC and inverse</h1><div class='tagline'><span class='chip'>about 2.5 h</span><a class='chip' href='https://questions.examside.com/past-years/gate/gate-ece/signals-and-systems/discrete-time-signal-z-transform' target='_blank' rel='noopener'>Past GATE questions ↗</a></div></section><article class='prose glass'><h3 class="part">Part A: Laplace Transform</h3><h3 class="sub">Before you start: what the sources are</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td>Oppenheim textbook: Signals and Systems (2nd Edition), by Alan V. Oppenheim, Alan S. Willsky, and S. Hamid Nawab. <a class="find book" href="https://www.google.com/search?tbm=bks&amp;q=Signals+and+Systems+Oppenheim+Willsky+Nawab" rel="noopener" target="_blank">Find book</a></td>
+<td>The “Practice” numbers below (for example 9.28, 9.31) are end-of-chapter problems from Chapter 9 of this book.</td>
+</tr>
+<tr>
+<td><span class="badge b-video">YouTube</span></td>
+<td>3Blue1Brown: a free YouTube and web mathematics series.</td>
+<td>The lessons used here are at <a href="https://www.3blue1brown.com/lessons/complex-exponents" rel="noopener" target="_blank">https://www.3blue1brown.com/lessons/complex-exponents</a></td>
+</tr>
+<tr>
+<td><span class="badge b-notes">MIT OCW</span></td>
+<td>MIT RES.6-007: <a class="chip" href="https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/" rel="noopener" target="_blank">MIT OCW course</a></td>
+<td>the Massachusetts Institute of Technology (MIT) video lecture series Signals and Systems, free on MIT OpenCourseWare.</td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td>NPTEL: the National Programme on Technology Enhanced Learning, an Indian government video course platform. <a class="find" href="https://www.google.com/search?q=NPTEL+NPTEL%3A+the+National+Programme+on+Technology+Enhanced+Learning%2C+an+Indian+government+video+course+platform." rel="noopener" target="_blank">Search</a></td>
+<td><ul>
+<li><p>Signals and Systems by Prof. K.S. Venkatesh, Indian Institute of Technology (IIT) Kanpur.</p></li>
+<li><p>Principles of Signals and Systems by Prof. Aditya K. Jagannatham, IIT Kanpur. This is the most relevant series for GATE-style problem solving.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><span class="badge b-book">Visualization</span></td>
+<td>Pole-zero visualizer: dsego.github.io/pole-zero.</td>
+<td>It is built for the Z-transform, but it still gives good insight into how moving a pole changes a signal.</td>
+</tr>
+</tbody>
+</table></div><p><strong>Abbreviations used:</strong> LT means Laplace Transform. ILT means Inverse Laplace Transform. ROC means Region of Convergence. LTI means Linear Time-Invariant. GATE means Graduate Aptitude Test in Engineering.</p><h3 class="sub">Laplace Transform: Introduction</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td>Textbook pages: Chapter 9, pages 654-662</td>
+<td>What it covers: why the Laplace Transform is needed, a graphical intuition for poles and zeros on the s-plane, and some solved examples with exponential signals.</td>
+</tr>
+<tr>
+<td><span class="badge b-video">YouTube</span></td>
+<td>Video, first: 3Blue1Brown, “Complex Exponents” (<a href="https://www.3blue1brown.com/lessons/complex-exponents" rel="noopener" target="_blank">https://www.3blue1brown.com/lessons/complex-exponents</a>).</td>
+<td>This is a trilogy that explains how a signal’s representation moves from the time plane (signal against time) to the σ versus jω plane. It is very intuitive and helpful.</td>
+</tr>
+<tr>
+<td><span class="badge b-notes">MIT OCW</span></td>
+<td>Video, then: MIT RES.6-007, Lecture 20, “The Laplace Transform”. <a class="chip" href="https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/" rel="noopener" target="_blank">MIT OCW course</a></td>
+<td>It covers the relationship to the Fourier Transform, rational transforms, poles and zeros, ROC, and the inverse transform via partial fractions.</td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td>If needed: NPTEL Signals and Systems (Prof. K.S. Venkatesh, IIT Kanpur), Lecture 40, <a class="chip" href="https://nptel.ac.in/courses/117104074" rel="noopener" target="_blank">NPTEL course</a></td>
+<td>for the introduction and importance of the Laplace Transform.</td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td>For GATE preparation: NPTEL Principles of Signals and Systems (Prof. Jagannatham), Lecture 17, <a class="chip" href="https://nptel.ac.in/courses/108104100" rel="noopener" target="_blank">NPTEL course</a></td>
+<td>for the definition, the relationship to the Fourier Transform, and ROC concepts.</td>
+</tr>
+</tbody>
+</table></div><h3 class="sub">Region of Convergence (ROC) of the Laplace Transform</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td>Textbook pages: Chapter 9, pages 662-670</td>
+<td>What it covers: properties of signals in the time domain that help you find the ROC without computing the Laplace Transform.</td>
+</tr>
+<tr>
+<td><span class="badge b-book">Conceptual Clarity</span></td>
+<td colspan="2">Important conceptual clarity: Use AI tools to understand two questions. First, why the same signal x(t) can have different ROCs. Second, why a causal system need not always be stable.</td>
+</tr>
+<tr>
+<td><span class="badge b-book">Visualization</span></td>
+<td colspan="2">Visualization: Use dsego.github.io/pole-zero to see how moving a pole changes the signal.</td>
+</tr>
+<tr>
+<td><span class="badge b-video">Video</span></td>
+<td colspan="2">Video: MIT RES.6-007, Lecture 20, and NPTEL (Prof. Jagannatham) Lecture 17. <a class="chip" href="https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/" rel="noopener" target="_blank">MIT OCW course</a></td>
+</tr>
+</tbody>
+</table></div><h3 class="sub">Inverse Laplace Transform</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td>Textbook pages: Chapter 9, pages 670-673</td>
+<td>What it covers: worked examples of finding the Inverse Laplace Transform.</td>
+</tr>
+<tr>
+<td><span class="badge b-book">Conceptual Clarity</span></td>
+<td colspan="2">Important conceptual clarity: Most visualization tools show only the causal (right-sided) part of a signal. Signals that can have different ROCs give very different signals in the time domain, so always check which ROC is given.</td>
+</tr>
+<tr>
+<td><span class="badge b-video">Video</span></td>
+<td colspan="2">Video: MIT RES.6-007, Lecture 20, for the inverse transform via partial fractions. NPTEL Signals and Systems (Prof. Venkatesh), Lecture 41, for the Inverse Laplace Transform. <a class="chip" href="https://nptel.ac.in/courses/117104074" rel="noopener" target="_blank">NPTEL course</a></td>
+</tr>
+</tbody>
+</table></div><h3 class="sub">Properties of the Laplace Transform</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td>Textbook pages: Chapter 9, pages 682-692</td>
+<td>What it covers: the most important properties of the Laplace Transform. Knowing them by heart makes problem solving much easier. Page 692 also lists important transform pairs that should be remembered.</td>
+</tr>
+<tr>
+<td><span class="badge b-book">Conceptual Clarity</span></td>
+<td colspan="2">Important conceptual clarity: What is the significance of the complex conjugate, and why does the relation X(s) = X*(s*) hold for real signals?</td>
+</tr>
+<tr>
+<td><span class="badge b-video">Video</span></td>
+<td colspan="2">Video: NPTEL Signals and Systems (Prof. Venkatesh), Lecture 42, for properties of the Laplace Transform. NPTEL Principles of Signals and Systems (Prof. Jagannatham), Lectures 18 and 19, for properties. <a class="chip" href="https://nptel.ac.in/courses/108104100" rel="noopener" target="_blank">NPTEL course</a></td>
+</tr>
+</tbody>
+</table></div><h3 class="sub">Laplace Transform – Introduction</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td><p>Required Reading: Book: Signals and Systems – Alan V. Oppenheim, Alan S. Willsky, S. Hamid Nawab</p>
+<p>Chapter 9 (pages 654 – 662):</p> <a class="find book" href="https://www.google.com/search?tbm=bks&amp;q=Signals+and+Systems+Oppenheim+Willsky+Nawab" rel="noopener" target="_blank">Find book</a></td>
+<td>Explains why the Laplace Transform is required, gives graphical intuition of the poles and zeros on the s-plane. Also has some solved examples with exponential signals.</td>
+</tr>
+<tr>
+<td><span class="badge b-video">YouTube</span></td>
+<td>Video Resource: 3Blue1Brown: <a href="https://www.3blue1brown.com/lessons/complex-exponents" rel="noopener" target="_blank">https://www.3blue1brown.com/lessons/complex-exponents</a></td>
+<td>This is a trilogy that gets onto the conversion of representation of a signal from the y v/s t plane to the σ v/s jωt plane. Very intuitive and helpful.</td>
+</tr>
+</tbody>
+</table></div><h3 class="sub">Region of Convergence (ROC) of Laplace Transform</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td><p>Required Reading: Book: Signals and Systems – Alan V. Oppenheim, Alan S. Willsky, S. Hamid Nawab</p>
+<p>Chapter 9 (pages 662 to 670):</p> <a class="find book" href="https://www.google.com/search?tbm=bks&amp;q=Signals+and+Systems+Oppenheim+Willsky+Nawab" rel="noopener" target="_blank">Find book</a></td>
+<td>Lists properties of signals in time domain, which come in very handy when analyzing the ROC of a signal without requiring the need to compute the Laplace Transform.</td>
+</tr>
+<tr>
+<td><span class="badge b-link">Conceptual Clarity</span></td>
+<td colspan="2">Important Conceptual Clarity: Use AI tools to understand why the same x(t) can have different ROCs and why a causal system need not always be stable. Also, for visualizing how moving a pole changes the signal, you can use <a href="https://dsego.github.io/pole-zero/" rel="noopener" target="_blank">dsego.github.io/pole-zero</a>. It is actually built for the z-transform, but still offers good insight.</td>
+</tr>
+</tbody>
+</table></div><h3 class="sub">Inverse Laplace Transform</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td><p>Required Reading: Book: Signals and Systems – Alan V. Oppenheim, Alan S. Willsky, S. Hamid Nawab</p>
+<p>Chapter 9 (pages 670 to 673):</p> <a class="find book" href="https://www.google.com/search?tbm=bks&amp;q=Signals+and+Systems+Oppenheim+Willsky+Nawab" rel="noopener" target="_blank">Find book</a></td>
+<td>Lists worked-out examples for finding the ILT.</td>
+</tr>
+<tr>
+<td><span class="badge b-book">Conceptual Clarity</span></td>
+<td colspan="2">Important Conceptual Clarity: Most of the visualisation tools only show the causal part. So signals that can have different ROCs will give very different signals in the time domain.</td>
+</tr>
+</tbody>
+</table></div><h3 class="sub">Properties of Laplace Transform</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td><p>Required Reading: Book: Signals and Systems – Alan V. Oppenheim, Alan S. Willsky, S. Hamid Nawab</p>
+<p>Chapter 9 (pages 682 to 692):</p> <a class="find book" href="https://www.google.com/search?tbm=bks&amp;q=Signals+and+Systems+Oppenheim+Willsky+Nawab" rel="noopener" target="_blank">Find book</a></td>
+<td>Some of the most important properties of the Laplace Transform. Knowing them by heart makes problem solving very easy. Page 692 has some important pairs as well that should be remembered.</td>
+</tr>
+<tr>
+<td><span class="badge b-book">Conceptual Clarity</span></td>
+<td colspan="2">Important Conceptual Clarity: What is the significance of a conjugate? Why does “X(s) = X*(s*)” exist?</td>
+</tr>
+</tbody>
+</table></div><h3 class="sub">Video Lectures</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-notes">MIT OCW</span></td>
+<td>MIT RES.6-007 – Lecture 20: The Laplace Transform: <a class="chip" href="https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/" rel="noopener" target="_blank">MIT OCW course</a></td>
+<td>Relationship to Fourier Transform, rational transforms, poles/zeros, ROC, inverse via partial fractions.</td>
+</tr>
+<tr>
+<td><span class="badge b-notes">MIT OCW</span></td>
+<td>MIT RES.6-007 – Lecture 21: Continuous-Time Second-Order Systems (Optional): <a class="chip" href="https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/" rel="noopener" target="_blank">MIT OCW course</a></td>
+<td>Geometric evaluation of frequency response from pole-zero plot.</td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td>NPTEL (IIT Kanpur, Prof. Venkatesh) – Lectures 40 – 42: <a class="chip" href="https://nptel.ac.in/courses/117104074" rel="noopener" target="_blank">NPTEL course</a></td>
+<td>40 for introduction and importance of LT, 41 for ILT and 42 for properties of LT.</td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td>NPTEL “Principles of Signals and Systems”, Prof. Jagannatham — most relevant for GATE-related problem solving: <a class="chip" href="https://nptel.ac.in/courses/108104100" rel="noopener" target="_blank">NPTEL course</a></td>
+<td><p>Lec 17 for definition, relationship to Fourier Transform and ROC concepts.</p>
+<p>Lec 18, 19 for properties of Fourier Transform.</p>
+<p>Lec 20 applies the transform to LTI systems, causality, stability via ROC placement.</p>
+<p>Lec 21 for problem solving.</p></td>
+</tr>
+</tbody>
+</table></div></article><nav class='pager'><a class='glass' href='dtft-and-dft-problem-set.html'><small>Previous</small>DTFT and DFT problem set</a><a class='glass next' href='lti-analysis-with-the-laplace-transform.html'><small>Next</small>LTI analysis with the Laplace transform</a></nav></div></main>
+<footer class="foot"><div class="glass foot-in"><p><strong>GATE EC Hub</strong>: free, TA-curated GATE EC resources with a
+personalised study planner. Every link goes to the original source.</p>
+<p class="muted">Not an official GATE website.</p></div></footer>
+</body></html>

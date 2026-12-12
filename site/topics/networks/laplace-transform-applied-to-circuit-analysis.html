@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laplace transform applied to circuit analysis · Network Theory · GATE EC Hub</title>
+<meta name="description" content="Laplace transform applied to circuit analysis (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/laplace-transform-applied-to-circuit-analysis.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GATE EC Hub">
+<meta property="og:title" content="Laplace transform applied to circuit analysis · Network Theory · GATE EC Hub"><meta property="og:description" content="Laplace transform applied to circuit analysis (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/laplace-transform-applied-to-circuit-analysis.html"><meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head><body class="static">
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><nav class="nav glass" aria-label="Main">
+<a class="brand" href="../../index.html#home"><span class="logo">G</span><span class="brand-name">GATE EC Hub</span></a>
+<div class="static-links"><a class='btn small' href='index.html'>All Networks topics</a><a class='btn small primary' href='../../index.html#t-networks--laplace-transform-applied-to-circuit-analysis'>Open in the app</a></div></nav></header>
+<main><div class="pane">
+<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a><span>›</span><a href='index.html'>Network Theory</a><span>›</span><span>Topics</span></div><h1>Laplace transform applied to circuit analysis</h1><div class='tagline'><span class='chip'>about 4.5 h</span><a class='chip' href='https://questions.examside.com/past-years/gate/gate-ece/network-theory/transient-response' target='_blank' rel='noopener'>Past GATE questions ↗</a></div></section><article class='prose glass'><h4 class="lec">s-domain circuit analysis (L45–L48) <a class="src" href="https://nptel.ac.in/courses/108105159" rel="noopener" target="_blank">NPTEL course</a></h4><div class="table-wrap"><table class="plain">
+
+<tbody>
+<tr>
+<td><strong>Lectures</strong></td>
+<td><p>L45 Laplace Transform Applied to Circuit Analysis – I</p>
+<p>L46 Laplace Transform Applied to Circuit Analysis – II</p>
+<p>L47 Numerical Examples – I</p>
+<p>L48 Numerical Examples – II</p></td>
+</tr>
+<tr>
+<td><strong>What is covered</strong></td>
+<td><p><strong>L45:</strong> Element relations in the s-domain; initial conditions become extra sources.</p>
+<p><strong>L46:</strong> Solving complete circuits in the s-domain and inverse-transforming; comparison with the time-domain method.</p>
+<p><strong>L47:</strong> Worked problems: first-order circuits with initial conditions.</p>
+<p><strong>L48:</strong> More worked problems, including switching between sources and checking with IVT/FVT.</p></td>
+</tr>
+<tr>
+<td><strong>Formulas / points to remember</strong></td>
+<td><ul>
+<li><p>Resistor: V = RI.</p></li>
+<li><p>Inductor with i(0⁻): V = sL·I − L·i(0⁻) → sL in series with a voltage source L·i(0⁻) aiding the initial current; or sL in parallel with a current source i(0⁻)/s.</p></li>
+<li><p>Capacitor with v(0⁻): V = I/(sC) + v(0⁻)/s → 1/(sC) in series with a voltage source v(0⁻)/s of the same polarity as the initial voltage; or 1/(sC) in parallel with a current source C·v(0⁻).</p></li>
+<li><p>A DC source switched at t = 0 becomes V/s; a sinusoid becomes its Laplace pair.</p></li>
+<li><p>Then solve algebraically (mesh, nodal, Thevenin, superposition) with impedances in s; partial fractions; inverse transform.</p></li>
+<li><p>Procedure: (1) iL(0⁻), vC(0⁻) from the circuit before switching; (2) s-domain circuit for t &gt; 0; (3) solve; (4) partial fractions; (5) check with IVT (should match continuity) and FVT (should match DC steady state).</p></li>
+<li><p>Transfer function H(s) = output/input with zero initial conditions; h(t) = L⁻¹{H(s)}; step response = L⁻¹{H(s)/s}.</p></li>
+<li><p>Driving-point impedance Z(s) = V(s)/I(s) at a port. Poles of Z(s) are the natural frequencies for current excitation; zeros for voltage excitation.</p></li>
+<li><p>Phasor analysis is the case s = jω with initial conditions ignored.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Usual GATE questions</strong></td>
+<td><ul>
+<li><p>i(t) or v(t) for t &gt; 0 in a circuit with stored energy and a switch</p></li>
+<li><p>I(s) or V(s) only (the transform itself is sometimes asked)</p></li>
+<li><p>Transfer function and its step or impulse response</p></li>
+<li><p>Z(s) of a network; its poles and zeros</p></li>
+<li><p>Values via IVT/FVT without full inversion</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Book reference</strong></td>
+<td><p><strong>Sadiku (4th ed):</strong> 16.2 Circuit element models p.716; 16.3 Circuit analysis p.722; 16.4 Transfer functions p.726</p>
+<p><strong>Hayt (8th ed):</strong> 15.1 Z(s) and Y(s) p.571; 15.2 Nodal and mesh analysis in the s-domain p.578; 15.3 Additional circuit analysis techniques p.585; 15.4 Poles, zeros and transfer functions p.588</p></td>
+</tr>
+</tbody>
+</table></div><h4>Our notes</h4><ul>
+<li><p>Use 0⁻ initial conditions; the s-domain produces the 0⁺ values automatically.</p></li>
+<li><p>Polarity of the initial-condition source is the usual error. Draw the + sign or arrow on the s-domain circuit before writing KVL.</p></li>
+<li><p>H(s) assumes zero initial conditions; with initial conditions add the extra sources.</p></li>
+<li><p>If the IVT or FVT check fails, look at the initial-condition source polarity first.</p></li>
+</ul><h4>Self-check</h4><ul>
+<li><p>A 2 µF capacitor at 50 V is connected at t = 0 through 5 kΩ to a 100 V source (aiding). Find vC(t). [Ans: τ = 10 ms; vC(t) = 100 − 50e^(−100t) V]</p></li>
+<li><p>Series RL (R = 4 Ω, L = 2 H, i(0⁻) = 0) driven by 8δ(t) V. Find i(t). [Ans: 4e^(−2t) u(t) A]</p></li>
+<li><p>Step response s(t) = (1 − e^(−5t)) u(t). Find h(t) and H(s). [Ans: 5e^(−5t) u(t); 5/(s + 5)]</p></li>
+</ul><h4>Other lectures / material we found useful (optional)</h4><ul>
+<li><p><strong>Hayt 14.7 and 15.2:</strong> clearest statement of IVT/FVT conditions and of s-domain nodal/mesh with initial-condition sources.</p></li>
+<li><p><strong>NPTEL Circuit Theory, Prof. S. C. Dutta Roy:</strong> "Transform Domain Analysis" and "Step, Impulse and Complete Response" lectures.</p></li>
+</ul></article><nav class='pager'><a class='glass' href='laplace-transform.html'><small>Previous</small>Laplace transform</a><a class='glass next' href='second-order-rlc-circuits.html'><small>Next</small>Second-order (RLC) circuits</a></nav></div></main>
+<footer class="foot"><div class="glass foot-in"><p><strong>GATE EC Hub</strong>: free, TA-curated GATE EC resources with a
+personalised study planner. Every link goes to the original source.</p>
+<p class="muted">Not an official GATE website.</p></div></footer>
+</body></html>

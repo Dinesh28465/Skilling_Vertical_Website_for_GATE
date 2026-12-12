@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital filter design · Signals and Systems · GATE EC Hub</title>
+<meta name="description" content="Digital filter design (Signals and Systems) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/signals/digital-filter-design.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GATE EC Hub">
+<meta property="og:title" content="Digital filter design · Signals and Systems · GATE EC Hub"><meta property="og:description" content="Digital filter design (Signals and Systems) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/signals/digital-filter-design.html"><meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head><body class="static">
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><nav class="nav glass" aria-label="Main">
+<a class="brand" href="../../index.html#home"><span class="logo">G</span><span class="brand-name">GATE EC Hub</span></a>
+<div class="static-links"><a class='btn small' href='index.html'>All Signals topics</a><a class='btn small primary' href='../../index.html#t-signals--digital-filter-design'>Open in the app</a></div></nav></header>
+<main><div class="pane">
+<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a><span>›</span><a href='index.html'>Signals and Systems</a><span>›</span><span>Z-Transform (Remaining Topics), DFT and FFT, and Digital Filters</span></div><h1>Digital filter design</h1><div class='tagline'><span class='chip'>about 2.5 h</span><a class='chip' href='https://questions.examside.com/past-years/gate/gate-ece/signals-and-systems/transmission-of-signal-through-discrete-time-lti-systems' target='_blank' rel='noopener'>Past GATE questions ↗</a></div></section><article class='prose glass'><h3 class="sub">IIR Filter Design by Impulse Invariance and the Bilinear Transformation</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td><p>Oppenheim and Schafer, Chapter 7, “Filter Design Techniques”:</p>
+<ul>
+<li><p>Section 7.1, “Filter Specifications” (page 494).</p></li>
+<li><p>Section 7.2, “Design of Discrete-Time IIR Filters from Continuous-Time Filters” (page 496): 7.2.1 Filter Design by Impulse Invariance (page 497) and 7.2.2 Bilinear Transformation (page 504).</p></li>
+<li><p>Section 7.3, “Discrete-Time Butterworth, Chebyshev and Elliptic Filters” (page 508), with the worked examples in 7.3.1.</p></li>
+</ul> <a class="find book" href="https://www.google.com/search?tbm=bks&amp;q=Discrete-Time+Signal+Processing+Oppenheim+Schafer" rel="noopener" target="_blank">Find book</a></td>
+<td>Then: Oppenheim and Schafer, Sections 7.1 to 7.3.</td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td colspan="2">First: NPTEL Discrete Time Signal Processing (Prof. Chakraborty), Lecture 33, “Analog Filter Design Example Butterworth Lowpass Filter”, Lecture 34, “IIR Filter Design by Impulse Invariance Method”, Lecture 35 on s-to-z transformations, and Lecture 36, “Bilinear Transformation”. <a class="chip" href="https://nptel.ac.in/courses/117105134" rel="noopener" target="_blank">NPTEL course</a></td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL / MIT OCW</span></td>
+<td colspan="2">Also useful: NPTEL Digital Signal Processing (Prof. Dutta Roy), Lecture 34, “IIR Filter Design”, Lecture 35, “IIR Design by Bilinear Transformation”, and Lecture 36, “IIR Design Examples”; MIT RES.6-008, Lecture 14, “Design of IIR Digital Filters, Part 1”, Lecture 15, “Design of IIR Digital Filters, Part 2”, and Lecture 16, “Digital Butterworth Filters”. <a class="chip" href="https://nptel.ac.in/courses/117102060" rel="noopener" target="_blank">NPTEL course</a></td>
+</tr>
+<tr>
+<td><span class="badge b-book">Key ideas to work out yourself</span></td>
+<td colspan="2"><ul>
+<li><p>Both methods start from a CT prototype (Butterworth, Chebyshev or elliptic) designed to meet the specifications, then map it to a DT filter.</p></li>
+<li><p>Impulse invariance samples the CT impulse response: h[n] = T<sub>d</sub>·h<sub>c</sub>(nT<sub>d</sub>). Each CT pole s<sub>k</sub> becomes a DT pole at e^(s<sub>k</sub>·T<sub>d</sub>), as in topic 1. Because sampling aliases, it only suits lowpass and bandpass filters whose response is small at high frequencies.</p></li>
+<li><p>The bilinear transformation substitutes s = (2/T_d)·(1 − z⁻¹)/(1 + z⁻¹). It has no aliasing but warps frequency: Ω = (2/T_d)·tan(ω/2). The DT band edges must therefore be pre-warped to CT edges before designing the prototype.</p></li>
+<li><p>In bilinear designs T<sub>d</sub> cancels out of the final H(z), so its value does not matter.</p></li>
+<li><p>Butterworth has a maximally flat passband; Chebyshev and elliptic filters meet the same specifications with lower order, at the cost of ripple.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>pyfda, the Python Filter Design Analysis tool (open source, MIT licence for the source code):</td>
+<td>a desktop app with a graphical interface. Design a filter, then view its magnitude and phase response, group delay, impulse response and pole-zero plot side by side. <a href="https://github.com/chipmuenk/pyfda" rel="noopener" target="_blank">pyfda on GitHub</a> Choose Butterworth, Chebyshev or elliptic, enter the specifications, and compare the orders and responses.</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>Falstad Digital Filters applet (open source, GPL):</td>
+<td>runs in the browser. Pick a filter type and see its frequency response, impulse response and pole-zero plot, and hear what it does to a test sound. <a href="https://www.falstad.com/dfilter/" rel="noopener" target="_blank">Open the applet</a></td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td colspan="2">Wolfram Demonstrations Project, “Analog-to-Discrete System Conversion Using Impulse Invariance” (CC BY-NC-SA 3.0), listed under topic 1.</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>Python with NumPy and SciPy (open source, BSD licence):</td>
+<td>scipy.signal.buttord and butter design the filter; butter with analog=True followed by scipy.signal.bilinear shows the mapping step by step.</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Practice</span></td>
+<td colspan="2">Design a DT Butterworth lowpass filter with passband edge 0.2π (at most 1 dB attenuation) and stopband edge 0.3π (at least 15 dB attenuation) once by impulse invariance and once by the bilinear transformation, following the examples in Section 7.3.1. Check both in pyfda or SciPy and compare the orders and stopbands. Then try the Basic Problems with Answers at the end of Chapter 7.</td>
+</tr>
+</tbody>
+</table></div><h3 class="sub">FIR Filter Design by Windowing</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td><p>Oppenheim and Schafer:</p>
+<ul>
+<li><p>Section 7.5, “Design of FIR Filters by Windowing” (page 533): 7.5.1 Properties of Commonly Used Windows (page 535), 7.5.2 Incorporation of Generalized Linear Phase (page 538), 7.5.3 The Kaiser Window Filter Design Method (page 541).</p></li>
+<li><p>Section 7.6, “Examples of FIR Filter Design by the Kaiser Window Method” (page 545).</p></li>
+</ul> <a class="find book" href="https://www.google.com/search?tbm=bks&amp;q=Discrete-Time+Signal+Processing+Oppenheim+Schafer" rel="noopener" target="_blank">Find book</a></td>
+<td>Then: Oppenheim and Schafer, Sections 7.5 and 7.6.</td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td colspan="2">First: NPTEL Discrete Time Signal Processing (Prof. Chakraborty), Lecture 37, “FIR Filter Design by Window”. <a class="chip" href="https://nptel.ac.in/courses/117105134" rel="noopener" target="_blank">NPTEL course</a></td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL / MIT OCW</span></td>
+<td colspan="2">Also useful: NPTEL Digital Signal Processing (Prof. Dutta Roy), Lecture 38, “FIR Design”, Lecture 39, “FIR Digital Filter Design by Windowing”, and Lecture 40, “FIR Design by Windowing &amp; Frequency Sampling”; MIT RES.6-008, Lecture 17, “Design of FIR Digital Filters”. <a class="chip" href="https://nptel.ac.in/courses/117102060" rel="noopener" target="_blank">NPTEL course</a></td>
+</tr>
+<tr>
+<td><span class="badge b-book">Key ideas to work out yourself</span></td>
+<td colspan="2"><ul>
+<li><p>Start from the ideal lowpass impulse response, h<sub>d</sub>[n] = sin(ω<sub>c</sub>(n − M/2))/(π(n − M/2)). It is infinitely long, so multiply it by a window w[n] of length M + 1.</p></li>
+<li><p>Multiplying in time convolves in frequency, so the window’s spectrum shapes the result. Its mainlobe width sets the transition band, and its sidelobe level sets the passband and stopband ripple.</p></li>
+<li><p>With a rectangular window the ripple does not shrink as M grows; only the transition gets narrower. This is the Gibbs phenomenon from Fourier Series (Week 2) appearing again.</p></li>
+<li><p>Smoother windows (Hann, Hamming, Blackman) trade a wider transition for much smaller ripple. The table in Section 7.5.1 gives the numbers for each.</p></li>
+<li><p>The Kaiser window has a shape parameter β, and Section 7.5.3 gives formulas that pick β and the length M directly from the ripple and transition-width specifications.</p></li>
+<li><p>A window that is symmetric about M/2 gives a filter with generalized linear phase.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>pyfda, the Python Filter Design Analysis tool (open source, MIT licence for the source code):</td>
+<td>a desktop app with a graphical interface. Design a filter, then view its magnitude and phase response, group delay, impulse response and pole-zero plot side by side. <a href="https://github.com/chipmuenk/pyfda" rel="noopener" target="_blank">pyfda on GitHub</a> Its Firwin method designs windowed FIR filters, so you can switch windows and lengths and compare the responses.</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>Falstad Digital Filters applet (open source, GPL):</td>
+<td>runs in the browser. Pick a filter type and see its frequency response, impulse response and pole-zero plot, and hear what it does to a test sound. <a href="https://www.falstad.com/dfilter/" rel="noopener" target="_blank">Open the applet</a></td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td colspan="2">Wolfram Demonstrations Project, “Digital Filters with Windowed Sinc Finite Impulse Response” (CC BY-NC-SA 3.0, runs in the browser). <a href="https://demonstrations.wolfram.com/DigitalFiltersWithWindowedSincFiniteImpulseResponse/" rel="noopener" target="_blank">Open the demonstration</a></td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>Python with NumPy and SciPy (open source, BSD licence):</td>
+<td>scipy.signal.firwin designs the filter, get_window compares window shapes, kaiserord picks the Kaiser parameters, and freqz plots the responses.</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>GNU Octave with the signal and control packages (open source, GPL), in MATLAB-style syntax:</td>
+<td>fir1 and kaiserord.</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Practice</span></td>
+<td colspan="2">Design a lowpass FIR filter with cutoff 0.4π using rectangular, Hamming and Blackman windows of the same length, and compare transition width and stopband attenuation. Then repeat with the Kaiser method for a stopband attenuation of 50 dB, following Section 7.6.1, and check your β and M in SciPy. Then try the remaining Chapter 7 Basic Problems with Answers.</td>
+</tr>
+</tbody>
+</table></div></article><nav class='pager'><a class='glass' href='digital-filter-structures.html'><small>Previous</small>Digital filter structures</a><span></span></nav></div></main>
+<footer class="foot"><div class="glass foot-in"><p><strong>GATE EC Hub</strong>: free, TA-curated GATE EC resources with a
+personalised study planner. Every link goes to the original source.</p>
+<p class="muted">Not an official GATE website.</p></div></footer>
+</body></html>

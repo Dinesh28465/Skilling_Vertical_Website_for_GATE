@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second-order (RLC) circuits · Network Theory · GATE EC Hub</title>
+<meta name="description" content="Second-order (RLC) circuits (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/second-order-rlc-circuits.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GATE EC Hub">
+<meta property="og:title" content="Second-order (RLC) circuits · Network Theory · GATE EC Hub"><meta property="og:description" content="Second-order (RLC) circuits (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/second-order-rlc-circuits.html"><meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head><body class="static">
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><nav class="nav glass" aria-label="Main">
+<a class="brand" href="../../index.html#home"><span class="logo">G</span><span class="brand-name">GATE EC Hub</span></a>
+<div class="static-links"><a class='btn small' href='index.html'>All Networks topics</a><a class='btn small primary' href='../../index.html#t-networks--second-order-rlc-circuits'>Open in the app</a></div></nav></header>
+<main><div class="pane">
+<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a><span>›</span><a href='index.html'>Network Theory</a><span>›</span><span>Topics</span></div><h1>Second-order (RLC) circuits</h1><div class='tagline'><span class='chip'>about 4.5 h</span><a class='chip' href='https://questions.examside.com/past-years/gate/gate-ece/network-theory/transient-response' target='_blank' rel='noopener'>Past GATE questions ↗</a></div></section><article class='prose glass'><h4 class="lec">General second-order circuit analysis with Laplace transform (L49–L50) <a class="src" href="https://nptel.ac.in/courses/108105159" rel="noopener" target="_blank">NPTEL course</a></h4><div class="table-wrap"><table class="plain">
+
+<tbody>
+<tr>
+<td><strong>Lectures</strong></td>
+<td><p>L49 General Second Order Circuit Analysis with L.T. – I</p>
+<p>L50 General Second Order Circuit Analysis with L.T. – II</p></td>
+</tr>
+<tr>
+<td><strong>What is covered</strong></td>
+<td><p><strong>L49:</strong> Series and parallel RLC in the s-domain; characteristic equation; classification of the response by its roots.</p>
+<p><strong>L50:</strong> Complete (step) response with initial conditions; overdamped, critically damped and underdamped examples.</p></td>
+</tr>
+<tr>
+<td><strong>Formulas / points to remember</strong></td>
+<td><ul>
+<li><p>Characteristic equation s² + 2αs + ω₀² = 0, ω₀ = 1/√(LC). Series RLC: α = R/2L. Parallel RLC: α = 1/(2RC). Damping ratio ζ = α/ω₀.</p></li>
+<li><p>Roots s₁,₂ = −α ± √(α² − ω₀²).</p></li>
+<li><p>Overdamped (α &gt; ω₀): x(t) = A₁e^(s₁t) + A₂e^(s₂t). Critically damped (α = ω₀): x(t) = (A₁ + A₂t)e^(−αt). Underdamped (α &lt; ω₀): x(t) = e^(−αt)(B₁cos ω<sub>d</sub> t + B₂sin ω<sub>d</sub> t), ω<sub>d</sub> = √(ω₀² − α²).</p></li>
+<li><p>Two initial conditions: x(0⁺) and dx/dt(0⁺). dvC/dt(0⁺) = iC(0⁺)/C; diL/dt(0⁺) = vL(0⁺)/L, found from the circuit at 0⁺ using the continuous iL and vC.</p></li>
+<li><p>Step input: x(t) = x(∞) + natural response.</p></li>
+<li><p>Critical resistance: series 2√(L/C); parallel ½√(L/C).</p></li>
+<li><p>Lossless LC: α = 0, undamped oscillation at ω₀.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Usual GATE questions</strong></td>
+<td><ul>
+<li><p>Damping type, roots, or R for critical damping</p></li>
+<li><p>Natural frequency, damped frequency, damping ratio</p></li>
+<li><p>vC(t) or iL(t) for t &gt; 0 after a step or switch</p></li>
+<li><p>dv/dt or di/dt at 0⁺</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Book reference</strong></td>
+<td><p><strong>Sadiku (4th ed):</strong> Ch.8: 8.2 Finding initial and final values; 8.3 Source-free series RLC; 8.4 Source-free parallel RLC; 8.5 Step response of series RLC; 8.6 Step response of parallel RLC; 8.7 General second-order circuits (pp.314–344); 16.3 for the s-domain method</p>
+<p><strong>Hayt (8th ed):</strong> Ch.9: 9.1 Source-free parallel circuit; 9.2–9.4 Overdamped, critically damped and underdamped parallel RLC; 9.5 Source-free series RLC; 9.6 Complete response; 9.7 Lossless LC (pp.321–359)</p></td>
+</tr>
+</tbody>
+</table></div><h4>Our notes</h4><ul>
+<li><p>α is R/2L for series but 1/(2RC) for parallel; the critical resistances differ by a factor of 4 for the same L and C.</p></li>
+<li><p>The derivative initial condition is where most marks are lost. Do not assume dvC/dt(0⁺) = 0.</p></li>
+<li><p>Use ω<sub>d</sub>, not ω₀, inside the cos and sin of an underdamped response.</p></li>
+<li><p>Both overdamped roots must be negative; a positive root means a sign error.</p></li>
+<li><p>Use Laplace when initial conditions are messy; use the time-domain formulas when only the damping type or roots are asked.</p></li>
+</ul><h4>Self-check</h4><ul>
+<li><p>Source-free series RLC: R = 4 Ω, L = 1 H, C = 1/3 F. Classify and find the roots. [Ans: α = 2, ω₀ = √3; overdamped; s = −1, −3]</p></li>
+<li><p>Series RLC with L = 1 H, C = 0.25 F. Find R for critical damping. [Ans: 4 Ω]</p></li>
+<li><p>Series RLC, R = 2 Ω, L = 1 H, C = 0.5 F, zero initial conditions, 10 V step. Find vC(t). [Ans: vC(t) = 10 − 10e^(−t)(cos t + sin t) V]</p></li>
+<li><p>Series RLC with iL(0⁺) = 2 A, C = 0.5 F. Find dvC/dt(0⁺). [Ans: 4 V/s]</p></li>
+<li><p>Roots −2 ± j3: write the natural response, ω<sub>d</sub> and ω₀. [Ans: e^(−2t)(B₁cos 3t + B₂sin 3t); 3 rad/s; √13 rad/s]</p></li>
+</ul><h4>Other lectures / material we found useful (optional)</h4><ul>
+<li><p><strong>Sadiku 8.2 "Finding initial and final values":</strong> dedicated to x(0⁺), dx/dt(0⁺), x(∞) for second-order circuits.</p></li>
+<li><p><strong>Hayt 9.2–9.4:</strong> plots of the three damping cases for the same circuit.</p></li>
+<li><p><strong>NPTEL Circuit Theory, Prof. S. C. Dutta Roy:</strong> "2nd Order Circuits" lecture.</p></li>
+</ul></article><nav class='pager'><a class='glass' href='laplace-transform-applied-to-circuit-analysis.html'><small>Previous</small>Laplace transform applied to circuit analysis</a><a class='glass next' href='two-port-networks.html'><small>Next</small>Two-port networks</a></nav></div></main>
+<footer class="foot"><div class="glass foot-in"><p><strong>GATE EC Hub</strong>: free, TA-curated GATE EC resources with a
+personalised study planner. Every link goes to the original source.</p>
+<p class="muted">Not an official GATE website.</p></div></footer>
+</body></html>

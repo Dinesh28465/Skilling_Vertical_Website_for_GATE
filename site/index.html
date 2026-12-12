@@ -2,31 +2,34 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.goatcounter.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://*.goatcounter.com; frame-src https://gate-ec-hub.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>GATE EC Hub</title>
-<meta name="claude:search" content="An all-in-one resource website for GATE Electronics and Communication aspirants. Students browse ten subjects topic by topic, click straight through to NPTEL lectures, YouTube videos, MIT OCW notes, textbooks and practice sets, and build a personalised week-by-week study planner. Frosted liquid-glass panels float over a colourful blurred wallpaper, like an Apple-style study portal.">
-<meta name="description" content="Free, TA-curated GATE EC resources: topic-wise NPTEL lectures, books, notes and practice, plus a personalised week-by-week study planner.">
+<meta name="claude:search" content="An all-in-one resource website for GATE Electronics and Communication aspirants. Students browse ten subjects topic by topic, click straight through to NPTEL lectures, YouTube videos, MIT OCW notes, textbooks and past GATE questions, build a personalised week-by-week study planner, sign in to save progress, and send feedback. Frosted liquid-glass panels float over a colourful blurred wallpaper, like an Apple-style study portal.">
+<meta name="description" content="Free, TA-curated GATE EC resources: topic-wise NPTEL lectures, books, notes, past questions and a personalised week-by-week study planner.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GATE EC Hub: every GATE EC resource, one click away">
+<meta property="og:description" content="Topic-wise NPTEL lectures, books, notes and past questions picked by TAs, plus a personalised study planner.">
+<meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
+<meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#e9eef6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#070b14" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/img/icon-192.png">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GATE EC Hub">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
 <link rel="stylesheet" href="assets/css/style.css">
-<script>
-  /* Site settings: edit these, no build step needed. */
-  window.SITE = {
-    name: "GATE EC Hub",
-    tagline: "Free, TA-curated GATE EC resources",
-    team: "GATE EC TA-ship programme",
-    examStart: "2027-02-06",          /* first day of the GATE 2027 exam window */
-    examDates: "6, 7, 13, 14, 20 and 21 February 2027",
-    resultDate: "19 March 2027",
-    officialSite: "https://gate2027.iitm.ac.in/",
-    guides: true                      /* show "Download full guide" buttons (files in /guides) */
-  };
-</script>
+<script src="assets/js/config.js"></script>
 </head>
 <body>
+<a class="skip" href="#app">Skip to content</a>
 <div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
 <header class="topbar">
@@ -40,13 +43,24 @@
       <a role="listitem" href="#subjects" data-tab="subjects"><svg class="i"><use href="#i-book"/></svg><span>Subjects</span></a>
       <a role="listitem" href="#planner" data-tab="planner"><svg class="i"><use href="#i-cal"/></svg><span>Planner</span></a>
       <a role="listitem" href="#resources" data-tab="resources"><svg class="i"><use href="#i-layers"/></svg><span>Resources</span></a>
-      <a role="listitem" href="#about" data-tab="about"><svg class="i"><use href="#i-info"/></svg><span>About</span></a>
+      <a role="listitem" href="#beyond" data-tab="beyond" class="wide"><svg class="i"><use href="#i-target"/></svg><span>Beyond GATE</span></a>
+      <a role="listitem" href="#feedback" data-tab="feedback" class="wide"><svg class="i"><use href="#i-chat"/></svg><span>Feedback</span></a>
+      <a role="listitem" href="#about" data-tab="about" class="wide"><svg class="i"><use href="#i-info"/></svg><span>About</span></a>
+      <button type="button" class="more-btn" id="moreBtn" aria-expanded="false" aria-controls="moreSheet"><svg class="i"><use href="#i-dots"/></svg><span>More</span></button>
     </div>
     <button class="search-btn" type="button" id="openSearch" aria-label="Search topics and resources">
       <svg class="i"><use href="#i-search"/></svg><span>Search</span><kbd>/</kbd>
     </button>
+    <a class="account-btn" id="accountBtn" href="#account" aria-label="Your account"><svg class="i"><use href="#i-user"/></svg></a>
   </nav>
 </header>
+
+<div class="more-sheet glass" id="moreSheet" hidden>
+  <a href="#beyond"><svg class="i"><use href="#i-target"/></svg>Beyond GATE</a>
+  <a href="#feedback"><svg class="i"><use href="#i-chat"/></svg>Feedback and reports</a>
+  <a href="#account"><svg class="i"><use href="#i-user"/></svg>Account and progress</a>
+  <a href="#about"><svg class="i"><use href="#i-info"/></svg>About</a>
+</div>
 
 <main id="app" tabindex="-1">
   <section class="boot glass"><h1>GATE EC Hub</h1><p>Loading the subject library…</p></section>
@@ -55,9 +69,12 @@
 <footer class="foot">
   <div class="glass foot-in">
     <p><strong>GATE EC Hub</strong> collects topic-wise resource guides written by teaching assistants for GATE EC aspirants. Every link goes to the original source: NPTEL, MIT OCW, YouTube, publishers and practice sites.</p>
+    <p class="foot-links"><a href="#about">About</a><a href="#feedback">Report a problem</a><a href="#account">Your data and privacy</a><a href="#beyond">After GATE</a></p>
     <p class="muted">Not an official GATE website. Exam dates come from the official GATE 2027 site and can change, so always check there. Hours and marks are estimates.</p>
   </div>
 </footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="palette" id="palette" hidden>
   <div class="palette-card glass" role="dialog" aria-modal="true" aria-label="Search">
@@ -90,6 +107,12 @@
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.1M4.5 12h.1M4.5 18h.1"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5 13.8 10.2 20.5 12l-6.7 1.8L12 20.5l-1.8-6.7L3.5 12l6.7-1.8z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17h-8l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7l1.2-1.2"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4.5M5 5h11l-2 4 2 4H5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 19 6v6c0 4.2-3 7.3-7 8.5-4-1.2-7-4.3-7-8.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
   </defs>
 </svg>
 

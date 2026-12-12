@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Z-transform: s-to-z mapping and final value theorem · Signals and Systems · GATE EC Hub</title>
+<meta name="description" content="Z-transform: s-to-z mapping and final value theorem (Signals and Systems) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/signals/z-transform-s-to-z-mapping-and-final-value-theorem.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GATE EC Hub">
+<meta property="og:title" content="Z-transform: s-to-z mapping and final value theorem · Signals and Systems · GATE EC Hub"><meta property="og:description" content="Z-transform: s-to-z mapping and final value theorem (Signals and Systems) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/signals/z-transform-s-to-z-mapping-and-final-value-theorem.html"><meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head><body class="static">
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><nav class="nav glass" aria-label="Main">
+<a class="brand" href="../../index.html#home"><span class="logo">G</span><span class="brand-name">GATE EC Hub</span></a>
+<div class="static-links"><a class='btn small' href='index.html'>All Signals topics</a><a class='btn small primary' href='../../index.html#t-signals--z-transform-s-to-z-mapping-and-final-value-theorem'>Open in the app</a></div></nav></header>
+<main><div class="pane">
+<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a><span>›</span><a href='index.html'>Signals and Systems</a><span>›</span><span>Z-Transform (Remaining Topics), DFT and FFT, and Digital Filters</span></div><h1>Z-transform: s-to-z mapping and final value theorem</h1><div class='tagline'><span class='chip'>about 2.5 h</span><a class='chip' href='https://questions.examside.com/past-years/gate/gate-ece/signals-and-systems/discrete-time-signal-z-transform' target='_blank' rel='noopener'>Past GATE questions ↗</a></div></section><article class='prose glass'><h3 class="sub">Sources used in this guide</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td><p>Discrete-Time Signal Processing (3rd Edition), by Alan V. Oppenheim and Ronald W. Schafer, released free by MIT OpenCourseWare as an open textbook (course RES.6-DTSP).</p>
+<p><a href="https://ocw.mit.edu/courses/res-6-dtsp-discrete-time-signal-processing/resources/mitres_6-dtsp_s26_thirdedition_pdf/" rel="noopener" target="_blank">Download from MIT OpenCourseWare</a></p></td>
+<td>Section and page numbers below are the book’s own.</td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td>NPTEL video courses (National Programme on Technology Enhanced Learning, IIT video lectures):</td>
+<td><ul>
+<li><p>Principles of Signals and Systems, Prof. Aditya K. Jagannatham, IIT Kanpur. <a href="https://archive.nptel.ac.in/courses/108104100" rel="noopener" target="_blank">Lecture list</a></p></li>
+<li><p>Discrete Time Signal Processing, Prof. Mrityunjoy Chakraborty, IIT Kharagpur. <a href="https://archive.nptel.ac.in/courses/117105134" rel="noopener" target="_blank">Lecture list</a></p></li>
+<li><p>Digital Signal Processing, Prof. S.C. Dutta Roy, IIT Delhi. <a href="https://nptel.ac.in/courses/117102060" rel="noopener" target="_blank">Course page</a></p></li>
+</ul></td>
+</tr>
+<tr>
+<td><span class="badge b-notes">MIT OCW</span></td>
+<td><p>MIT OpenCourseWare video courses by Prof. Alan V. Oppenheim:</p>
+<p><a href="https://ocw.mit.edu/courses/res-6-008-digital-signal-processing-spring-2011/" rel="noopener" target="_blank">RES.6-008 course page</a></p></td>
+<td>RES.6-007 Signals and Systems and RES.6-008 Digital Signal Processing.</td>
+</tr>
+</tbody>
+</table></div><p><strong>Abbreviations used:</strong> DT means Discrete-Time. CT means Continuous-Time. LTI means Linear Time-Invariant. DFT means Discrete Fourier Transform. FFT means Fast Fourier Transform. IIR and FIR mean Infinite and Finite Impulse Response.</p><h3 class="part">Part A: Z-Transform (Remaining Topics)</h3><h3 class="sub">s-Plane to z-Plane Mapping</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td><p>Oppenheim and Schafer has no single section on the mapping; read these together:</p>
+<ul>
+<li><p>Section 3.1, “z-Transform” (page 99): the z-transform on the unit circle is the DTFT, just as the Laplace transform on the jΩ axis is the CT Fourier transform.</p></li>
+<li><p>Section 5.2.1, “Stability and Causality” (page 285): causal, stable DT systems have their poles inside the unit circle.</p></li>
+<li><p>Section 7.2, “Design of Discrete-Time IIR Filters from Continuous-Time Filters” (page 496), with 7.2.1, “Filter Design by Impulse Invariance” (page 497), and 7.2.2, “Bilinear Transformation” (page 504). These are the two practical s-to-z mappings.</p></li>
+</ul> <a class="find book" href="https://www.google.com/search?tbm=bks&amp;q=Discrete-Time+Signal+Processing+Oppenheim+Schafer" rel="noopener" target="_blank">Find book</a></td>
+<td>Then: Oppenheim and Schafer, the sections above.</td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td colspan="2">First: NPTEL Discrete Time Signal Processing (Prof. Chakraborty), Lecture 35, “Design Filter Design from Analog Prototype Filters by s - z Transformations”, and Lecture 34, “IIR Filter Design by Impulse Invariance Method”. <a class="chip" href="https://nptel.ac.in/courses/117105134" rel="noopener" target="_blank">NPTEL course</a></td>
+</tr>
+<tr>
+<td><span class="badge b-notes">MIT OCW</span></td>
+<td colspan="2">Also useful: MIT RES.6-007, Lecture 23, “Mapping Continuous-Time Filters to Discrete-Time Filters”, which also has lecture notes, a problem set and solutions: <a href="https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/resources/lecture-23-mapping-continuous-time-filters-to-discrete-time-filters" rel="noopener" target="_blank">Lecture 23</a></td>
+</tr>
+<tr>
+<td><span class="badge b-book">Key ideas to work out yourself</span></td>
+<td colspan="2"><ul>
+<li><p>The mapping is z = e^(sT). With s = σ + jΩ, this gives |z| = e^(σT) and ∠z = ΩT. The real part of s sets the radius in the z-plane, and the imaginary part sets the angle.</p></li>
+<li><p>The jΩ axis maps onto the unit circle, the left half-plane maps inside it, and the right half-plane maps outside it. The point s = 0 maps to z = 1, and Ω = ±π/T maps to z = −1.</p></li>
+<li><p>A vertical line (constant σ) becomes a circle of radius e^(σT). A horizontal line (constant Ω) becomes a ray at angle ΩT.</p></li>
+<li><p>The mapping is many-to-one: every horizontal strip of height 2π/T covers the whole z-plane. This is aliasing seen from the pole-zero side, and it links back to Sampling (Week 6).</p></li>
+<li><p>A pole’s radius sets how fast the response decays per sample, and its angle sets the oscillation frequency. Poles near z = 1 give slow responses; poles near z = −1 give sequences that alternate in sign.</p></li>
+<li><p>Impulse invariance maps only the poles through z = e^(sT), so it inherits aliasing. The bilinear transformation maps the whole jΩ axis onto the unit circle exactly once, so there is no aliasing, at the cost of frequency warping. Both return in topic 8.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>IIT Kharagpur Virtual Lab, “Mapping of S-Plane to Z-Plane Analytically and Verification using Simulation” (open source, AGPL 3.0):</td>
+<td>a theory page and a browser simulation covering z = e^(sT), the effect of the sampling period T, impulse invariance and the bilinear transformation. <a href="https://dcl-iitkgp.vlabs.ac.in/exp/mapping-s-z-plane/theory.html" rel="noopener" target="_blank">Open the experiment</a></td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>Wolfram Demonstrations Project, “Analog-to-Discrete System Conversion Using Impulse Invariance” (content licensed CC BY-NC-SA 3.0, runs in the browser):</td>
+<td>change the damping ratio, natural frequency and sampling period T of a second-order system and watch H(s), H(z) and their poles update. <a href="https://demonstrations.wolfram.com/AnalogToDiscreteSystemConversionUsingImpulseInvariance/" rel="noopener" target="_blank">Open the demonstration</a></td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>Python with NumPy and SciPy (open source, BSD licence), plus python-control:</td>
+<td>scipy.signal.cont2discrete converts a CT system with method='impulse', 'bilinear', 'zoh' or 'backward_diff', and python-control’s pzmap plots the poles before and after.</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>GNU Octave with the signal and control packages (open source, GPL), in MATLAB-style syntax:</td>
+<td>c2d(sys, T, method) followed by pzmap.</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Practice</span></td>
+<td colspan="2">Map poles at s = −1, s = −1 ± j2 and s = +0.5 to the z-plane for T = 0.5 s and T = 1 s, check each in one of the tools, and say which DT systems are stable. Then work through the MIT Lecture 23 problem set.</td>
+</tr>
+</tbody>
+</table></div><h3 class="sub">Final Value Theorem of the z-Transform</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td colspan="2">Oppenheim and Schafer does not state the final value theorem. Read Section 3.6, “The Unilateral z-Transform” (page 135), because the theorem is stated for the one-sided transform, then use the two sources below for the theorem itself. <a class="find book" href="https://www.google.com/search?tbm=bks&amp;q=Discrete-Time+Signal+Processing+Oppenheim+Schafer" rel="noopener" target="_blank">Find book</a></td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td colspan="2">First: NPTEL course 108103008 (digital control, text lecture), Module 2, “Modeling Discrete Time Systems by Pulse Transfer Function”, Lecture 1: the final value theorem is item 7 in its list of z-transform properties. <a href="https://archive.nptel.ac.in/content/storage2/courses/108103008/module2/lec1/6.html" rel="noopener" target="_blank">Module 2, Lecture 1</a></td>
+</tr>
+<tr>
+<td><span class="badge b-link">Reference</span></td>
+<td colspan="2">Then: Wikipedia, “Final value theorem” (CC BY-SA), which gives the discrete-time version alongside the Laplace version: <a href="https://en.wikipedia.org/wiki/Final_value_theorem" rel="noopener" target="_blank">Final value theorem</a></td>
+</tr>
+<tr>
+<td><span class="badge b-book">Key ideas to work out yourself</span></td>
+<td colspan="2"><ul>
+<li><p>The statement: lim (n→∞) x[n] = lim (z→1) (z − 1)·X(z), which is the same as lim (z→1) (1 − z⁻¹)·X(z), where X(z) is the one-sided z-transform.</p></li>
+<li><p>The condition matters more than the formula. The theorem holds only if x[n] actually settles, which means every pole of (z − 1)·X(z) must lie strictly inside the unit circle. Applied blindly to x[n] = 2ⁿu[n] or x[n] = cos(ω₀n)u[n], it returns a finite number even though neither sequence has a final value.</p></li>
+<li><p>Where it comes from: take the one-sided z-transform of x[n] − x[n − 1], sum it up to N, and let N → ∞. The sum telescopes to the final value.</p></li>
+<li><p>For a stable LTI system with system function H(z), the step response settles to H(1), the DC gain.</p></li>
+<li><p>Link to the CT version: the Laplace theorem uses lim (s→0) s·X(s). Under z = e^(sT), s = 0 maps to z = 1 (topic 1), so z → 1 plays the role of s → 0.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>Python with SymPy (open source, BSD licence):</td>
+<td>compute the limit with sympy.limit((z - 1)*X, z, 1), then check it by summing or simulating the sequence.</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>Python with NumPy and SciPy (open source, BSD licence):</td>
+<td>scipy.signal.dlti(...).step() simulates the step response, so you can watch it settle and compare with H(1).</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>GNU Octave with the signal and control packages (open source, GPL), in MATLAB-style syntax:</td>
+<td>filter(b, a, ones(1, 200)) gives the step response, and polyval(b, 1)/polyval(a, 1) gives H(1).</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Practice</span></td>
+<td colspan="2">Find the final value of the step response of H(z) = 0.5/(1 − 0.5z⁻¹) using the theorem, and confirm it by simulation. Then try the theorem on x[n] = 2ⁿu[n] and on a pure sinusoid, and explain why the answers are wrong.</td>
+</tr>
+</tbody>
+</table></div><h3 class="part">Part B: DFT and FFT</h3></article><nav class='pager'><a class='glass' href='convolution-sum-and-step-response.html'><small>Previous</small>Convolution sum and step response</a><a class='glass next' href='dft-by-hand-and-the-fft.html'><small>Next</small>DFT by hand and the FFT</a></nav></div></main>
+<footer class="foot"><div class="glass foot-in"><p><strong>GATE EC Hub</strong>: free, TA-curated GATE EC resources with a
+personalised study planner. Every link goes to the original source.</p>
+<p class="muted">Not an official GATE website.</p></div></footer>
+</body></html>

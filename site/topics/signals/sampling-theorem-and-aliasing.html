@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sampling theorem and aliasing · Signals and Systems · GATE EC Hub</title>
+<meta name="description" content="Sampling theorem and aliasing (Signals and Systems) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/signals/sampling-theorem-and-aliasing.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GATE EC Hub">
+<meta property="og:title" content="Sampling theorem and aliasing · Signals and Systems · GATE EC Hub"><meta property="og:description" content="Sampling theorem and aliasing (Signals and Systems) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/signals/sampling-theorem-and-aliasing.html"><meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head><body class="static">
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><nav class="nav glass" aria-label="Main">
+<a class="brand" href="../../index.html#home"><span class="logo">G</span><span class="brand-name">GATE EC Hub</span></a>
+<div class="static-links"><a class='btn small' href='index.html'>All Signals topics</a><a class='btn small primary' href='../../index.html#t-signals--sampling-theorem-and-aliasing'>Open in the app</a></div></nav></header>
+<main><div class="pane">
+<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a><span>›</span><a href='index.html'>Signals and Systems</a><span>›</span><span>Sampling</span></div><h1>Sampling theorem and aliasing</h1><div class='tagline'><span class='chip'>about 1.5 h</span><a class='chip' href='https://questions.examside.com/past-years/gate/gate-ece/signals-and-systems/sampling' target='_blank' rel='noopener'>Past GATE questions ↗</a></div></section><article class='prose glass'><h3 class="sub">Before you start: what the sources are</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td>Oppenheim textbook: Signals and Systems (2nd Edition), by Alan V. Oppenheim, Alan S. Willsky, and S. Hamid Nawab. <a class="find book" href="https://www.google.com/search?tbm=bks&amp;q=Signals+and+Systems+Oppenheim+Willsky+Nawab" rel="noopener" target="_blank">Find book</a></td>
+<td>Section numbers and page numbers below follow the contents pages of your copy. The chapter numbers in your syllabus (6, 7, 8) are your own, so I use the book’s numbering.</td>
+</tr>
+<tr>
+<td><span class="badge b-notes">MIT OCW</span></td>
+<td><p>MIT RES.6-007:</p>
+<p><a href="https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/" rel="noopener" target="_blank">https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/</a></p></td>
+<td>the Massachusetts Institute of Technology (MIT) video lecture series Signals and Systems, free on MIT OpenCourseWare.</td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td>NPTEL: the National Programme on Technology Enhanced Learning, an Indian government video course platform. <a class="find" href="https://www.google.com/search?q=NPTEL+NPTEL%3A+the+National+Programme+on+Technology+Enhanced+Learning%2C+an+Indian+government+video+course+platform." rel="noopener" target="_blank">Search</a></td>
+<td><ul>
+<li><p>Signals and Systems by Prof. K.S. Venkatesh, Indian Institute of Technology (IIT) Kanpur.</p></li>
+<li><p>Principles of Signals and Systems by Prof. Aditya K. Jagannatham, IIT Kanpur. This is the most relevant series for GATE-style problem solving.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><span class="badge b-book">Exam</span></td>
+<td>GATE: Graduate Aptitude Test in Engineering.</td>
+<td>Past-year questions can be searched by topic on the GATE Overflow website.</td>
+</tr>
+</tbody>
+</table></div><p><strong>Abbreviations used:</strong> DT means Discrete-Time. CT means Continuous-Time. LTI means Linear Time-Invariant.</p><h3 class="sub">Sampling: Basic Concept</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td>Oppenheim Section 7.1, “Representation of a Continuous-Time Signal by Its Samples: The Sampling Theorem”, pages 515-521. <a class="find book" href="https://www.google.com/search?tbm=bks&amp;q=Signals+and+Systems+Oppenheim+Willsky+Nawab" rel="noopener" target="_blank">Find book</a></td>
+<td>Then: Oppenheim Section 7.1.</td>
+</tr>
+<tr>
+<td><span class="badge b-notes">MIT OCW</span></td>
+<td colspan="2">First: MIT RES.6-007, Lecture 16, “Sampling”. <a class="chip" href="https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/" rel="noopener" target="_blank">MIT OCW course</a></td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td colspan="2">If needed: NPTEL Signals and Systems (Prof. Venkatesh), Lecture 36, “Ideal Sampling”. <a class="chip" href="https://nptel.ac.in/courses/117104074" rel="noopener" target="_blank">NPTEL course</a></td>
+</tr>
+</tbody>
+</table></div><h3 class="sub">Sampling Theorem (Nyquist Theorem) and Aliasing</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td>Oppenheim Section 7.1 (the theorem, pages 515-521) and Section 7.3, “The Effect of Undersampling: Aliasing”, pages 527-533. <a class="find book" href="https://www.google.com/search?tbm=bks&amp;q=Signals+and+Systems+Oppenheim+Willsky+Nawab" rel="noopener" target="_blank">Find book</a></td>
+<td>Then: Oppenheim Sections 7.1 and 7.3.</td>
+</tr>
+<tr>
+<td><span class="badge b-notes">MIT OCW</span></td>
+<td colspan="2">First: MIT Lecture 16, “Sampling”. <a class="find" href="https://www.google.com/search?q=First%3A+MIT+Lecture+16%2C+%E2%80%9CSampling%E2%80%9D." rel="noopener" target="_blank">Search</a></td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td colspan="2">For GATE preparation: NPTEL Principles of Signals and Systems (Prof. Jagannatham), Lectures 52 and 53, “Sampling”. <a class="chip" href="https://nptel.ac.in/courses/108104100" rel="noopener" target="_blank">NPTEL course</a></td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td colspan="2">If needed: NPTEL (Prof. Venkatesh), Lecture 38, “Faithful Sampling”. <a class="chip" href="https://nptel.ac.in/courses/117104074" rel="noopener" target="_blank">NPTEL course</a></td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Practice</span></td>
+<td colspan="2">GATE previous year questions on the sampling theorem and Nyquist rate (search GATE Overflow).</td>
+</tr>
+</tbody>
+</table></div></article><nav class='pager'><a class='glass' href='practice-and-visualisation.html'><small>Previous</small>Practice and visualisation</a><a class='glass next' href='sampling-methods-and-reconstruction.html'><small>Next</small>Sampling methods and reconstruction</a></nav></div></main>
+<footer class="foot"><div class="glass foot-in"><p><strong>GATE EC Hub</strong>: free, TA-curated GATE EC resources with a
+personalised study planner. Every link goes to the original source.</p>
+<p class="muted">Not an official GATE website.</p></div></footer>
+</body></html>

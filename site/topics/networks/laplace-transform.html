@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laplace transform · Network Theory · GATE EC Hub</title>
+<meta name="description" content="Laplace transform (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/laplace-transform.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GATE EC Hub">
+<meta property="og:title" content="Laplace transform · Network Theory · GATE EC Hub"><meta property="og:description" content="Laplace transform (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/laplace-transform.html"><meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head><body class="static">
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><nav class="nav glass" aria-label="Main">
+<a class="brand" href="../../index.html#home"><span class="logo">G</span><span class="brand-name">GATE EC Hub</span></a>
+<div class="static-links"><a class='btn small' href='index.html'>All Networks topics</a><a class='btn small primary' href='../../index.html#t-networks--laplace-transform'>Open in the app</a></div></nav></header>
+<main><div class="pane">
+<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a><span>›</span><a href='index.html'>Network Theory</a><span>›</span><span>Topics</span></div><h1>Laplace transform</h1><div class='tagline'><span class='chip'>about 4.0 h</span><a class='chip' href='https://questions.examside.com/past-years/gate/gate-ece/network-theory/transient-response' target='_blank' rel='noopener'>Past GATE questions ↗</a></div></section><article class='prose glass'><h4 class="lec">Laplace transform: definition, properties and inverse (L42–L44) <a class="src" href="https://nptel.ac.in/courses/108105159" rel="noopener" target="_blank">NPTEL course</a></h4><div class="table-wrap"><table class="plain">
+
+<tbody>
+<tr>
+<td><strong>Lectures</strong></td>
+<td><p>L42 Basics of Signals in Brief (optional; NPTEL archive only)</p>
+<p>L43 Laplace Transform – I</p>
+<p>L44 Laplace Transform – II</p></td>
+</tr>
+<tr>
+<td><strong>What is covered</strong></td>
+<td><p><strong>L42:</strong> Short recap of standard signals (step, ramp, impulse, exponential, sinusoid).</p>
+<p><strong>L43:</strong> Definition of the one-sided Laplace transform, standard transforms, linearity, differentiation and integration properties.</p>
+<p><strong>L44:</strong> Shifting theorems, initial and final value theorems, inverse transform by partial fractions.</p></td>
+</tr>
+<tr>
+<td><strong>Formulas / points to remember</strong></td>
+<td><ul>
+<li><p>F(s) = ∫₀⁻^∞ f(t) e^(−st) dt (0⁻ lower limit, so impulses and initial conditions at t = 0 are included).</p></li>
+<li><p>Pairs to memorise: δ(t) ↔︎ 1; u(t) ↔︎ 1/s; t ↔︎ 1/s²; tⁿ ↔︎ n!/sⁿ⁺¹; e^(−at) ↔︎ 1/(s + a); t e^(−at) ↔︎ 1/(s + a)²; sin ωt ↔︎ ω/(s² + ω²); cos ωt ↔︎ s/(s² + ω²); e^(−at) sin ωt ↔︎ ω/((s + a)² + ω²); e^(−at) cos ωt ↔︎ (s + a)/((s + a)² + ω²).</p></li>
+<li><p>Differentiation: L{f′} = sF(s) − f(0⁻); L{f″} = s²F(s) − s f(0⁻) − f′(0⁻). Integration: L{∫₀ᵗ f dτ} = F(s)/s.</p></li>
+<li><p>Time shift: f(t − t₀)u(t − t₀) ↔︎ e^(−s t₀) F(s). Frequency shift: e^(−at) f(t) ↔︎ F(s + a). Scaling: f(at) ↔︎ (1/a)F(s/a).</p></li>
+<li><p>Initial value: f(0⁺) = lim s→∞ sF(s). Final value: f(∞) = lim s→0 sF(s), valid only if all poles of sF(s) are in the left half-plane.</p></li>
+<li><p>Partial fractions: distinct real poles → exponentials; repeated pole → t e^(−at) terms; complex pair → complete the square and match to damped sin/cos.</p></li>
+<li><p>Pole positions: negative real → decaying exponential; complex with negative real part → damped oscillation; on the jω axis → sustained oscillation; RHP → growing.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Usual GATE questions</strong></td>
+<td><ul>
+<li><p>Transform of a piecewise or shifted waveform</p></li>
+<li><p>Inverse transform of a rational function</p></li>
+<li><p>f(0⁺) or f(∞) by IVT/FVT, and recognising when FVT fails</p></li>
+<li><p>Time behaviour from pole positions</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Book reference</strong></td>
+<td><p><strong>Sadiku (4th ed):</strong> 15.2 Definition p.677; 15.3 Properties p.679; 15.4 Inverse Laplace transform p.690; 15.5 Convolution integral p.697 (skim)</p>
+<p><strong>Hayt (8th ed):</strong> 14.3 Definition p.540; 14.4 Transforms of simple time functions p.543; 14.5 Inverse transform techniques p.546; 14.6 Basic theorems p.553; 14.7 Initial and final value theorems p.561</p></td>
+</tr>
+</tbody>
+</table></div><h4>Our notes</h4><ul>
+<li><p>Final value theorem traps are common one-mark questions: check the poles of sF(s) first.</p></li>
+<li><p>For complex poles, completing the square is faster than complex partial fractions.</p></li>
+</ul><h4>Self-check</h4><ul>
+<li><p>F(s) = (2s + 5)/(s² + 3s + 2). Find f(0⁺), f(∞) and f(t). [Ans: 2; 0; 3e^(−t) − e^(−2t)]</p></li>
+<li><p>F(s) = 10/(s(s² + 4)). Can FVT be used? Find f(t). [Ans: no – poles at ±j2; f(t) = 2.5(1 − cos 2t)]</p></li>
+<li><p>Find the transform of a pulse of height 5 from t = 1 to t = 3. [Ans: 5(e^(−s) − e^(−3s))/s]</p></li>
+</ul></article><nav class='pager'><a class='glass' href='impulse-and-step-functions-impulse-response.html'><small>Previous</small>Impulse and step functions; impulse response</a><a class='glass next' href='laplace-transform-applied-to-circuit-analysis.html'><small>Next</small>Laplace transform applied to circuit analysis</a></nav></div></main>
+<footer class="foot"><div class="glass foot-in"><p><strong>GATE EC Hub</strong>: free, TA-curated GATE EC resources with a
+personalised study planner. Every link goes to the original source.</p>
+<p class="muted">Not an official GATE website.</p></div></footer>
+</body></html>

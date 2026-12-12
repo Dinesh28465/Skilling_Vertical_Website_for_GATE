@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital filter structures · Signals and Systems · GATE EC Hub</title>
+<meta name="description" content="Digital filter structures (Signals and Systems) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/signals/digital-filter-structures.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GATE EC Hub">
+<meta property="og:title" content="Digital filter structures · Signals and Systems · GATE EC Hub"><meta property="og:description" content="Digital filter structures (Signals and Systems) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/signals/digital-filter-structures.html"><meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head><body class="static">
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><nav class="nav glass" aria-label="Main">
+<a class="brand" href="../../index.html#home"><span class="logo">G</span><span class="brand-name">GATE EC Hub</span></a>
+<div class="static-links"><a class='btn small' href='index.html'>All Signals topics</a><a class='btn small primary' href='../../index.html#t-signals--digital-filter-structures'>Open in the app</a></div></nav></header>
+<main><div class="pane">
+<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a><span>›</span><a href='index.html'>Signals and Systems</a><span>›</span><span>Z-Transform (Remaining Topics), DFT and FFT, and Digital Filters</span></div><h1>Digital filter structures</h1><div class='tagline'><span class='chip'>about 2.5 h</span><a class='chip' href='https://questions.examside.com/past-years/gate/gate-ece/signals-and-systems/transmission-of-signal-through-discrete-time-lti-systems' target='_blank' rel='noopener'>Past GATE questions ↗</a></div></section><article class='prose glass'><h3 class="sub">Signal Flow Graph Representation</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td><p>Oppenheim and Schafer:</p>
+<ul>
+<li><p>Section 6.1, “Block Diagram Representation of Linear Constant-Coefficient Difference Equations” (page 375).</p></li>
+<li><p>Section 6.2, “Signal Flow Graph Representation” (page 382).</p></li>
+</ul> <a class="find book" href="https://www.google.com/search?tbm=bks&amp;q=Discrete-Time+Signal+Processing+Oppenheim+Schafer" rel="noopener" target="_blank">Find book</a></td>
+<td>Then: Oppenheim and Schafer, Sections 6.1 and 6.2.</td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td colspan="2">First: NPTEL Digital Signal Processing (Prof. Dutta Roy), Lecture 28, “Digital Filter Structures”. <a class="chip" href="https://nptel.ac.in/courses/117102060" rel="noopener" target="_blank">NPTEL course</a></td>
+</tr>
+<tr>
+<td><span class="badge b-notes">MIT OCW</span></td>
+<td colspan="2">Also useful: MIT RES.6-008, Lecture 11, “Representation of Linear Digital Networks”. <a class="chip" href="https://ocw.mit.edu/courses/res-6-008-digital-signal-processing-spring-2011/" rel="noopener" target="_blank">MIT OCW course</a></td>
+</tr>
+<tr>
+<td><span class="badge b-book">Key ideas to work out yourself</span></td>
+<td colspan="2"><ul>
+<li><p>A signal flow graph shows the same system as a block diagram, more compactly: nodes are signal values, and each branch either multiplies by a gain or delays by one sample (z⁻¹).</p></li>
+<li><p>A node’s value is the sum of all branches entering it, so adders disappear from the drawing.</p></li>
+<li><p>Every structure in topic 6 is just a different flow graph with the same system function H(z).</p></li>
+<li><p>The transposition theorem: reverse the direction of every branch and swap the input and output, and the system function stays the same. This is how transposed forms are made.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>Python with NumPy and SciPy (open source, BSD licence):</td>
+<td>write the difference equations straight from a flow graph, simulate them sample by sample with a short loop, and compare the impulse response with scipy.signal.lfilter on the same H(z).</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Practice</span></td>
+<td colspan="2">Draw the signal flow graph of y[n] = 0.5y[n − 1] + x[n] + 2x[n − 1], write the node equations, and find H(z) from them. Then transpose the graph and confirm H(z) is unchanged.</td>
+</tr>
+</tbody>
+</table></div><h3 class="sub">Realization: Direct, Transposed, Cascade and Parallel Forms</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td><p>Oppenheim and Schafer:</p>
+<ul>
+<li><p>Section 6.3, “Basic Structures for IIR Systems” (page 388): 6.3.1 Direct Forms (page 388), 6.3.2 Cascade Form (page 390), 6.3.3 Parallel Form (page 393).</p></li>
+<li><p>Section 6.4, “Transposed Forms” (page 397).</p></li>
+<li><p>Section 6.5, “Basic Network Structures for FIR Systems” (page 401), including 6.5.3, “Structures for Linear-Phase FIR Systems” (page 403).</p></li>
+</ul> <a class="find book" href="https://www.google.com/search?tbm=bks&amp;q=Discrete-Time+Signal+Processing+Oppenheim+Schafer" rel="noopener" target="_blank">Find book</a></td>
+<td>Then: Oppenheim and Schafer, Sections 6.3 to 6.5.</td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td colspan="2">First: NPTEL Principles of Signals and Systems (Prof. Jagannatham), Lecture 71, “IIR Filter Structures: DF–I, DF–II”, Lecture 72, “IIR Filter Structures: Transpose Form”, Lecture 73, “IIR Filter Structures: Example”, Lecture 74, “IIR Filter Structures: Cascade Form”, and Lecture 75, “IIR Filter: Parallel Form – I &amp; II”. <a class="chip" href="https://nptel.ac.in/courses/108104100" rel="noopener" target="_blank">NPTEL course</a></td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL / MIT OCW</span></td>
+<td colspan="2">Also useful: NPTEL Discrete Time Signal Processing (Prof. Chakraborty), Lecture 29, “Structures for IIR Filters”, and Lecture 30, “Structures for FIR Filters”; NPTEL Digital Signal Processing (Prof. Dutta Roy), Lecture 29, “IIR Realizations”; MIT RES.6-008, Lecture 12, “Network Structures for Infinite Impulse Response (IIR) Systems”, and Lecture 13, “Network Structures for Finite Impulse Response (FIR) Systems and Parameter Quantization Effects in Digital Filter Structures”. <a class="chip" href="https://nptel.ac.in/courses/117105134" rel="noopener" target="_blank">NPTEL course</a></td>
+</tr>
+<tr>
+<td><span class="badge b-book">Key ideas to work out yourself</span></td>
+<td colspan="2"><ul>
+<li><p>Direct Form I implements the zeros, then the poles, and needs M + N delays. Swapping the two halves gives Direct Form II, which shares the delays and needs only max(M, N); this is why it is called canonic.</p></li>
+<li><p>Cascade form factors H(z) into second-order sections (pairs of complex-conjugate poles and zeros) connected in series. Parallel form uses a partial-fraction expansion of H(z) instead.</p></li>
+<li><p>Transposed forms come from the transposition theorem in topic 5.</p></li>
+<li><p>An FIR filter in direct form is a tapped delay line. If its impulse response is symmetric (linear phase), samples with equal coefficients can be added before multiplying, which roughly halves the multiplications.</p></li>
+<li><p>With exact arithmetic, every structure gives the same output. The choice only matters once coefficients and signals are stored with finite precision, which is topic 7.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>Python with NumPy and SciPy (open source, BSD licence):</td>
+<td>scipy.signal.tf2sos gives the cascade (second-order sections) form and scipy.signal.residuez gives the partial fractions for the parallel form. Simulate each with lfilter or sosfilt and confirm the outputs match.</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>GNU Octave with the signal and control packages (open source, GPL), in MATLAB-style syntax:</td>
+<td>tf2sos and residuez.</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>pyfda, the Python Filter Design Analysis tool (open source, MIT licence for the source code):</td>
+<td>a desktop app with a graphical interface. Design a filter, then view its magnitude and phase response, group delay, impulse response and pole-zero plot side by side. <a href="https://github.com/chipmuenk/pyfda" rel="noopener" target="_blank">pyfda on GitHub</a> Designs are stored as second-order sections.</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Practice</span></td>
+<td colspan="2">For H(z) = (1 + 2z⁻¹ + z⁻²)/(1 − 0.75z⁻¹ + 0.125z⁻²), draw Direct Form I, Direct Form II, transposed Direct Form II, cascade and parallel structures, and count the delays and multipliers in each. Check the cascade and parallel factors with the tools above.</td>
+</tr>
+</tbody>
+</table></div><h3 class="sub">Lattice Structures and Parameter Quantization Effects</h3><div class="table-wrap"><table class="res">
+
+<thead>
+<tr>
+<th><strong>Resource Type</strong></th>
+<th><strong>Resource</strong></th>
+<th><strong>What it focuses on</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="badge b-book">Textbook</span></td>
+<td><p>Oppenheim and Schafer:</p>
+<ul>
+<li><p>Section 6.6, “Lattice Filters” (page 405): 6.6.1 FIR Lattice Filters (page 406) and 6.6.2 All-Pole Lattice Structure (page 412).</p></li>
+<li><p>Section 6.7, “Overview of Finite-Precision Numerical Effects” (page 415), and Section 6.8, “The Effects of Coefficient Quantization” (page 421).</p></li>
+<li><p>For more depth: Section 6.9, “Effects of Round-off Noise in Digital Filters” (page 436), and Section 6.10, “Zero-Input Limit Cycles in Fixed-Point Realizations of IIR Digital Filters” (page 459).</p></li>
+</ul> <a class="find book" href="https://www.google.com/search?tbm=bks&amp;q=Discrete-Time+Signal+Processing+Oppenheim+Schafer" rel="noopener" target="_blank">Find book</a></td>
+<td>Then: Oppenheim and Schafer, Sections 6.6 to 6.8.</td>
+</tr>
+<tr>
+<td><span class="badge b-nptel">NPTEL</span></td>
+<td colspan="2">First: NPTEL Digital Signal Processing (Prof. Dutta Roy), Lecture 30, “All Pass Realizations”, Lecture 31, “Lattice Synthesis (Continued.)”, Lecture 32, “FIR Lattice Synthesis”, and Lecture 33, “FIR Lattice (Continued.) and Digital Filter Design”. <a class="chip" href="https://nptel.ac.in/courses/117102060" rel="noopener" target="_blank">NPTEL course</a></td>
+</tr>
+<tr>
+<td><span class="badge b-notes">MIT OCW</span></td>
+<td colspan="2">Also useful: MIT RES.6-008, Lecture 13, which covers parameter quantization effects in digital filter structures. <a class="chip" href="https://ocw.mit.edu/courses/res-6-008-digital-signal-processing-spring-2011/" rel="noopener" target="_blank">MIT OCW course</a></td>
+</tr>
+<tr>
+<td><span class="badge b-book">Key ideas to work out yourself</span></td>
+<td colspan="2"><ul>
+<li><p>A lattice filter is described by reflection coefficients k₁, k₂, …, one per stage, instead of polynomial coefficients. The step-down recursion in Section 6.6 converts one description into the other.</p></li>
+<li><p>An all-pole lattice is stable exactly when every |kᵢ| &lt; 1. That gives a stability test you can read straight off the structure, without finding any roots.</p></li>
+<li><p>Quantizing coefficients moves the poles and zeros. In a high-order direct form, a small change in one coefficient can move clustered poles a long way, even outside the unit circle. Cascades of second-order sections and lattices are far less sensitive, which is why they are used in practice.</p></li>
+<li><p>Beyond coefficient quantization, finite precision also adds round-off noise, can cause overflow (handled by scaling), and can produce small sustained oscillations called limit cycles.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>pyfda, the Python Filter Design Analysis tool (open source, MIT licence for the source code):</td>
+<td>a desktop app with a graphical interface. Design a filter, then view its magnitude and phase response, group delay, impulse response and pole-zero plot side by side. <a href="https://github.com/chipmuenk/pyfda" rel="noopener" target="_blank">pyfda on GitHub</a> Its fixed-point mode quantizes coefficients and signals, so you can watch the frequency response and pole-zero plot change as the word length shrinks.</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Visualization and practice tools</span></td>
+<td>Python with NumPy and SciPy (open source, BSD licence):</td>
+<td>round the coefficients of a high-order filter to a few decimal places, recompute the poles with numpy.roots, and compare direct form against second-order sections (scipy.signal.tf2sos).</td>
+</tr>
+<tr>
+<td><span class="badge b-practice">Practice</span></td>
+<td colspan="2">Convert a second-order all-pole filter to its reflection coefficients by hand with the step-down recursion, and check stability from |kᵢ| &lt; 1. Then quantize an 8th-order lowpass filter’s coefficients to 8 bits in direct form and in cascade form, and compare where the poles end up. Then try the Basic Problems with Answers at the end of Chapter 6.</td>
+</tr>
+</tbody>
+</table></div></article><nav class='pager'><a class='glass' href='dft-by-hand-and-the-fft.html'><small>Previous</small>DFT by hand and the FFT</a><a class='glass next' href='digital-filter-design.html'><small>Next</small>Digital filter design</a></nav></div></main>
+<footer class="foot"><div class="glass foot-in"><p><strong>GATE EC Hub</strong>: free, TA-curated GATE EC resources with a
+personalised study planner. Every link goes to the original source.</p>
+<p class="muted">Not an official GATE website.</p></div></footer>
+</body></html>

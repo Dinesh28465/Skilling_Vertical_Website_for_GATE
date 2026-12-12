@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node and mesh analysis (DC, AC, with dependent sources) · Network Theory · GATE EC Hub</title>
+<meta name="description" content="Node and mesh analysis (DC, AC, with dependent sources) (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/node-and-mesh-analysis-dc-ac-with-dependent-sources.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GATE EC Hub">
+<meta property="og:title" content="Node and mesh analysis (DC, AC, with dependent sources) · Network Theory · GATE EC Hub"><meta property="og:description" content="Node and mesh analysis (DC, AC, with dependent sources) (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/node-and-mesh-analysis-dc-ac-with-dependent-sources.html"><meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head><body class="static">
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><nav class="nav glass" aria-label="Main">
+<a class="brand" href="../../index.html#home"><span class="logo">G</span><span class="brand-name">GATE EC Hub</span></a>
+<div class="static-links"><a class='btn small' href='index.html'>All Networks topics</a><a class='btn small primary' href='../../index.html#t-networks--node-and-mesh-analysis-dc-ac-with-dependent-sources'>Open in the app</a></div></nav></header>
+<main><div class="pane">
+<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a><span>›</span><a href='index.html'>Network Theory</a><span>›</span><span>Topics</span></div><h1>Node and mesh analysis (DC, AC, with dependent sources)</h1><div class='tagline'><span class='chip'>about 4.5 h</span><a class='chip' href='https://questions.examside.com/past-years/gate/gate-ece/network-theory/network-theorems' target='_blank' rel='noopener'>Past GATE questions ↗</a></div></section><article class='prose glass'><h4 class="lec">Mesh and nodal analysis (L04–L08, L25, L33 first half, L68–L70) <a class="src" href="https://nptel.ac.in/courses/108105159" rel="noopener" target="_blank">NPTEL course</a></h4><div class="table-wrap"><table class="plain">
+
+<tbody>
+<tr>
+<td><strong>Lectures</strong></td>
+<td><p>L04 Mesh Analysis – I</p>
+<p>L05 Mesh Analysis – II</p>
+<p>L06 Nodal Analysis – I</p>
+<p>L07 Nodal Analysis – II</p>
+<p>L08 Nodal Analysis – III</p>
+<p>L25 Mesh and Nodal Analysis with Time Varying Source</p>
+<p>L33 Mesh and Nodal Analysis in AC Circuit (first half)</p>
+<p>L68 Circuit Analysis with Dependent Sources – I</p>
+<p>L69 Circuit Analysis with Dependent Sources – II</p>
+<p>L70 Circuit Analysis with Dependent Sources – III</p></td>
+</tr>
+<tr>
+<td><strong>What is covered</strong></td>
+<td><p><strong>L04–L05:</strong> Mesh currents, writing KVL for each mesh, current sources in a mesh and the supermesh.</p>
+<p><strong>L06–L08:</strong> Node voltages, writing KCL at each non-reference node, voltage sources between nodes and the supernode; worked examples.</p>
+<p><strong>L25:</strong> The same equations when sources vary with time: they become differential equations in the mesh currents or node voltages.</p>
+<p><strong>L33 (first half):</strong> Mesh and nodal equations in the phasor domain using impedances.</p>
+<p><strong>L68–L70:</strong> Handling VCVS, VCCS, CCVS and CCCS in nodal and mesh analysis, with worked examples.</p></td>
+</tr>
+<tr>
+<td><strong>Formulas / points to remember</strong></td>
+<td><ul>
+<li><p>Nodal analysis: choose a reference node; n−1 KCL equations. A voltage source between two non-reference nodes forms a supernode: write one KCL for the combined node plus the constraint equation.</p></li>
+<li><p>Mesh analysis (planar circuits): b − n + 1 KVL equations. A current source shared by two meshes forms a supermesh: one KVL around the combined loop plus the constraint.</p></li>
+<li><p>By inspection (no dependent sources): diagonal entries = sum of conductances at the node (or resistances in the mesh); off-diagonal = negative of the shared conductance (or resistance).</p></li>
+<li><p>Dependent sources: write the controlling variable in terms of the node voltages or mesh currents, substitute, then solve. The matrix is no longer symmetric.</p></li>
+<li><p>AC: replace R, L, C by R, jωL, 1/(jωC) and sources by phasors; the same equations apply with complex numbers.</p></li>
+<li><p>Time-varying sources without phasors: the equations contain L di/dt and C dv/dt terms and become differential equations (see Section 8).</p></li>
+<li><p>Choice: fewer equations wins. Many current sources → nodal; many voltage sources → mesh.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Usual GATE questions</strong></td>
+<td><ul>
+<li><p>Node voltage or mesh current in a 2–3 node circuit, usually with one dependent source</p></li>
+<li><p>Number of independent equations needed for a given circuit</p></li>
+<li><p>Same circuit in AC (impedances)</p></li>
+<li><p>Input resistance of a circuit containing a dependent source</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Book reference</strong></td>
+<td><p><strong>Sadiku (4th ed):</strong> 3.2 Nodal analysis p.82; 3.3 Nodal analysis with voltage sources; 3.4 Mesh analysis p.93; 3.5 Mesh analysis with current sources; 3.6 Nodal and mesh analyses by inspection; 3.7 Nodal versus mesh analysis (pp.82–104); 9.6 Kirchhoff's laws in the frequency domain p.389; 10.2 Nodal analysis p.414; 10.3 Mesh analysis p.417</p>
+<p><strong>Hayt (8th ed):</strong> 4.1 Nodal analysis p.80; 4.2 The supernode; 4.3 Mesh analysis; 4.4 The supermesh; 4.5 Nodal vs mesh analysis: a comparison (pp.80–107); 10.6 Nodal and mesh analysis (AC) p.394</p></td>
+</tr>
+</tbody>
+</table></div><h4>Our notes</h4><ul>
+<li><p>For a supernode, do not forget the constraint equation (V<sub>a</sub> − V<sub>b</sub> = source voltage); without it there is one equation too few.</p></li>
+<li><p>When a dependent source is controlled by a current that is the difference of two mesh currents, write that difference explicitly; it is easy to use just one mesh current by mistake.</p></li>
+<li><p>The by-inspection matrix shortcut only works without dependent sources.</p></li>
+<li><p>With dependent sources the answer can look "impossible" (e.g. a node voltage larger than every source). That is fine – the dependent source is active.</p></li>
+</ul><h4>Self-check</h4><ul>
+<li><p>A 2 A source feeds node 1. Node 1 has 4 Ω to ground and 4 Ω to node 2; node 2 has 4 Ω to ground. Find V₁ and V₂. [Ans: 2 = V₁/4 + V₁/8 → V₁ = 16/3 ≈ 5.33 V; V₂ = 8/3 ≈ 2.67 V]</p></li>
+<li><p>A 12 V source in series with 2 Ω feeds node A. From A to ground: a 4 Ω resistor and a VCCS that injects 0.5·V<sub>A</sub> into node A. Find V<sub>A</sub>. [Ans: (12 − V<sub>A</sub>)/2 + 0.5V_A = V_A/4 → V<sub>A</sub> = 24 V]</p></li>
+<li><p>A circuit has 6 nodes and 9 branches. How many mesh equations and how many nodal equations are needed? [Ans: 4 mesh, 5 nodal]</p></li>
+</ul></article><nav class='pager'><a class='glass' href='basics-circuit-elements-sources-kvl-kcl-power-balance.html'><small>Previous</small>Basics: circuit elements, sources, KVL/KCL, power balance</a><a class='glass next' href='network-theorems.html'><small>Next</small>Network theorems</a></nav></div></main>
+<footer class="foot"><div class="glass foot-in"><p><strong>GATE EC Hub</strong>: free, TA-curated GATE EC resources with a
+personalised study planner. Every link goes to the original source.</p>
+<p class="muted">Not an official GATE website.</p></div></footer>
+</body></html>

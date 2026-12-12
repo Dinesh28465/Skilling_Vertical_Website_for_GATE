@@ -1,0 +1,41 @@
+name: Weekly link check
+
+# Every Monday morning (India time) this checks every outside link on the site.
+# Links that are really gone are listed in one GitHub issue labelled "broken-links";
+# the issue closes itself when everything works again. Run it by hand from the Actions tab too.
+on:
+  schedule:
+    - cron: "17 1 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check every link
+        id: check
+        run: python3 tools/check_links.py --site site --out link-report.md
+
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BROKEN: ${{ steps.check.outputs.broken }}
+        run: |
+          gh label create broken-links --color d73a4a --description "Found by the weekly link check" --force >/dev/null
+          num=$(gh issue list --label broken-links --state open --json number --jq '.[0].number // empty')
+          if [ "${BROKEN:-0}" -gt 0 ]; then
+            if [ -n "$num" ]; then
+              gh issue edit "$num" --title "Broken links: $BROKEN to fix" --body-file link-report.md
+            else
+              gh issue create --title "Broken links: $BROKEN to fix" --label broken-links --body-file link-report.md
+            fi
+          elif [ -n "$num" ]; then
+            gh issue comment "$num" --body "This week's check found no broken links. Closing."
+            gh issue close "$num"
+          fi

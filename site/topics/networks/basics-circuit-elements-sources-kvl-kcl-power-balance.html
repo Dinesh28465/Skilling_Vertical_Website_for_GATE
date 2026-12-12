@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basics: circuit elements, sources, KVL/KCL, power balance · Network Theory · GATE EC Hub</title>
+<meta name="description" content="Basics: circuit elements, sources, KVL/KCL, power balance (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/basics-circuit-elements-sources-kvl-kcl-power-balance.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GATE EC Hub">
+<meta property="og:title" content="Basics: circuit elements, sources, KVL/KCL, power balance · Network Theory · GATE EC Hub"><meta property="og:description" content="Basics: circuit elements, sources, KVL/KCL, power balance (Network Theory) for GATE EC: the best NPTEL lectures, textbook sections, notes and practice, picked by TAs, with direct links.">
+<meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/topics/networks/basics-circuit-elements-sources-kvl-kcl-power-balance.html"><meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head><body class="static">
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><nav class="nav glass" aria-label="Main">
+<a class="brand" href="../../index.html#home"><span class="logo">G</span><span class="brand-name">GATE EC Hub</span></a>
+<div class="static-links"><a class='btn small' href='index.html'>All Networks topics</a><a class='btn small primary' href='../../index.html#t-networks--basics-circuit-elements-sources-kvl-kcl-power-balance'>Open in the app</a></div></nav></header>
+<main><div class="pane">
+<section class='head-card glass'><div class='crumbs'><a href='../../index.html#subjects'>Subjects</a><span>›</span><a href='index.html'>Network Theory</a><span>›</span><span>Topics</span></div><h1>Basics: circuit elements, sources, KVL/KCL, power balance</h1><div class='tagline'><span class='chip'>about 4.0 h</span><a class='chip' href='https://questions.examside.com/past-years/gate/gate-ece/network-theory/network-elements' target='_blank' rel='noopener'>Past GATE questions ↗</a></div></section><article class='prose glass'><h4 class="lec">Basics (L01–L03) <a class="src" href="https://nptel.ac.in/courses/108105159" rel="noopener" target="_blank">NPTEL course</a></h4><div class="table-wrap"><table class="plain">
+
+<tbody>
+<tr>
+<td><strong>Lectures</strong></td>
+<td><p>L01 Introduction: KVL, KCL and Power Balance</p>
+<p>L02 Voltage and Current Sources</p>
+<p>L03 Simple Networks with Voltage and Current Sources</p></td>
+</tr>
+<tr>
+<td><strong>What is covered</strong></td>
+<td><p><strong>L01:</strong> Kirchhoff's laws and the idea that the power delivered by sources equals the power absorbed by the elements in any network.</p>
+<p><strong>L02:</strong> Ideal and practical voltage and current sources, their v–i characteristics, and dependent sources.</p>
+<p><strong>L03:</strong> Solving simple networks with both types of sources; series/parallel reduction and dividers.</p></td>
+</tr>
+<tr>
+<td><strong>Formulas / points to remember</strong></td>
+<td><ul>
+<li><p>Passive sign convention: if current enters the + terminal, p = v·i is absorbed power; a negative value means the element delivers power.</p></li>
+<li><p>KCL: Σ currents leaving a node = 0. KVL: Σ voltage drops around a closed loop = 0.</p></li>
+<li><p>Power balance: Σ p over all elements = 0 (formalised later as Tellegen's theorem, Section 6).</p></li>
+<li><p>Series resistors add; parallel conductances add. Voltage divider: V<sub>k</sub> = V·R_k/ΣR. Current divider (two branches): I₁ = I·R₂/(R₁ + R₂).</p></li>
+<li><p>Ideal voltage source: any current, fixed voltage; ideal current source: any voltage, fixed current. A practical voltage source V with series Rs is equivalent to a current source V/Rs with parallel Rs.</p></li>
+<li><p>Dependent sources: VCVS, VCCS, CCVS, CCCS. They can deliver net power and must never be removed when simplifying a circuit.</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Usual GATE questions</strong></td>
+<td><ul>
+<li><p>Power absorbed or delivered by a particular element</p></li>
+<li><p>Identify which elements are delivering power in a circuit with dependent sources</p></li>
+<li><p>Equivalent resistance by series-parallel reduction</p></li>
+<li><p>Voltage or current using dividers</p></li>
+</ul></td>
+</tr>
+<tr>
+<td><strong>Book reference</strong></td>
+<td><p><strong>Sadiku (4th ed):</strong> 1.5 Power and energy p.10; 1.6 Circuit elements p.15; 2.2 Ohm's law p.30; 2.3 Nodes, branches and loops; 2.4 Kirchhoff's laws; 2.5 Series resistors and voltage division; 2.6 Parallel resistors and current division (pp.30–52)</p>
+<p><strong>Hayt (8th ed):</strong> 2.2 Charge, current, voltage and power p.11; 2.3 Voltage and current sources p.17; 3.2–3.8 KCL, KVL, single-loop and single-node-pair circuits, series and parallel sources and resistors, voltage and current division (pp.40–61)</p></td>
+</tr>
+</tbody>
+</table></div><h4>Our notes</h4><ul>
+<li><p>Mark the polarity of every voltage and the direction of every current on the circuit before writing a single equation; most sign errors in the later topics start here.</p></li>
+<li><p>A current source in series with a resistor: the resistor does not change the current delivered to the rest of the circuit (but it does change the voltage across the source and its power).</p></li>
+<li><p>A voltage source in parallel with a resistor: the resistor does not change the voltage seen by the rest of the circuit.</p></li>
+<li><p>Checking power balance at the end of a problem is a quick way to catch mistakes.</p></li>
+</ul><h4>Self-check</h4><ul>
+<li><p>A 10 V source drives 2 Ω and 3 Ω in series. Find the current, the power in the 3 Ω resistor and the power delivered by the source. [Ans: 2 A; 12 W; 20 W]</p></li>
+<li><p>A 6 A current divides between 2 Ω and 4 Ω in parallel. Find the current in the 2 Ω resistor. [Ans: 6 × 4/6 = 4 A]</p></li>
+<li><p>A 5 A source in series with 10 Ω feeds a 2 Ω load. What is the load current? [Ans: 5 A – the series 10 Ω does not matter]</p></li>
+</ul></article><nav class='pager'><a class='glass' href='sources-video-lectures-and-reference-books.html'><small>Previous</small>Sources: video lectures and reference books</a><a class='glass next' href='node-and-mesh-analysis-dc-ac-with-dependent-sources.html'><small>Next</small>Node and mesh analysis (DC, AC, with dependent sources)</a></nav></div></main>
+<footer class="foot"><div class="glass foot-in"><p><strong>GATE EC Hub</strong>: free, TA-curated GATE EC resources with a
+personalised study planner. Every link goes to the original source.</p>
+<p class="muted">Not an official GATE website.</p></div></footer>
+</body></html>
