@@ -101,16 +101,18 @@
   const tracked = new Set(), seen = new Set(), queue = new Set();
   const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 40));
   let pumping = false;
+  /* some browsers never report idle time, so each round always does up to ~10 ms of work */
   function pump(dl) {
     pumping = false;
+    const t0 = performance.now();
     for (const el of queue) {
-      if (dl.timeRemaining() < 3) break;
+      if (performance.now() - t0 > 10 && !(dl && dl.timeRemaining() > 4)) break;
       queue.delete(el);
       if (on && el.isConnected) apply(el);
     }
     if (queue.size) kick(); else tidy();
   }
-  const kick = () => { if (!pumping) { pumping = true; idle(pump); } };
+  const kick = () => { if (!pumping) { pumping = true; idle(pump, { timeout: 250 }); } };
   function ruleFor(el) { for (const [sel, o] of RULES) if (el.matches(sel)) return o; return null; }
   function apply(el) {
     const o = ruleFor(el);
