@@ -1,0 +1,779 @@
+/* GATE EC Hub — single-page app: subject library, planner, resource directory. */
+(() => {
+  'use strict';
+  const M = window.GATE_MANIFEST || [];
+  const SITE = window.SITE || {};
+  const app = document.getElementById('app');
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ic = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  let inFrame = false;
+  try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
+
+  /* ---------- subject index ---------- */
+  const HUE = {
+    aptitude: ['#ffb340', '#ff7a00'], maths: ['#6e6cf0', '#3f3cc4'], networks: ['#3a8dff', '#0a5ed8'],
+    signals: ['#3cc6dd', '#138aa0'], edc: ['#ff5d7d', '#d22a4d'], analog: ['#3fd06a', '#1d9442'],
+    digital: ['#56b8ff', '#2179c9'], control: ['#21d0c3', '#0b968c'], comm: ['#ffcf33', '#e09a00'], emft: ['#ff7f50', '#d9501f']
+  };
+  const SUB = {};
+  M.forEach((s, si) => {
+    SUB[s.id] = s; s.topics = []; s.idx = si;
+    s.chapters.forEach((ch, ci) => ch.topics.forEach(t => { t.ch = ch.title; t.ci = ci; t.sid = s.id; s.topics.push(t); }));
+  });
+  const study = s => s.topics.filter(t => !t.ref);
+  const glyph = (s, cls = '') => { const h = HUE[s.id] || ['#8aa', '#577']; return `<span class="glyph ${cls}" style="background:linear-gradient(145deg,${h[0]},${h[1]})" aria-hidden="true">${esc(s.glyph)}</span>`; };
+  const linkCount = s => Object.values(s.links || {}).reduce((a, b) => a + b, 0);
+  const fmtH = h => h < 1 ? `${Math.round(h * 60)} min` : `${Math.round(h * 10) / 10} h`;
+  const tHref = (sid, tid) => `#t-${sid}--${tid}`;
+
+  /* ---------- storage (one viewer, one browser) ---------- */
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+  };
+  let done = store.get('gatehub.done.v1', {});
+  const isDone = (s, t) => !!done[s + '/' + t];
+  function setDone(s, t, v) { if (v) done[s + '/' + t] = 1; else delete done[s + '/' + t]; store.set('gatehub.done.v1', done); }
+  const subjectProgress = s => { const ts = study(s); const d = ts.filter(t => isDone(s.id, t.id)).length; return { d, n: ts.length, p: ts.length ? d / ts.length : 0 }; };
+
+  /* ---------- dates ---------- */
+  const parseDay = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+  const dayStr = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const fmtD = (d, y) => d.toLocaleDateString('en-IN', y ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
+  const daysTo = s => Math.ceil((parseDay(s) - today()) / 864e5);
+
+  /* ---------- lazy data ---------- */
+  const loading = {};
+  const loadScript = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
+  function loadContent(sid) {
+    if (window.GATE_CONTENT && window.GATE_CONTENT[sid]) return Promise.resolve(window.GATE_CONTENT[sid]);
+    return loading[sid] || (loading[sid] = loadScript(`assets/data/content-${sid}.js`).then(() => window.GATE_CONTENT[sid]));
+  }
+  function loadResources() {
+    if (window.GATE_RESOURCES) return Promise.resolve(window.GATE_RESOURCES);
+    return loading._r || (loading._r = loadScript('assets/data/resources.js').then(() => window.GATE_RESOURCES));
+  }
+
+  /* ======================================================================
+     Planner model
+     ====================================================================== */
+  const LEVELS = [
+    { label: 'New', f: 1, hint: 'Not studied yet' }, { label: 'Basics', f: 0.7, hint: 'Seen it once' },
+    { label: 'Good', f: 0.45, hint: 'Can solve standard problems' }, { label: 'Strong', f: 0.25, hint: 'Only needs revision' }
+  ];
+  const CORE_ORDER = ['networks', 'signals', 'edc', 'analog', 'digital', 'control', 'comm', 'emft'];
+  const LANES = [['core', 'Core subject'], ['maths', 'Maths'], ['ga', 'Aptitude']];
+
+  function defaults() {
+    const levels = {}, include = {};
+    M.forEach(s => { levels[s.id] = 1; include[s.id] = true; });
+    return { start: dayStr(today()), exam: SITE.examStart || '2027-02-06', hpw: 20, rev: 'auto', order: 'recommended', skipDone: true, optional: false, levels, include };
+  }
+  function loadInputs() {
+    const saved = store.get('gatehub.plan.v1', null);
+    if (!saved) return null;
+    const d = defaults();
+    return Object.assign(d, saved, { levels: Object.assign(d.levels, saved.levels || {}), include: Object.assign(d.include, saved.include || {}) });
+  }
+
+  function computePlan(inp) {
+    const start = parseDay(inp.start), exam = parseDay(inp.exam);
+    const days = Math.round((exam - start) / 864e5);
+    if (!(days >= 7)) return { error: 'Pick an exam date at least one week after your start date.' };
+    const totalWeeks = Math.max(1, Math.floor(days / 7));
+    let rev = inp.rev === 'auto' ? Math.min(4, Math.max(1, Math.round(totalWeeks * 0.15))) : Number(inp.rev);
+    rev = Math.max(0, Math.min(rev, totalWeeks - 1));
+    const studyWeeks = Math.max(1, totalWeeks - rev);
+    const hpw = Math.max(1, Number(inp.hpw));
+    const cap = studyWeeks * hpw;
+    const subs = M.filter(s => inp.include[s.id] !== false);
+    const items = {}, needBy = {};
+    subs.forEach(s => {
+      const f = (LEVELS[inp.levels[s.id]] || LEVELS[1]).f;
+      const list = s.topics.filter(t => !t.ref && t.hours > 0 && (inp.optional || !t.opt) && !(inp.skipDone && isDone(s.id, t.id)));
+      items[s.id] = list.map(t => ({ sid: s.id, tid: t.id, title: t.title, need: t.hours * f, week: t.week || 0, ci: t.ci }));
+      needBy[s.id] = items[s.id].reduce((a, x) => a + x.need, 0);
+    });
+    const need = Object.values(needBy).reduce((a, b) => a + b, 0);
+    const r = {};
+    subs.forEach(s => { r[s.id] = 1; });
+    const live = subs.filter(s => needBy[s.id] > 0);
+    if (need > cap && live.length) {
+      const ratio = cap / need;
+      const mph = s => s.marks / Math.max(needBy[s.id], 1);
+      const avg = live.reduce((a, s) => a + mph(s), 0) / live.length;
+      live.forEach(s => { r[s.id] = Math.min(1, Math.max(0.3, ratio * Math.pow(mph(s) / avg, 0.35))); });
+      for (let k = 0; k < 10; k++) {
+        const tot = live.reduce((a, s) => a + r[s.id] * needBy[s.id], 0);
+        const g = cap / tot;
+        live.forEach(s => { r[s.id] = Math.min(1, Math.max(0.25, r[s.id] * g)); });
+      }
+    }
+    const alloc = {};
+    let planned = 0;
+    subs.forEach(s => {
+      items[s.id].forEach(x => { x.h = Math.max(0.25, Math.round(x.need * r[s.id] * 4) / 4); x.fast = r[s.id] < 0.75; });
+      alloc[s.id] = items[s.id].reduce((a, x) => a + x.h, 0);
+      planned += alloc[s.id];
+    });
+    const effWeeks = studyWeeks;   /* spread the syllabus over all study weeks; spare hours become practice time */
+
+    const lvl = s => inp.levels[s.id] == null ? 1 : inp.levels[s.id];
+    let core = subs.filter(s => s.stream === 'core');
+    if (inp.order === 'marks') core.sort((a, b) => b.marks - a.marks || CORE_ORDER.indexOf(a.id) - CORE_ORDER.indexOf(b.id));
+    else if (inp.order === 'weak') core.sort((a, b) => lvl(a) - lvl(b) || b.marks - a.marks);
+    else core.sort((a, b) => CORE_ORDER.indexOf(a.id) - CORE_ORDER.indexOf(b.id));
+    const ga = (items.aptitude || []).slice().sort((a, b) => (a.week - b.week) || (a.ci - b.ci));
+    const lanes = { core: core.flatMap(s => items[s.id]), maths: items.maths || [], ga };
+
+    const weeks = [];
+    for (let w = 0; w < totalWeeks; w++) {
+      const ws = addDays(start, 7 * w);
+      weeks.push({ n: w + 1, start: ws, end: w === totalWeeks - 1 ? addDays(exam, -1) : addDays(ws, 6), lanes: { core: [], maths: [], ga: [] }, hours: 0, revision: w >= effWeeks });
+    }
+    Object.keys(lanes).forEach(lane => {
+      const list = lanes[lane];
+      const total = list.reduce((a, x) => a + x.h, 0);
+      if (!total) return;
+      const rate = total / effWeeks;
+      let w = 0, room = rate;
+      list.forEach(x => {
+        let left = x.h;
+        const chunks = [];
+        while (left > 1e-6) {
+          if (w >= effWeeks - 1) { chunks.push([effWeeks - 1, left]); left = 0; break; }
+          if (room < 0.25) { w++; room = rate; continue; }
+          if (left <= room + 0.25) { chunks.push([w, left]); room -= left; left = 0; }
+          else { chunks.push([w, room]); left -= room; w++; room = rate; }
+        }
+        chunks.forEach(([wi, h], i) => weeks[wi].lanes[lane].push(Object.assign({}, x, { h, part: chunks.length > 1 ? `part ${i + 1} of ${chunks.length}` : '' })));
+      });
+    });
+    weeks.forEach(wk => { wk.hours = LANES.reduce((a, [k]) => a + wk.lanes[k].reduce((b, x) => b + x.h, 0), 0); });
+    const topicsInPlan = subs.reduce((a, s) => a + items[s.id].length, 0);
+    const weakest = subs.filter(s => needBy[s.id] > 0).sort((a, b) => lvl(a) - lvl(b) || b.marks - a.marks).slice(0, 3);
+    return { start, exam, totalWeeks, studyWeeks, effWeeks, revWeeks: totalWeeks - effWeeks, hpw, cap, need, planned, alloc, needBy, ratio: need ? Math.min(1, cap / need) : 1, weeks, subs, topicsInPlan, weakest, finish: weeks[effWeeks - 1] ? weeks[effWeeks - 1].end : exam };
+  }
+
+  /* ======================================================================
+     Views
+     ====================================================================== */
+  function tile(s) {
+    const p = subjectProgress(s);
+    return `<a class="tile glass" href="#s-${s.id}">
+      <div class="row" style="justify-content:space-between">${glyph(s)}<span class="chip">≈ ${s.marks} marks</span></div>
+      <h3>${esc(s.name)}</h3>
+      <div class="meta">${study(s).length} topics · ${linkCount(s)} links · ~${s.hours} h</div>
+      <div class="bar" title="${p.d} of ${p.n} topics done"><i style="width:${Math.round(p.p * 100)}%"></i></div>
+    </a>`;
+  }
+
+  function weekPeek() {
+    const inp = loadInputs();
+    if (!inp) {
+      return `<div class="week-peek"><h3>Your week, planned</h3>
+        <p class="muted" style="margin:0 0 12px">Tell the planner how many hours you have and how well you know each subject. It lays out every week until GATE, topic by topic.</p>
+        <a class="btn primary small" href="#planner">${ic('cal')} Build my plan</a></div>`;
+    }
+    const plan = computePlan(inp);
+    if (plan.error) return '';
+    const t = today();
+    const wk = plan.weeks.find(w => t >= w.start && t <= w.end) || plan.weeks[0];
+    const list = LANES.flatMap(([k]) => wk.lanes[k]).slice(0, 5);
+    const rows = wk.revision
+      ? `<div class="peek-item"><span class="dot"></span>Revision week: previous-year papers and mocks</div>`
+      : list.map(x => `<div class="peek-item"><span class="dot" style="background:${(HUE[x.sid] || [])[1] || ''}"></span><a href="${tHref(x.sid, x.tid)}">${esc(x.title)}</a><span class="muted" style="margin-left:auto;font-size:13px">${fmtH(x.h)}</span></div>`).join('');
+    return `<div class="week-peek"><h3><span>Week ${wk.n} of ${plan.totalWeeks}</span><a href="#planner" style="font-size:14px">Open plan</a></h3>${rows}</div>`;
+  }
+
+  function vHome() {
+    const days = daysTo(SITE.examStart || '2027-02-06');
+    const topics = M.reduce((a, s) => a + study(s).length, 0);
+    const links = M.reduce((a, s) => a + linkCount(s), 0);
+    const nptel = M.reduce((a, s) => a + ((s.links || {}).nptel || 0), 0);
+    const doneN = M.reduce((a, s) => a + subjectProgress(s).d, 0);
+    const frac = topics ? doneN / topics : 0;
+    const C = 2 * Math.PI * 76;
+    return `
+    <section class="hero">
+      <div class="hero-copy glass">
+        <h1>Every GATE EC resource, one click away</h1>
+        <p class="lede">Topic-by-topic guides written by TAs. Each topic links straight to the NPTEL lectures, textbook chapters, notes and practice sets worth your time. A planner then fits all of it into the weeks you have left.</p>
+        <div class="row">
+          <a class="btn primary" href="#planner">${ic('cal')} Build my plan</a>
+          <a class="btn" href="#subjects">${ic('book')} Browse subjects</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>${M.length}</b><span>subjects</span></div>
+          <div class="stat"><b>${topics}</b><span>topics</span></div>
+          <div class="stat"><b>${links}</b><span>direct links</span></div>
+          <div class="stat"><b>${nptel}</b><span>NPTEL links</span></div>
+        </div>
+      </div>
+      <aside class="count glass">
+        <div class="count-top">
+          <div class="ring" role="img" aria-label="${days} days to GATE 2027; ${Math.round(frac * 100)}% of topics ticked off">
+            <svg viewBox="0 0 168 168"><defs><linearGradient id="ringGrad" x1="0" x2="1"><stop offset="0" stop-color="#3ddbd0"/><stop offset="1" stop-color="#0a66f0"/></linearGradient></defs>
+              <circle class="track" cx="84" cy="84" r="76"/><circle class="val" cx="84" cy="84" r="76" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" ${frac ? '' : 'opacity="0"'}/></svg>
+            <div class="num"><b>${Math.max(days, 0)}</b><span>days to GATE</span></div>
+          </div>
+          <div>
+            <h2>GATE 2027 starts ${fmtD(parseDay(SITE.examStart || '2027-02-06'))}</h2>
+            <p class="dates">Exam days: ${esc(SITE.examDates || '')}. Results: ${esc(SITE.resultDate || '')}. Your EC paper's date is in the official schedule.</p>
+            <p class="dates"><a href="${esc(SITE.officialSite)}" target="_blank" rel="noopener">Official GATE 2027 site ${ic('ext')}</a></p>
+            <p class="dates">The ring shows how many topics you have ticked off: ${doneN} of ${topics}.</p>
+          </div>
+        </div>
+        ${weekPeek()}
+      </aside>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><h2>Subjects</h2><p>Pick a subject, then a topic. Every resource row is a link.</p></div><a class="btn small" href="#resources">${ic('layers')} All ${links} links</a></div>
+      <div class="grid-subjects">${M.map(tile).join('')}</div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><h2>How to use it</h2></div></div>
+      <div class="steps">
+        <div class="step glass">${ic('book')}<h3>Open a topic</h3><p>Each topic lists what to watch, read and practise, with a note on why it's useful. Click a row to go to the source.</p></div>
+        <div class="step glass">${ic('cal')}<h3>Plan your weeks</h3><p>Set your hours per week and how well you know each subject. You get a week-by-week plan up to the exam, with revision weeks at the end.</p></div>
+        <div class="step glass">${ic('check')}<h3>Tick as you go</h3><p>Mark topics done on the topic page or in the plan. Progress is saved in this browser only.</p></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><h2>Official and practice sites</h2></div></div>
+      <div class="links-strip">
+        ${[[SITE.officialSite, 'GATE 2027 official site', 'Schedule, admit card, mock tests'],
+          ['https://gate.nptel.ac.in', 'NPTEL-GATE portal', 'Free PYQ video solutions'],
+          ['https://questions.examside.com/past-years/year-wise/gate/gate-ece', 'ExamSIDE: GATE ECE papers', 'Past papers, year by year'],
+          ['https://aptitude.gateoverflow.in', 'GATE Overflow: aptitude', 'Discussed aptitude questions']]
+          .map(([u, t, d]) => `<a class="ext glass" href="${esc(u)}" target="_blank" rel="noopener"><div><b>${t}</b><span>${d}</span></div>${ic('ext')}</a>`).join('')}
+      </div>
+    </section>`;
+  }
+
+  function vSubjects() {
+    const rows = M.map(s => {
+      const p = subjectProgress(s);
+      return `<tr><td><a href="#s-${s.id}" style="display:flex;gap:10px;align-items:center;color:var(--ink);font-weight:600">${glyph(s, 'sm')}${esc(s.name)}</a></td>
+        <td>≈ ${s.marks}</td><td>${study(s).length}</td><td>~${s.hours} h</td><td>${linkCount(s)}</td>
+        <td style="min-width:120px"><div class="bar"><i style="width:${Math.round(p.p * 100)}%"></i></div><small class="muted">${p.d}/${p.n}</small></td></tr>`;
+    }).join('');
+    return `
+    <section class="head-card glass"><h1>Subjects</h1><p class="muted" style="margin:8px 0 0">The GATE EC syllabus: General Aptitude, Engineering Mathematics and the eight core subjects. Marks are approximate, taken from recent papers.</p></section>
+    <section class="section"><div class="grid-subjects">${M.map(tile).join('')}</div></section>
+    <section class="section">
+      <div class="section-head"><div><h2>At a glance</h2></div></div>
+      <div class="prose glass"><div class="table-wrap" style="margin:0"><table class="glance"><thead><tr><th>Subject</th><th>Marks</th><th>Topics</th><th>Study time</th><th>Links</th><th>Your progress</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+    </section>`;
+  }
+
+  function sidebar(s, tid) {
+    const p = subjectProgress(s);
+    const chapters = s.chapters.map(ch => {
+      const single = ch.topics.length === 1 && ch.topics[0].title === ch.title;
+      return `${single ? '' : `<h4>${esc(ch.title)}</h4>`}` + ch.topics.map(t =>
+        `<a href="${tHref(s.id, t.id)}" class="${t.id === tid ? 'on' : ''}" data-k="${s.id}/${t.id}"><span class="tick ${isDone(s.id, t.id) ? 'done' : ''}">${isDone(s.id, t.id) ? ic('check') : ''}</span><span>${esc(t.title)}</span></a>`).join('');
+    }).join('');
+    return `<aside class="side glass ${tid ? '' : 'open'}" aria-label="${esc(s.name)} topics">
+      <label class="sr" for="subjSel">Subject</label>
+      <select id="subjSel">${M.map(x => `<option value="${x.id}" ${x.id === s.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+      <div class="prog">${p.d} of ${p.n} topics done<div class="bar"><i style="width:${Math.round(p.p * 100)}%"></i></div></div>
+      <button class="btn small toc-toggle" type="button" id="tocToggle">${ic('list')} Topics in ${esc(s.short)}</button>
+      <nav class="toc">${chapters}</nav>
+    </aside>`;
+  }
+
+  function vSubject(sid) {
+    const s = SUB[sid];
+    if (!s) return vNotFound();
+    const first = study(s)[0] || s.topics[0];
+    const credits = (s.credits || []).filter(c => !/coverage period|^team:/i.test(c));
+    const chapters = s.chapters.map(ch => {
+      const hrs = ch.topics.reduce((a, t) => a + (t.hours || 0), 0);
+      return `<div class="chapter-card glass"><h3>${esc(ch.title)}<span>${ch.topics.length} topic${ch.topics.length > 1 ? 's' : ''}${hrs ? ' · ~' + fmtH(hrs) : ''}</span></h3>
+        ${ch.topics.map(t => `<a class="topic-row" href="${tHref(s.id, t.id)}"><span class="tick-inline">${isDone(s.id, t.id) ? '✓' : '○'}</span>${esc(t.title)}${t.ref ? ' <span class="chip">reference</span>' : ''}${t.opt ? ' <span class="chip">optional</span>' : ''}<span class="h">${t.hours ? fmtH(t.hours) : ''}</span></a>`).join('')}
+      </div>`;
+    }).join('');
+    return `<div class="lib">${sidebar(s, null)}
+      <div class="pane">
+        <section class="head-card glass">
+          <div class="crumbs"><a href="#subjects">Subjects</a><span>›</span><span>${esc(s.name)}</span></div>
+          <div class="head-row">${glyph(s)}<div><h1>${esc(s.name)}</h1></div></div>
+          <div class="tagline"><span class="chip">≈ ${s.marks} marks in GATE</span><span class="chip">${ic('clock')} ~${s.hours} h from scratch</span><span class="chip">${study(s).length} topics</span><span class="chip">${ic('ext')} ${linkCount(s)} direct links</span></div>
+          <div class="row">
+            ${first ? `<a class="btn primary" href="${tHref(s.id, first.id)}">Start with ${esc(first.title.length > 34 ? first.title.slice(0, 32) + '…' : first.title)} ${ic('right')}</a>` : ''}
+            ${SITE.guides ? `<a class="btn" href="${esc(s.guide)}" target="_blank" rel="noopener">${ic('down')} Full guide (PDF)</a>` : ''}
+          </div>
+          ${credits.length ? `<p class="credit">Prepared by the ${esc(s.short)} TA team. ${credits.map(c => esc(c.replace(/^members:\s*/i, ''))).join(' · ')}</p>` : ''}
+        </section>
+        ${s.intro ? `<section class="prose glass">${s.intro}</section>` : ''}
+        ${chapters}
+      </div></div>`;
+  }
+
+  function vTopic(sid, tid) {
+    const s = SUB[sid];
+    if (!s) return vNotFound();
+    const i = s.topics.findIndex(t => t.id === tid);
+    if (i < 0) return vSubject(sid);
+    const t = s.topics[i], prev = s.topics[i - 1], next = s.topics[i + 1];
+    const d = isDone(sid, tid);
+    return `<div class="lib">${sidebar(s, tid)}
+      <div class="pane">
+        <section class="head-card glass">
+          <div class="crumbs"><a href="#subjects">Subjects</a><span>›</span><a href="#s-${s.id}">${esc(s.name)}</a><span>›</span><span>${esc(t.ch)}</span></div>
+          <h1>${esc(t.title)}</h1>
+          <div class="tagline">
+            ${t.hours ? `<span class="chip">${ic('clock')} about ${fmtH(t.hours)}</span>` : ''}
+            ${t.week ? `<span class="chip">TA programme week ${t.week}</span>` : ''}
+            ${t.ref ? '<span class="chip">reference</span>' : ''}${t.opt ? '<span class="chip">optional</span>' : ''}
+            <span class="chip" id="linkCount">${ic('ext')} counting links…</span>
+          </div>
+          <div class="row">
+            <button class="btn done-btn" type="button" id="doneBtn" aria-pressed="${d}">${ic('check')} <span>${d ? 'Done' : 'Mark as done'}</span></button>
+            ${SITE.guides ? `<a class="btn ghost small" href="${esc(s.guide)}" target="_blank" rel="noopener">${ic('down')} Full ${esc(s.short)} guide</a>` : ''}
+          </div>
+        </section>
+        <article class="prose glass" id="topicBody"><p class="muted">Loading resources…</p></article>
+        <nav class="pager">
+          ${prev ? `<a class="glass" href="${tHref(sid, prev.id)}"><small>${ic('left')} Previous</small>${esc(prev.title)}</a>` : '<span></span>'}
+          ${next ? `<a class="glass next" href="${tHref(sid, next.id)}"><small>Next ${ic('right')}</small>${esc(next.title)}</a>` : `<a class="glass next" href="#s-${sid}"><small>Back to ${esc(s.short)} ${ic('right')}</small>All topics</a>`}
+        </nav>
+      </div></div>`;
+  }
+
+  function afterTopic(sid, tid) {
+    loadContent(sid).then(c => {
+      const body = $('#topicBody');
+      if (!body) return;
+      body.innerHTML = (c && c[tid]) || '<p class="muted">No resources were listed for this topic in the guide.</p>';
+      const direct = $$('a[href^="http"]:not(.find)', body).length, searches = $$('a.find', body).length;
+      const lc = $('#linkCount');
+      if (lc) lc.innerHTML = `${ic('ext')} ${direct} direct link${direct === 1 ? '' : 's'}${searches ? ` · ${searches} search` : ''}`;
+    }).catch(() => { const b = $('#topicBody'); if (b) b.innerHTML = '<p>Could not load this subject. Check your connection and reload.</p>'; });
+    const btn = $('#doneBtn');
+    if (btn) btn.addEventListener('click', () => {
+      const v = !isDone(sid, tid);
+      setDone(sid, tid, v);
+      btn.setAttribute('aria-pressed', v);
+      btn.querySelector('span').textContent = v ? 'Done' : 'Mark as done';
+      const a = $(`.toc a[data-k="${sid}/${tid}"] .tick`);
+      if (a) { a.classList.toggle('done', v); a.innerHTML = v ? ic('check') : ''; }
+      const p = subjectProgress(SUB[sid]);
+      const pr = $('.side .prog');
+      if (pr) pr.innerHTML = `${p.d} of ${p.n} topics done<div class="bar"><i style="width:${Math.round(p.p * 100)}%"></i></div>`;
+    });
+  }
+
+  function wireSidebar() {
+    const sel = $('#subjSel');
+    if (sel) sel.addEventListener('change', () => { location.hash = 's-' + sel.value; });
+    const tg = $('#tocToggle');
+    if (tg) tg.addEventListener('click', () => $('.side').classList.toggle('open'));
+    const on = $('.toc a.on');
+    if (on && window.innerWidth > 860) on.scrollIntoView({ block: 'center' });
+  }
+
+  /* ---------- planner views ---------- */
+  let editing = false;
+  let draft = null;
+
+  function vPlanner() {
+    const inp = loadInputs();
+    if (inp && !editing) return vPlan(inp);
+    draft = inp || defaults();
+    const segL = s => `<div class="seg" role="group" aria-label="${esc(s.name)} knowledge">${LEVELS.map((l, i) => `<button type="button" data-lvl="${s.id}" data-v="${i}" aria-pressed="${draft.levels[s.id] === i}" title="${l.hint}">${l.label}</button>`).join('')}<button type="button" data-skip="${s.id}" aria-pressed="${draft.include[s.id] === false}" title="Leave this subject out">Skip</button></div>`;
+    return `<div class="plan-grid">
+      <div class="pane">
+        <section class="head-card glass">
+          <div class="crumbs"><span>Planner</span></div>
+          <h1>Plan your weeks to GATE</h1>
+          <p class="muted" style="margin:10px 0 0;max-width:62ch">Three quick inputs: your dates, your weekly hours, and how well you know each subject. The plan gives more time to weak and high-weightage subjects, runs Maths and Aptitude alongside the core subjects, and keeps the last weeks for revision.</p>
+        </section>
+        <section class="card glass">
+          <h2>1. Dates</h2><p class="sub">Your EC paper's exact date will be in the official schedule; the window starts ${fmtD(parseDay(SITE.examStart || '2027-02-06'), true)}.</p>
+          <div class="two">
+            <label class="field"><span>Start date</span><input type="date" id="pStart" value="${esc(draft.start)}"></label>
+            <label class="field"><span>Exam date</span><input type="date" id="pExam" value="${esc(draft.exam)}"></label>
+          </div>
+        </section>
+        <section class="card glass">
+          <h2>2. Time</h2><p class="sub">Count real study hours: lectures, reading and problem solving.</p>
+          <label class="field"><span>Hours per week</span>
+            <div class="range-row"><input type="range" id="pHpw" min="4" max="70" step="1" value="${draft.hpw}"><output id="oHpw">${draft.hpw} h</output></div>
+            <small id="oHpd">about ${Math.round(draft.hpw / 7 * 10) / 10} h a day</small></label>
+          <label class="field"><span>Revision weeks at the end</span>
+            <div class="seg" role="group" aria-label="Revision weeks">${['auto', 0, 1, 2, 3, 4, 6].map(v => `<button type="button" data-rev="${v}" aria-pressed="${String(draft.rev) === String(v)}">${v === 'auto' ? 'Auto' : v}</button>`).join('')}</div>
+            <small>Auto keeps about 15% of the time, between one and four weeks.</small></label>
+        </section>
+        <section class="card glass">
+          <h2>3. What you already know</h2><p class="sub">New means you haven't studied it; Strong means it only needs revision. Skip leaves a subject out.</p>
+          <div class="know">${M.map(s => `<div class="know-row ${draft.include[s.id] === false ? 'off' : ''}" data-row="${s.id}">${glyph(s)}<div><b>${esc(s.name)}</b><small>≈ ${s.marks} marks · ~${s.hours} h from scratch</small></div>${segL(s)}</div>`).join('')}</div>
+        </section>
+        <section class="card glass">
+          <h2>4. Order of core subjects</h2><p class="sub">Maths and Aptitude always run alongside, a little each week.</p>
+          <div class="seg" role="group" aria-label="Order">${[['recommended', 'Recommended'], ['marks', 'Highest marks first'], ['weak', 'Weakest first']].map(([v, l]) => `<button type="button" data-order="${v}" aria-pressed="${draft.order === v}">${l}</button>`).join('')}</div>
+          <div class="row" style="margin-top:16px">
+            <label class="chip" style="cursor:pointer;padding:8px 12px"><input type="checkbox" id="pSkipDone" ${draft.skipDone ? 'checked' : ''}> Leave out topics I've ticked</label>
+            <label class="chip" style="cursor:pointer;padding:8px 12px"><input type="checkbox" id="pOpt" ${draft.optional ? 'checked' : ''}> Include optional topics</label>
+          </div>
+        </section>
+      </div>
+      <aside class="summary" id="planSummary"></aside>
+    </div>`;
+  }
+
+  function summaryHTML(plan) {
+    if (plan.error) return `<div class="fit glass"><h3>Check your dates</h3><div class="verdict bad">${esc(plan.error)}</div></div>`;
+    const pct = plan.need ? plan.cap / plan.need : 1;
+    let v;
+    if (pct >= 1.15) v = ['ok', `Fits comfortably: the plan needs about ${Math.round(plan.planned / plan.studyWeeks)} h a week of your ${plan.hpw}. Spend the spare hours on extra problems, then ${plan.revWeeks} week${plan.revWeeks === 1 ? '' : 's'} of revision.`];
+    else if (pct >= 1) v = ['ok', `Fits, with a full schedule. Syllabus done by ${fmtD(plan.finish)}.`];
+    else if (pct >= 0.7) v = ['warn', `Tight: you have about ${Math.round(pct * 100)}% of the ideal time. Some topics become a quick pass; high-weightage subjects keep more time.`];
+    else v = ['bad', `Very tight: about ${Math.round(pct * 100)}% of the ideal time. Add hours per week, or mark subjects you know well as Good or Strong.`];
+    const max = Math.max(1, ...plan.subs.map(s => plan.alloc[s.id] || 0));
+    return `<div class="fit glass">
+        <h3>Your time</h3>
+        <div class="row" style="align-items:baseline;gap:6px"><span class="big">${plan.totalWeeks}</span><span class="muted">weeks to the exam</span></div>
+        <div class="cmp">
+          <div>Ideal study time: <b>${Math.round(plan.need)} h</b><div class="bar need"><i style="width:${Math.min(100, plan.need / Math.max(plan.need, plan.cap) * 100)}%"></i></div></div>
+          <div>Time you have before revision: <b>${Math.round(plan.cap)} h</b><div class="bar"><i style="width:${Math.min(100, plan.cap / Math.max(plan.need, plan.cap) * 100)}%"></i></div></div>
+        </div>
+        <div class="verdict ${v[0]}">${v[1]}</div>
+      </div>
+      <div class="fit glass"><h3>Hours per subject</h3><div class="alloc">${plan.subs.map(s => `<div class="alloc-row"><span>${esc(s.short)}</span><div class="bar"><i style="width:${(plan.alloc[s.id] || 0) / max * 100}%;background:linear-gradient(90deg,${(HUE[s.id] || [])[0]},${(HUE[s.id] || [])[1]})"></i></div><span>${Math.round(plan.alloc[s.id] || 0)} h</span></div>`).join('')}</div></div>
+      <button class="btn primary" type="button" id="makePlan">${ic('spark')} Make my plan</button>
+      ${loadInputs() ? '<button class="btn ghost" type="button" id="cancelEdit">Cancel</button>' : ''}`;
+  }
+
+  function wirePlannerForm() {
+    const refresh = () => {
+      const plan = computePlan(draft);
+      $('#planSummary').innerHTML = summaryHTML(plan);
+      const mk = $('#makePlan');
+      if (mk) mk.addEventListener('click', () => { if (plan.error) return; store.set('gatehub.plan.v1', draft); editing = false; render(); window.scrollTo(0, 0); });
+      const cc = $('#cancelEdit');
+      if (cc) cc.addEventListener('click', () => { editing = false; render(); });
+    };
+    const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
+    on('#pStart', 'change', e => { draft.start = e.target.value; refresh(); });
+    on('#pExam', 'change', e => { draft.exam = e.target.value; refresh(); });
+    on('#pHpw', 'input', e => { draft.hpw = Number(e.target.value); $('#oHpw').textContent = draft.hpw + ' h'; $('#oHpd').textContent = `about ${Math.round(draft.hpw / 7 * 10) / 10} h a day`; refresh(); });
+    on('#pSkipDone', 'change', e => { draft.skipDone = e.target.checked; refresh(); });
+    on('#pOpt', 'change', e => { draft.optional = e.target.checked; refresh(); });
+    refreshSummary = refresh;
+    refresh();
+  }
+  let refreshSummary = null;
+  function planFormClick(e) {
+    const b = e.target.closest('button');
+    if (!b || !$('#planSummary') || !draft) return;
+    const group = b.parentElement;
+    const press = () => $$('button', group).forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (b.dataset.lvl) { draft.levels[b.dataset.lvl] = Number(b.dataset.v); draft.include[b.dataset.lvl] = true; press(); $(`[data-row="${b.dataset.lvl}"]`).classList.remove('off'); }
+    else if (b.dataset.skip) { draft.include[b.dataset.skip] = false; press(); $(`[data-row="${b.dataset.skip}"]`).classList.add('off'); }
+    else if (b.dataset.rev) { draft.rev = b.dataset.rev === 'auto' ? 'auto' : Number(b.dataset.rev); press(); }
+    else if (b.dataset.order) { draft.order = b.dataset.order; press(); }
+    else return;
+    if (refreshSummary) refreshSummary();
+  }
+  app.addEventListener('click', planFormClick);
+
+  function itemHTML(x) {
+    const s = SUB[x.sid];
+    const d = isDone(x.sid, x.tid);
+    return `<label class="item ${d ? 'done' : ''}"><input type="checkbox" data-k="${x.sid}/${x.tid}" ${d ? 'checked' : ''} aria-label="Done: ${esc(x.title)}">
+      <span><a href="${tHref(x.sid, x.tid)}">${esc(x.title)}</a><small>${esc(s.short)} · ${fmtH(x.h)}${x.part ? ' · ' + x.part : ''}${x.fast ? ' · <span class="fast">quick pass</span>' : ''}</small></span></label>`;
+  }
+
+  function revisionHTML(plan, wk, k) {
+    const weak = plan.weakest.map(s => s.short).join(', ') || 'your weakest subjects';
+    const last = wk.n === plan.totalWeeks;
+    const tasks = last
+      ? [['target', 'Light revision only: formula sheets and your error log. Sleep well.'],
+         ['info', `Check your admit card, exam centre and reporting time on the <a href="${esc(SITE.officialSite)}" target="_blank" rel="noopener">official GATE site</a>.`]]
+      : k === 0
+        ? [['list', `Subject-wise previous-year questions for ${esc(weak)} on <a href="https://questions.examside.com/past-years/year-wise/gate/gate-ece" target="_blank" rel="noopener">ExamSIDE</a>.`],
+           ['play', `Watch PYQ video solutions on the <a href="https://gate.nptel.ac.in" target="_blank" rel="noopener">NPTEL-GATE portal</a> for the questions you miss.`],
+           ['spark', 'Write a one-page formula sheet for every subject.']]
+        : [['clock', `Take a full-length 3-hour mock test. The <a href="${esc(SITE.officialSite)}" target="_blank" rel="noopener">official GATE site</a> has the real exam interface.`],
+           ['target', 'Solve two full GATE EC papers from previous years under exam timing.'],
+           ['list', 'Redo every question in your error log; revisit the topic pages for anything still shaky.']];
+    return `<ul class="rev-list">${tasks.map(([i, t]) => `<li>${ic(i)}<span>${t}</span></li>`).join('')}</ul>`;
+  }
+
+  function vPlan(inp) {
+    const plan = computePlan(inp);
+    if (plan.error) { editing = true; return vPlanner(); }
+    const t = today();
+    const keys = new Set();
+    plan.weeks.forEach(w => LANES.forEach(([k]) => w.lanes[k].forEach(x => keys.add(x.sid + '/' + x.tid))));
+    const doneN = [...keys].filter(k => done[k]).length;
+    let revK = 0;
+    const weeks = plan.weeks.map(w => {
+      const now = t >= w.start && t <= w.end, past = t > w.end;
+      const body = w.revision
+        ? revisionHTML(plan, w, revK++)
+        : `<div class="lanes">${LANES.map(([k, label]) => {
+            const list = w.lanes[k];
+            const h = list.reduce((a, x) => a + x.h, 0);
+            return `<div class="lane"><h4><span>${label}</span><span>${h ? fmtH(h) : ''}</span></h4>${list.length ? list.map(itemHTML).join('') : '<div class="empty-lane">Nothing this week</div>'}</div>`;
+          }).join('')}</div>`;
+      return `<section class="week glass ${now ? 'now' : ''} ${past ? 'past' : ''}" id="week-${w.n}">
+        <div class="week-top"><h3>Week ${w.n}</h3><span class="when">${fmtD(w.start)} – ${fmtD(w.end)}</span>
+          ${w.revision ? '<span class="chip">Revision</span>' : ''}${now ? '<span class="chip" style="background:var(--accent);color:#fff">This week</span>' : ''}
+          <span class="right">${w.revision ? '' : `<span class="chip">${ic('clock')} ${fmtH(w.hours)}</span>`}</span></div>${body}</section>`;
+    }).join('');
+    const nowWeek = plan.weeks.find(w => t >= w.start && t <= w.end);
+    return `
+      <section class="head-card glass">
+        <div class="plan-head">
+          <div><div class="crumbs"><span>Planner</span></div><h1>Your plan to GATE</h1>
+            <p class="muted" style="margin:8px 0 0;max-width:64ch">${fmtD(plan.start, true)} to ${fmtD(plan.exam, true)}. Tick topics as you finish them; ticks also show up in the subject library.</p></div>
+          <div class="row no-print">
+            ${nowWeek ? `<a class="btn small" href="#planner" id="jumpNow">${ic('target')} This week</a>` : ''}
+            <button class="btn small" type="button" id="editPlan">${ic('edit')} Edit inputs</button>
+            ${inFrame ? '' : `<button class="btn small" type="button" id="printPlan">${ic('down')} Print or save as PDF</button>`}
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="stat"><b>${plan.totalWeeks}</b><span>weeks in plan</span></div>
+          <div class="stat"><b>${Math.min(plan.hpw, Math.round(plan.planned / plan.studyWeeks))} h</b><span>per week (of ${plan.hpw} h you have)</span></div>
+          <div class="stat"><b>${Math.round(plan.planned)} h</b><span>of study planned</span></div>
+          <div class="stat"><b>${fmtD(plan.finish)}</b><span>syllabus finished</span></div>
+        </div>
+        <div style="margin-top:16px"><div class="row" style="justify-content:space-between;font-size:14px"><span id="planCount">${doneN} of ${keys.size} planned topics done</span><span class="muted">${plan.ratio < 1 ? `Some topics are a quick pass (${Math.round(plan.ratio * 100)}% of the ideal time)` : 'Every topic gets its full time'}</span></div>
+          <div class="bar" style="margin-top:6px;height:10px"><i id="planBar" style="width:${keys.size ? doneN / keys.size * 100 : 0}%"></i></div></div>
+      </section>
+      <div class="weeks">${weeks}</div>`;
+  }
+
+  function wirePlan() {
+    const e = $('#editPlan');
+    if (e) e.addEventListener('click', () => { editing = true; render(); window.scrollTo(0, 0); });
+    const p = $('#printPlan');
+    if (p) p.addEventListener('click', () => window.print());
+    const j = $('#jumpNow');
+    if (j) j.addEventListener('click', ev => { ev.preventDefault(); const w = $('.week.now'); if (w) w.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    const now = $('.week.now');
+    if (now && now.id !== 'week-1') setTimeout(() => now.scrollIntoView({ block: 'start' }), 60);
+  }
+
+  function planTick(ev) {
+    const cb = ev.target;
+    if (!cb.matches || !cb.matches('.item input[data-k]')) return;
+    const [sid, tid] = cb.dataset.k.split('/');
+    setDone(sid, tid, cb.checked);
+    $$(`.item input[data-k="${cb.dataset.k}"]`).forEach(x => { x.checked = cb.checked; x.closest('.item').classList.toggle('done', cb.checked); });
+    const all = new Set($$('.item input[data-k]').map(x => x.dataset.k));
+    const d = [...all].filter(k => done[k]).length;
+    const bar = $('#planBar');
+    if (bar) bar.style.width = (all.size ? d / all.size * 100 : 0) + '%';
+    const lab = $('#planCount');
+    if (lab) lab.textContent = `${d} of ${all.size} planned topics done`;
+  }
+  app.addEventListener('change', planTick);
+
+  /* ---------- resources directory ---------- */
+  const KINDS = [['all', 'All'], ['nptel', 'NPTEL'], ['video', 'Video'], ['notes', 'Notes'], ['practice', 'Practice'], ['book', 'Book'], ['link', 'Other']];
+  const KLABEL = { nptel: 'NPTEL', video: 'Video', notes: 'Notes', practice: 'Practice', book: 'Book', link: 'Link' };
+  let rf = { q: '', s: 'all', k: 'all', n: 120 };
+
+  function vResources() {
+    return `
+      <section class="head-card glass"><div class="crumbs"><span>Resources</span></div><h1>All resources</h1>
+        <p class="muted" style="margin:8px 0 0;max-width:64ch">Every direct link from the ten TA guides in one list: NPTEL courses, lecture videos, MIT OCW and other notes, practice sets and books. Each one shows the topics that use it.</p></section>
+      <section class="filters glass">
+        <div class="row">
+          <input type="search" id="rq" placeholder="Search, e.g. Smith chart, Oppenheim, matched filter" value="${esc(rf.q)}" aria-label="Search resources">
+          <select id="rs" aria-label="Subject"><option value="all">All subjects</option>${M.map(s => `<option value="${s.id}" ${rf.s === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
+        </div>
+        <div class="seg" role="group" aria-label="Type">${KINDS.map(([v, l]) => `<button type="button" data-k="${v}" aria-pressed="${rf.k === v}">${l}</button>`).join('')}</div>
+      </section>
+      <section class="section" style="margin-top:22px"><div class="section-head"><div><h2>NPTEL courses in the guides</h2><p>Every NPTEL course page the TAs point to, with the topics that use it.</p></div><button class="btn small" type="button" id="allCourses" hidden>Show all</button></div><div class="courses" id="courses"></div></section>
+      <section class="section"><div class="section-head"><div><h2>Every link</h2></div></div><div class="res-list glass" id="rlist"><p class="muted" style="padding:16px 0">Loading resources…</p></div></section>`;
+  }
+
+  function wireResources() {
+    loadResources().then(R => {
+      const draw = () => {
+        const toks = rf.q.toLowerCase().split(/\s+/).filter(Boolean);
+        const list = R.filter(r => (rf.s === 'all' || r.s === rf.s) && (rf.k === 'all' || r.k === rf.k) &&
+          toks.every(tk => (r.n + ' ' + r.d + ' ' + r.u + ' ' + (SUB[r.s] || {}).name).toLowerCase().includes(tk)));
+        const shown = list.slice(0, rf.n);
+        const el = $('#rlist');
+        if (!el) return;
+        el.innerHTML = (list.length ? `<p class="muted" style="margin:12px 0 4px;font-size:14px">${list.length} link${list.length === 1 ? '' : 's'}</p>` : '<p class="muted" style="padding:16px 0">Nothing matches. Try fewer words or another type.</p>') +
+          shown.map(r => {
+            const s = SUB[r.s] || {};
+            const host = (r.u.match(/^https?:\/\/(?:www\.)?([^/]+)/) || [])[1] || '';
+            const tps = (r.t || []).map(tid => (s.topics || []).find(t => t.id === tid)).filter(Boolean);
+            return `<div class="res-item"><div><span class="badge b-${r.k}">${KLABEL[r.k] || 'Link'}</span></div><div>
+              <a class="name" href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.n)}</a>
+              ${r.d ? `<div class="d">${esc(r.d)}</div>` : ''}
+              <div class="where"><a class="chip" href="#s-${esc(r.s)}">${esc(s.short || r.s)}</a>${tps.slice(0, 3).map(t => `<a href="${tHref(r.s, t.id)}">${esc(t.title)}</a>`).join(' · ')}${tps.length > 3 ? ` +${tps.length - 3} more` : ''}<span>· ${esc(host)}</span></div>
+            </div></div>`;
+          }).join('') + (list.length > shown.length ? `<div style="padding:14px 0;text-align:center"><button class="btn small" type="button" id="more">Show ${Math.min(120, list.length - shown.length)} more</button></div>` : '');
+        const more = $('#more');
+        if (more) more.addEventListener('click', () => { rf.n += 120; draw(); });
+      };
+      draw();
+      $('#rq').addEventListener('input', e => { rf.q = e.target.value; rf.n = 120; draw(); });
+      $('#rs').addEventListener('change', e => { rf.s = e.target.value; rf.n = 120; draw(); });
+      $$('.filters .seg button').forEach(b => b.addEventListener('click', () => { rf.k = b.dataset.k; rf.n = 120; $$('.filters .seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }));
+      // NPTEL course groups
+      const groups = {};
+      R.forEach(r => {
+        const m = r.u.match(/nptel\.ac\.in\/(?:courses|content\/syllabus_pdf|content\/storage2\/courses|noc\/courses\/noc\d+\/SEM\d\/noc\d+-\w+)\/(\d{9})/) || r.u.match(/nptel\.ac\.in\/courses\/(\d{9})/) || r.u.match(/onlinecourses\.nptel\.ac\.in\/(noc\d+_[a-z]+\d+)/i);
+        if (!m) return;
+        const id = m[1];
+        const g = groups[id] || (groups[id] = { id, names: [], subs: new Set(), topics: [], n: 0 });
+        g.names.push(r.n); g.subs.add(r.s); g.n++;
+        (r.t || []).forEach(tid => { const t = (SUB[r.s] || { topics: [] }).topics.find(x => x.id === tid); if (t && !g.topics.some(x => x.id === tid)) g.topics.push(Object.assign({ sid: r.s }, t)); });
+      });
+      const KNOWN = { '108105159': 'Network Analysis, IIT Kharagpur', '108106098': 'Introduction to Systems and Control' };
+      const titleOf = g => {
+        if (KNOWN[g.id]) return KNOWN[g.id];
+        for (const n of g.names) { const q = n.match(/[“"]([^”"]{6,70})[”"]/); if (q && !/^(lecture|week|module|lec)\b/i.test(q[1])) return q[1]; }
+        for (const n of g.names) { const p = n.match(/^(?:NPTEL\s*[,:—–-]?\s*)?(?:IIT [A-Za-z]+\s*[,:—–-]\s*)?([A-Z][^,(—–]{6,70}?)\s*(?:,\s*Prof|\(Prof|\s[—–-]\s*Prof|,\s*IIT|\(IIT)/); if (p && !/^(lecture|week|module|lec|nptel)\b/i.test(p[1])) return p[1].trim(); }
+        return '';
+      };
+      const groupsArr = Object.values(groups).sort((a, b) => b.topics.length - a.topics.length || b.n - a.n);
+      const card = g => {
+        const name = titleOf(g);
+        const href = /^\d{9}$/.test(g.id) ? `https://nptel.ac.in/courses/${g.id}` : `https://onlinecourses.nptel.ac.in/${g.id}/preview`;
+        const tps = g.topics.slice(0, 3).map(t => esc(t.title)).join(', ') + (g.topics.length > 3 ? ` +${g.topics.length - 3} more` : '');
+        return `<a class="course glass" href="${href}" target="_blank" rel="noopener"><span class="badge b-nptel" style="align-self:flex-start">NPTEL ${esc(g.id)}</span><b>${esc(name || 'NPTEL course ' + g.id)}</b><span>${[...g.subs].map(s => (SUB[s] || {}).short || s).join(', ')}${tps ? ' · used for ' + tps : ''}</span></a>`;
+      };
+      const c = $('#courses'), allBtn = $('#allCourses');
+      if (c) {
+        c.innerHTML = groupsArr.slice(0, 8).map(card).join('') || '<p class="muted">No NPTEL course pages found.</p>';
+        if (groupsArr.length > 8 && allBtn) {
+          allBtn.hidden = false; allBtn.textContent = `Show all ${groupsArr.length}`;
+          allBtn.addEventListener('click', () => { c.innerHTML = groupsArr.map(card).join(''); allBtn.hidden = true; });
+        }
+      }
+    }).catch(() => { const el = $('#rlist'); if (el) el.innerHTML = '<p>Could not load the resource list. Reload the page to try again.</p>'; });
+  }
+
+  /* ---------- about ---------- */
+  function vAbout() {
+    return `
+      <section class="head-card glass"><div class="crumbs"><span>About</span></div><h1>About GATE EC Hub</h1>
+        <p class="muted" style="margin:8px 0 0;max-width:66ch">A free, all-in-one resource site for GATE Electronics and Communication. The content comes from topic-wise self-preparation guides written by teaching assistants. Each guide maps the syllabus to the best lectures, book chapters, notes and practice, with a note on why each one is worth your time.</p></section>
+      <div class="about section" style="margin-top:16px">
+        <section class="card glass"><h2>How to use it</h2>
+          <ul><li>Open <a href="#subjects">Subjects</a>, pick a topic, and work through its resources in order: watch, read, then practise.</li>
+          <li>Rows marked <span class="find-demo">Search ↗</span> name a book or lecture the guide gave without a link; the button runs a web search for it.</li>
+          <li>Use the <a href="#planner">Planner</a> to spread topics across your weeks; tick topics as you finish them.</li>
+          <li>Progress and your plan are saved only in this browser. Nothing is sent anywhere.</li></ul></section>
+        <section class="card glass"><h2>Marks and study time</h2><p class="sub">Approximate GATE EC marks from recent papers, and our estimate of study hours from scratch.</p>
+          <table class="wtable"><tbody>${M.map(s => `<tr><td>${esc(s.name)}</td><td>≈ ${s.marks} marks · ~${s.hours} h</td></tr>`).join('')}</tbody></table></section>
+        <section class="card glass"><h2>Teams</h2><ul>${M.map(s => {
+          const c = (s.credits || []).filter(x => !/coverage period|^team:/i.test(x)).map(x => x.replace(/^members:\s*/i, ''));
+          return `<li><b>${esc(s.name)}</b>${c.length ? ': ' + esc(c.join('; ')) : ''}</li>`;
+        }).join('')}</ul></section>
+        <section class="card glass"><h2>Good to know</h2>
+          <ul><li>This is not an official GATE website. Dates come from the <a href="${esc(SITE.officialSite)}" target="_blank" rel="noopener">official GATE 2027 site</a> and can change.</li>
+          <li>All links go to the original publishers. Course pages and videos can move; if one breaks, the topic's other resources cover the same ground.</li>
+          <li>Hours per topic are estimates based on how much material the guide lists.</li>
+          <li>For maintainers: the site lives in a GitHub repository. Upload an updated guide to <code>guides-src</code> and the topic pages rebuild and republish on their own.</li></ul></section>
+      </div>`;
+  }
+
+  function vNotFound() {
+    return `<section class="head-card glass"><h1>Page not found</h1><p class="muted">That page doesn't exist. <a href="#home">Go to the home page</a>.</p></section>`;
+  }
+
+  /* ======================================================================
+     Router
+     ====================================================================== */
+  function route() {
+    const h = decodeURIComponent(location.hash.slice(1)) || 'home';
+    if (h.startsWith('t-')) { const k = h.slice(2), i = k.indexOf('--'); return { v: 'topic', tab: 'subjects', sid: k.slice(0, i), tid: k.slice(i + 2) }; }
+    if (h.startsWith('s-')) return { v: 'subject', tab: 'subjects', sid: h.slice(2) };
+    if (h.startsWith('week-')) return { v: 'planner', tab: 'planner' };
+    if (['home', 'subjects', 'planner', 'resources', 'about'].includes(h)) return { v: h, tab: h };
+    return { v: 'home', tab: 'home' };
+  }
+  let last = '';
+  function render() {
+    const r = route();
+    const key = r.v + (r.sid || '') + (r.tid || '');
+    const html = r.v === 'home' ? vHome() : r.v === 'subjects' ? vSubjects() : r.v === 'subject' ? vSubject(r.sid)
+      : r.v === 'topic' ? vTopic(r.sid, r.tid) : r.v === 'planner' ? vPlanner() : r.v === 'resources' ? vResources() : r.v === 'about' ? vAbout() : vNotFound();
+    app.innerHTML = html;
+    if (r.v === 'subject') wireSidebar();
+    if (r.v === 'topic') { wireSidebar(); afterTopic(r.sid, r.tid); }
+    if (r.v === 'planner') { if ($('#planSummary')) wirePlannerForm(); else wirePlan(); }
+    if (r.v === 'resources') wireResources();
+    if (key !== last) { window.scrollTo(0, 0); last = key; }
+    const titles = { home: '', subjects: 'Subjects', planner: 'Planner', resources: 'All resources', about: 'About' };
+    const s = SUB[r.sid];
+    const t = s && r.tid ? s.topics.find(x => x.id === r.tid) : null;
+    document.title = [t ? t.title : s ? s.name : titles[r.v], SITE.name || 'GATE EC Hub'].filter(Boolean).join(' · ');
+    setTab(r.tab);
+  }
+  function setTab(tab) {
+    $$('.tabs a').forEach(a => { const on = a.dataset.tab === tab; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    const on = $('.tabs a.on'), lens = $('.lens');
+    if (on && lens) { lens.style.left = on.offsetLeft + 'px'; lens.style.width = on.offsetWidth + 'px'; lens.style.opacity = 1; }
+    else if (lens) lens.style.opacity = 0;
+  }
+  window.addEventListener('hashchange', render);
+  window.addEventListener('resize', () => setTab(route().tab));
+
+  /* ======================================================================
+     Search palette
+     ====================================================================== */
+  const pal = $('#palette'), q = $('#q'), qres = $('#qres');
+  let sel = 0;
+  function openSearch() { pal.hidden = false; q.value = ''; doSearch(); setTimeout(() => q.focus(), 10); loadResources().then(doSearch).catch(() => {}); }
+  function closeSearch() { pal.hidden = true; }
+  function doSearch() {
+    const toks = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!toks.length) { qres.innerHTML = '<p>Type a topic, book or lecturer. Press Enter to open the first result.</p>'; return; }
+    const hits = [];
+    M.forEach(s => s.topics.forEach(t => {
+      const hay = (t.title + ' ' + t.ch + ' ' + s.name + ' ' + s.short).toLowerCase();
+      if (toks.every(k => hay.includes(k))) hits.push({ href: tHref(s.id, t.id), title: t.title, sub: `${s.name} · ${t.ch}`, kind: 'Topic', score: t.title.toLowerCase().includes(toks[0]) ? 0 : 1 });
+    }));
+    hits.sort((a, b) => a.score - b.score);
+    const R = window.GATE_RESOURCES || [];
+    const rh = R.filter(r => toks.every(k => (r.n + ' ' + r.d).toLowerCase().includes(k))).slice(0, 8)
+      .map(r => ({ href: r.u, ext: true, title: r.n, sub: (SUB[r.s] || {}).name || '', kind: KLABEL[r.k] || 'Link' }));
+    const all = hits.slice(0, 10).concat(rh);
+    sel = 0;
+    qres.innerHTML = all.length ? all.map((h, i) => `<a href="${esc(h.href)}" ${h.ext ? 'target="_blank" rel="noopener"' : ''} class="${i === 0 ? 'sel' : ''}" role="option">${ic(h.ext ? 'ext' : 'book')}<span><span>${esc(h.title)}</span><small>${esc(h.sub)}</small></span><span class="badge kind">${esc(h.kind)}</span></a>`).join('')
+      : '<p>No matches. Try a shorter word.</p>';
+  }
+  $('#openSearch').addEventListener('click', openSearch);
+  $('#closeSearch').addEventListener('click', closeSearch);
+  pal.addEventListener('click', e => { if (e.target === pal) closeSearch(); if (e.target.closest('a[href^="#"]')) closeSearch(); });
+  q.addEventListener('input', doSearch);
+  q.addEventListener('keydown', e => {
+    const items = $$('a', qres);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!items.length) return;
+      sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+      items.forEach((a, i) => a.classList.toggle('sel', i === sel));
+      items[sel].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter' && items[sel]) { e.preventDefault(); items[sel].click(); closeSearch(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !pal.hidden) closeSearch();
+    const typing = /input|textarea|select/i.test((document.activeElement || {}).tagName || '');
+    if (!typing && (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'))) { e.preventDefault(); openSearch(); }
+  });
+
+  if (!M.length) { app.innerHTML = '<section class="head-card glass"><h1>Content missing</h1><p>The subject data did not load. Check that assets/data/manifest.js is uploaded.</p></section>'; return; }
+  render();
+})();
