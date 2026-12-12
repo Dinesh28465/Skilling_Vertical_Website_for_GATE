@@ -382,7 +382,8 @@
       const v = !isDone(sid, tid);
       setDone(sid, tid, v);
       btn.setAttribute('aria-pressed', v);
-      btn.querySelector('span').textContent = v ? 'Done' : 'Mark as done';
+      btn.querySelector('span:not(.sheen)').textContent = v ? 'Done' : 'Mark as done';
+      if (v) { btn.classList.remove('pulse'); void btn.offsetWidth; btn.classList.add('pulse'); }
       const a = $(`.toc a[data-k="${sid}/${tid}"] .tick`);
       if (a) { a.classList.toggle('done', v); a.innerHTML = v ? ic('check') : ''; }
       const p = subjectProgress(SUB[sid]);
@@ -1201,8 +1202,14 @@
     if (['home', 'subjects', 'planner', 'resources', 'about', 'beyond', 'feedback', 'account'].includes(h)) return { v: h, tab: h };
     return { v: 'home', tab: 'home' };
   }
-  let last = '';
+  let last = '', prevHash = '#home';
   function render() {
+    if (location.hash === '#look') {   /* footer anchor, not a page: keep the current page and scroll down */
+      history.replaceState(null, '', prevHash);
+      toggleMore(false);
+      if (app.firstElementChild && !app.querySelector('.boot')) { const lk = $('#look'); if (lk) lk.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    }
+    prevHash = location.hash || '#home';
     const r = route();
     const key = r.v + (r.sid || '') + (r.tid || '');
     const html = r.v === 'home' ? vHome() : r.v === 'subjects' ? vSubjects() : r.v === 'subject' ? vSubject(r.sid)
@@ -1234,9 +1241,13 @@
     const ab = $('#accountBtn');
     if (ab) ab.classList.toggle('on', tab === 'account');
     const lens = $('.lens');
-    if (el && lens) { lens.style.left = el.offsetLeft + 'px'; lens.style.width = el.offsetWidth + 'px'; lens.style.opacity = 1; }
-    else if (lens) lens.style.opacity = 0;
+    if (el && lens) {
+      lens.style.left = el.offsetLeft + 'px'; lens.style.width = el.offsetWidth + 'px'; lens.style.opacity = 1;
+      if (lastTab && lastTab !== el && !matchMedia('(prefers-reduced-motion: reduce)').matches) { lens.classList.remove('jelly'); void lens.offsetWidth; lens.classList.add('jelly'); }
+    } else if (lens) lens.style.opacity = 0;
+    lastTab = el;
   }
+  let lastTab = null;
   function toggleMore(open) {
     if (!sheet || !moreBtn) return;
     const o = open == null ? sheet.hidden : open;

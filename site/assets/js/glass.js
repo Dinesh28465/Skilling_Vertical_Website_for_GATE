@@ -1,0 +1,253 @@
+/* GATE EC Hub: liquid glass.
+   1. Refraction: small pieces of glass (menu bar, buttons, tiles, number boxes) bend the picture behind
+      them at their edges and split it into red, green and blue, like real glass. Chrome and Edge only;
+      other browsers keep frosted glass. Off by default on phones and slower computers.
+   2. Liveliness: pieces you can press spring back, a soft light follows the pointer, and a flash of
+      light starts where you touch.
+   3. The Appearance controls in the footer (background, glass, light bending).
+   Speed rules: nothing redraws on pointer move except one small light spot (moved by transform);
+   distortion maps are built at half size, shared between same-sized pieces, only for pieces on screen,
+   and only while the browser is idle. */
+(() => {
+  'use strict';
+  const L = window.GateLook || { get: () => ({ bg: 'auto', glass: 'clear', fx: 'auto' }), set() {} };
+  const ua = navigator.userAgent;
+  let inFrame = false;
+  try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
+  const canRefract = /Chrome\//.test(ua) && !/Firefox\//.test(ua) && 'ResizeObserver' in window && 'IntersectionObserver' in window;
+  const lowPower = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) < 4 ||
+    (navigator.deviceMemory || 8) < 4 || !!(navigator.connection && navigator.connection.saveData) ||
+    matchMedia('(prefers-reduced-transparency: reduce)').matches;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const fxWanted = () => {
+    const s = L.get();
+    if (!canRefract || s.glass === 'frosted') return false;
+    return s.fx === 'on' || (s.fx !== 'off' && !lowPower);
+  };
+
+  /* ======================================================================
+     1. Refraction
+     ====================================================================== */
+  const RULES = [
+    ['.nav', { bezel: 18, scale: 36, chroma: .16, pre: 'blur(2px)' }],
+    ['.hero-copy, .count', { bezel: 30, scale: 56, chroma: .14, pre: 'blur(3px)' }],
+    ['.tile, .ext, .course, .pager a', { bezel: 22, scale: 46, chroma: .24, pre: 'blur(2px)' }],
+    ['.stat', { bezel: 15, scale: 30, chroma: .24, pre: 'blur(1px)' }],
+    ['.btn:not(.ghost), .search-btn, .account-btn', { bezel: 14, scale: 30, chroma: .26, pre: 'blur(1px)' }]
+  ];
+  const ALL = RULES.map(r => r[0]).join(', ');
+  const NS = 'http://www.w3.org/2000/svg';
+  let defs = null;
+  const maps = new Map(), filters = new Map();
+
+  function makeMap(w, h, r, bezel) {
+    const key = [w, h, r, bezel].join('x');
+    if (maps.has(key)) return maps.get(key);
+    const q = 2, cw = Math.ceil(w / q), ch = Math.ceil(h / q);
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const x = c.getContext('2d'), img = x.createImageData(cw, ch), d = img.data;
+    const hw = w / 2, hh = h / 2;
+    d.fill(128);
+    for (let j = 0; j < ch; j++) {
+      const py = (j + .5) * q - hh, qy = Math.abs(py) - (hh - r);
+      for (let i = 0; i < cw; i++) {
+        const k = (j * cw + i) * 4; d[k + 3] = 255;
+        const px = (i + .5) * q - hw, qx = Math.abs(px) - (hw - r);
+        if (qx < -bezel && qy < -bezel) continue;                     // flat middle: no bending
+        const ox = Math.max(qx, 0), oy = Math.max(qy, 0), ol = Math.hypot(ox, oy);
+        const dist = -(ol + Math.min(Math.max(qx, qy), 0) - r);       // distance in from the edge
+        if (dist <= 0 || dist >= bezel) continue;
+        let nx, ny;
+        if (ol > 0) { nx = ox / ol * Math.sign(px); ny = oy / ol * Math.sign(py); }
+        else if (qx > qy) { nx = Math.sign(px); ny = 0; } else { nx = 0; ny = Math.sign(py); }
+        const s = dist / bezel, m = Math.pow(1 - s, 2.2) * (1 - Math.pow(1 - s, 10) * .35);
+        d[k] = 128 - nx * m * 127; d[k + 1] = 128 - ny * m * 127;    // look further inside near the rim: a convex edge
+      }
+    }
+    x.putImageData(img, 0, 0);
+    const url = c.toDataURL('image/png');
+    maps.set(key, url);
+    return url;
+  }
+
+  function filterId(w, h, r, o) {
+    const key = [w, h, r, o.bezel, o.scale, o.chroma].join('_');
+    if (filters.has(key)) return filters.get(key);
+    if (!defs) {
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
+      svg.style.position = 'absolute';
+      defs = document.createElementNS(NS, 'defs'); svg.appendChild(defs); document.body.appendChild(svg);
+    }
+    const id = 'lg' + filters.size + '_' + Math.random().toString(36).slice(2, 6);
+    const f = document.createElementNS(NS, 'filter');
+    [['id', id], ['x', 0], ['y', 0], ['width', w], ['height', h], ['filterUnits', 'userSpaceOnUse'],
+      ['primitiveUnits', 'userSpaceOnUse'], ['color-interpolation-filters', 'sRGB']].forEach(([k, v]) => f.setAttribute(k, v));
+    const S = o.scale, ca = o.chroma;
+    const dm = (sc, res) => `<feDisplacementMap in="SourceGraphic" in2="map" scale="${sc}" xChannelSelector="R" yChannelSelector="G" result="${res}"/>`;
+    const only = (inp, m, res) => `<feColorMatrix in="${inp}" type="matrix" values="${m}" result="${res}"/>`;
+    /* red bends least and blue most, so the edges fringe into colour */
+    f.innerHTML = `<feImage href="${makeMap(w, h, r, o.bezel)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>` +
+      dm(S * (1 - ca), 'dr') + only('dr', '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0', 'r') +
+      dm(S, 'dg') + only('dg', '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0', 'g') +
+      dm(S * (1 + ca), 'db') + only('db', '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0', 'b') +
+      '<feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/>';
+    defs.appendChild(f);
+    filters.set(key, id);
+    return id;
+  }
+
+  let on = false;
+  const tracked = new Set(), seen = new Set(), queue = new Set();
+  const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 40));
+  let pumping = false;
+  function pump(dl) {
+    pumping = false;
+    for (const el of queue) {
+      if (dl.timeRemaining() < 3) break;
+      queue.delete(el);
+      if (on && el.isConnected) apply(el);
+    }
+    if (queue.size) kick(); else tidy();
+  }
+  const kick = () => { if (!pumping) { pumping = true; idle(pump); } };
+  function ruleFor(el) { for (const [sel, o] of RULES) if (el.matches(sel)) return o; return null; }
+  function apply(el) {
+    const o = ruleFor(el);
+    const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+    if (!o || w < 8 || h < 8 || getComputedStyle(el).display === 'none') return;
+    const r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2);
+    const bezel = Math.min(o.bezel, Math.min(w, h) / 2 - 1);
+    const key = [w, h, Math.round(r), Math.round(bezel)].join();
+    if (el.dataset.lgk === key && el.style.getPropertyValue('--lg-filter')) return;
+    const id = filterId(w, h, Math.round(r), Object.assign({}, o, { bezel: Math.round(bezel) }));
+    el.dataset.lgk = key; el.dataset.lgid = id;
+    el.style.setProperty('--lg-filter', `${o.pre} url(#${id}) saturate(165%) brightness(1.03)`);
+    el.style.setProperty('--lg-filter-soft', `blur(14px) url(#${id}) saturate(175%)`);
+  }
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) { seen.add(e.target); queue.add(e.target); } else seen.delete(e.target); });
+    kick();
+  }, { rootMargin: '250px' }) : null;
+  let rt;
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(es => {
+    es.forEach(e => { if (seen.has(e.target)) queue.add(e.target); });
+    clearTimeout(rt); rt = setTimeout(kick, 160);
+  }) : null;
+  function scan() {
+    for (const el of tracked) if (!el.isConnected) { tracked.delete(el); seen.delete(el); io.unobserve(el); ro.unobserve(el); }
+    if (!on) return;
+    document.querySelectorAll(ALL).forEach(el => { if (!tracked.has(el)) { tracked.add(el); io.observe(el); ro.observe(el); } });
+  }
+  function tidy() {   // drop filters no piece on the page uses any more
+    if (filters.size < 50) return;
+    const used = new Set([...tracked].map(el => el.dataset.lgid));
+    for (const [k, id] of filters) if (!used.has(id)) { const f = document.getElementById(id); if (f) f.remove(); filters.delete(k); }
+  }
+  function setOn(v) {
+    if (v === on) { if (on) scan(); return; }
+    on = v;
+    if (!on) {
+      tracked.forEach(el => { el.style.removeProperty('--lg-filter'); el.style.removeProperty('--lg-filter-soft'); delete el.dataset.lgk; io.unobserve(el); ro.unobserve(el); });
+      tracked.clear(); seen.clear(); queue.clear();
+    } else scan();
+  }
+  if (canRefract && !inFrame) {
+    let mt;
+    const mo = new MutationObserver(() => { clearTimeout(mt); mt = setTimeout(scan, 80); });
+    const app = document.getElementById('app');
+    if (app) mo.observe(app, { childList: true, subtree: true });
+    setOn(fxWanted());
+  }
+
+  /* ======================================================================
+     2. Liveliness
+     ====================================================================== */
+  const HOSTS = '.btn, .tile, .ext, .course, .pager a, .seg button, .tabs a, .more-btn, .search-btn, .account-btn, ' +
+    '.more-sheet a, a.chip, .topic-row, .toc a, .palette-results a, .brand, .item, .rep .btn';
+  const BUZZ = '.seg button, .tabs a, .more-btn, .item, #doneBtn';
+  function host(el) {
+    const h = el && el.closest && el.closest(HOSTS);
+    if (!h || h.disabled) return null;
+    if (!h.classList.contains('fx-host')) {
+      h.classList.add('fx-host');
+      const s = document.createElement('span'); s.className = 'sheen'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<i></i>';
+      h.prepend(s);
+    }
+    return h;
+  }
+  const spot = h => h.querySelector(':scope > .sheen > i');
+  function flash(h, x, y) {
+    const i = spot(h);
+    if (!i || calm.matches || !i.animate) return;
+    i.style.translate = `${x}px ${y}px`;
+    i.animate([{ opacity: .95, scale: .3 }, { opacity: 0, scale: 1.8 }], { duration: 620, easing: 'cubic-bezier(.2,.7,.3,1)' });
+  }
+  let down = null;
+  const release = () => { if (down) { down.classList.remove('down'); down = null; } };
+  document.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    const h = host(e.target);
+    if (!h) return;
+    const b = h.getBoundingClientRect(), w = b.width;
+    h.style.setProperty('--press', w < 90 ? .9 : w < 220 ? .95 : w < 520 ? .975 : .988);
+    h.classList.add('down'); down = h;
+    flash(h, e.clientX - b.left, e.clientY - b.top);
+    if (e.pointerType === 'touch' && navigator.vibrate && h.matches(BUZZ) && !calm.matches) { try { navigator.vibrate(8); } catch (err) { /* not allowed */ } }
+  }, { passive: true });
+  ['pointerup', 'pointercancel', 'dragstart'].forEach(t => document.addEventListener(t, release, { passive: true }));
+  window.addEventListener('blur', release);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const h = host(document.activeElement);
+    if (!h) return;
+    flash(h, h.offsetWidth / 2, h.offsetHeight / 2);
+  });
+  /* the light under the pointer: one transform per frame, on one small element */
+  let pend = null;
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    if (pend) { pend.e = e; return; }
+    pend = { e };
+    requestAnimationFrame(() => {
+      const ev = pend.e; pend = null;
+      const h = host(ev.target);
+      if (!h) return;
+      const i = spot(h), b = h.getBoundingClientRect();
+      if (i) i.style.translate = `${ev.clientX - b.left}px ${ev.clientY - b.top}px`;
+    });
+  }, { passive: true });
+  document.addEventListener('touchstart', () => {}, { passive: true });   // lets iOS show :active states
+  /* the menu bar frosts over once page text can scroll under it: one class change, nothing per frame */
+  const bar = document.querySelector('.topbar');
+  let under = null;
+  /* while the page is moving, the bent edges switch to plain frost (cheap) and come back when it stops */
+  const rootEl = document.documentElement;
+  let still;
+  const onScroll = () => {
+    const v = window.scrollY > 24; if (v !== under && bar) { under = v; bar.classList.toggle('scrolled', v); }
+    if (!on) return;
+    if (!rootEl.classList.contains('scrolling')) rootEl.classList.add('scrolling');
+    clearTimeout(still); still = setTimeout(() => rootEl.classList.remove('scrolling'), 160);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ======================================================================
+     3. Appearance controls (footer)
+     ====================================================================== */
+  const box = document.getElementById('look');
+  function paint() {
+    if (!box) return;
+    const s = L.get();
+    box.querySelectorAll('[data-look]').forEach(b => b.setAttribute('aria-pressed', String(s[b.dataset.look] === b.dataset.v)));
+    const note = box.querySelector('#lookNote');
+    if (note) note.textContent = !canRefract ? 'Light bending needs Chrome or Edge. This browser shows frosted glass with the same highlights.'
+      : inFrame ? 'Light bending is switched off inside previews.'
+      : s.glass === 'frosted' ? 'Frosted glass is easiest to read. Light bending is paused while it is on.'
+      : s.fx === 'auto' && lowPower ? 'Light bending is off on this device to keep scrolling smooth. Choose On to try it.' : '';
+  }
+  if (box) box.addEventListener('click', e => { const b = e.target.closest('[data-look]'); if (b) L.set(b.dataset.look, b.dataset.v); });
+  window.addEventListener('gatehub-look', () => { paint(); if (canRefract && !inFrame) setOn(fxWanted()); });
+  paint();
+})();

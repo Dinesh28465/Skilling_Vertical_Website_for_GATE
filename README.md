@@ -92,6 +92,22 @@ Other security measures: a Content-Security-Policy in `site/index.html` allows s
 sign-in and (if switched on) GoatCounter; all report text is shown as plain text, never as HTML; the Firebase SDK is
 stored in `site/assets/vendor/firebase` instead of being loaded from a CDN.
 
+## Look and feel
+
+- **Backgrounds:** `site/assets/img/bg/`. `die.webp` (die shot) is used in dark mode and `routing.webp` in light mode.
+  Each has a phone size (`-m`) and a 2–4 KB preview (`-t`) that shows while the full picture loads. Both pictures
+  were drawn in code for this site, so they're free to use. To swap one, keep the file names and sizes
+  (1920×1200, 1280×800, 240×150, WebP).
+- **Appearance** (bottom of every page) lets each visitor choose the background (match device, die shot, routing),
+  clear or frosted glass, and light bending (auto, on, off). The choice is saved in their browser
+  (`site/assets/js/look.js`).
+- **Liquid glass** (`site/assets/js/glass.js` and the glass section of `style.css`):
+  - Small pieces of glass bend the picture at their edges and split it into red, green and blue (Chrome and Edge).
+  - Pieces you press spring back and flash with light where you touch.
+  - Reading surfaces (topic pages, planner, forms) use frosted glass so text stays easy to read.
+  - Light bending is off by default on phones and slower computers, and pauses for a moment while the page
+    scrolls, to keep things smooth.
+
 ## Maintenance that runs on its own
 
 - **Weekly link check** (`.github/workflows/link-check.yml`): every Monday it checks every outside link and keeps one

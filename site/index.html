@@ -27,10 +27,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
 <link rel="stylesheet" href="assets/css/style.css">
 <script src="assets/js/config.js"></script>
+<script src="assets/js/look.js"></script>
 </head>
 <body>
 <a class="skip" href="#app">Skip to content</a>
-<div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="wall" aria-hidden="true"></div>
 
 <header class="topbar">
   <nav class="nav glass" aria-label="Main">
@@ -60,6 +61,7 @@
   <a href="#feedback"><svg class="i"><use href="#i-chat"/></svg>Feedback and reports</a>
   <a href="#account"><svg class="i"><use href="#i-user"/></svg>Account and progress</a>
   <a href="#about"><svg class="i"><use href="#i-info"/></svg>About</a>
+  <a href="#look"><svg class="i"><use href="#i-spark"/></svg>Appearance</a>
 </div>
 
 <main id="app" tabindex="-1">
@@ -67,9 +69,30 @@
 </main>
 
 <footer class="foot">
+  <section class="glass foot-in look" id="look" aria-labelledby="lookTitle">
+    <h2 id="lookTitle">Appearance</h2>
+    <div class="look-row"><span>Background</span>
+      <div class="seg" role="group" aria-label="Background">
+        <button type="button" data-look="bg" data-v="auto"><i class="sw sw-auto" aria-hidden="true"></i>Match my device</button>
+        <button type="button" data-look="bg" data-v="die"><i class="sw sw-die" aria-hidden="true"></i>Die shot · dark</button>
+        <button type="button" data-look="bg" data-v="routing"><i class="sw sw-routing" aria-hidden="true"></i>Routing · light</button>
+      </div></div>
+    <div class="look-row"><span>Glass</span>
+      <div class="seg" role="group" aria-label="Glass">
+        <button type="button" data-look="glass" data-v="clear">Clear</button>
+        <button type="button" data-look="glass" data-v="frosted">Frosted (easier to read)</button>
+      </div></div>
+    <div class="look-row"><span>Light bending</span>
+      <div class="seg" role="group" aria-label="Light bending">
+        <button type="button" data-look="fx" data-v="auto">Auto</button>
+        <button type="button" data-look="fx" data-v="on">On</button>
+        <button type="button" data-look="fx" data-v="off">Off</button>
+      </div></div>
+    <p class="muted small" id="lookNote"></p>
+  </section>
   <div class="glass foot-in">
     <p><strong>GATE EC Hub</strong> collects topic-wise resource guides written by teaching assistants for GATE EC aspirants. Every link goes to the original source: NPTEL, MIT OCW, YouTube, publishers and practice sites.</p>
-    <p class="foot-links"><a href="#about">About</a><a href="#feedback">Report a problem</a><a href="#account">Your data and privacy</a><a href="#beyond">After GATE</a></p>
+    <p class="foot-links"><a href="#about">About</a><a href="#look">Appearance</a><a href="#feedback">Report a problem</a><a href="#account">Your data and privacy</a><a href="#beyond">After GATE</a></p>
     <p class="muted">Not an official GATE website. Exam dates come from the official GATE 2027 site and can change, so always check there. Hours and marks are estimates.</p>
   </div>
 </footer>
@@ -118,5 +141,6 @@
 
 <script src="assets/data/manifest.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/glass.js" defer></script>
 </body>
 </html>
