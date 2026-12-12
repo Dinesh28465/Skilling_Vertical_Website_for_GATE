@@ -112,6 +112,8 @@ main { max-width: 1240px; margin: 0 auto; padding: 26px 16px 40px; outline: none
 .foot { max-width: 1240px; margin: 0 auto; padding: 0 16px 110px; }
 .foot-in { padding: 22px 26px; font-size: 14px; color: var(--ink2); }
 .foot-in p:last-child { margin: 0; }
+.foot-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+.foot-links a { font-weight: 550; }
 
 /* ---------- buttons, chips ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line);
