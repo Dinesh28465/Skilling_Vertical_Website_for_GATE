@@ -139,7 +139,15 @@
   function scan() {
     for (const el of tracked) if (!el.isConnected) { tracked.delete(el); seen.delete(el); io.unobserve(el); ro.unobserve(el); }
     if (!on) return;
-    document.querySelectorAll(ALL).forEach(el => { if (!tracked.has(el)) { tracked.add(el); io.observe(el); ro.observe(el); } });
+    const vh = window.innerHeight || 800;
+    document.querySelectorAll(ALL).forEach(el => {
+      if (tracked.has(el)) return;
+      tracked.add(el); io.observe(el); ro.observe(el);
+      /* queue what is on screen now, without waiting for the observer (it can lag in background tabs) */
+      const r = el.getBoundingClientRect();
+      if (r.bottom > -250 && r.top < vh + 250) { seen.add(el); queue.add(el); }
+    });
+    if (queue.size) kick();
   }
   function tidy() {   // drop filters no piece on the page uses any more
     if (filters.size < 50) return;
