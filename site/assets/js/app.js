@@ -1232,7 +1232,14 @@
     document.title = [t ? t.title : s ? s.name : titles[r.v], SITE.name || 'GATE EC Hub'].filter(Boolean).join(' · ');
     setTab(r.tab);
     toggleMore(false);
+    if (window.GateGlass) window.GateGlass.now();   /* the new page arrives with its glass already bending */
     count();
+  }
+  /* moving between pages: a short cross-fade; the background and the menu bar stay still */
+  const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function go() {
+    if (document.startViewTransition && !calmMotion.matches && last && location.hash !== '#look') document.startViewTransition(render);
+    else render();
   }
   const moreBtn = $('#moreBtn'), sheet = $('#moreSheet');
   function setTab(tab) {
@@ -1265,7 +1272,7 @@
   }
   if (moreBtn) moreBtn.addEventListener('click', e => { e.stopPropagation(); toggleMore(); });
   document.addEventListener('click', e => { if (sheet && !sheet.hidden && !sheet.contains(e.target) && !moreBtn.contains(e.target)) toggleMore(false); });
-  window.addEventListener('hashchange', render);
+  window.addEventListener('hashchange', go);
   window.addEventListener('resize', () => { setTab(route().tab); if (sheet && !sheet.hidden) toggleMore(true); });
 
   /* ======================================================================
