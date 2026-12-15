@@ -1,5 +1,5 @@
 /* GATE EC Hub: liquid glass.
-   1. Refraction: small pieces of glass (menu bar, buttons, tiles, number boxes) bend the picture behind
+   1. Refraction: small pieces of glass (menu bar, buttons, tiles, number boxes) bend the background behind
       them at their edges and split it into red, green and blue, like real glass. Chrome and Edge only;
       other browsers keep frosted glass. Off by default on phones and slower computers.
    2. Liveliness: pieces you can press spring back, a soft light follows the pointer, and a flash of
@@ -284,14 +284,9 @@
   function paint() {
     if (!box) return;
     const s = L.get();
-    box.querySelectorAll('[data-look]').forEach(b => {
-      b.setAttribute('aria-pressed', String(s[b.dataset.look] === b.dataset.v));
-      if (b.dataset.look === 'mode') { if (s.picture) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); }
-    });
+    box.querySelectorAll('[data-look]').forEach(b => b.setAttribute('aria-pressed', String(s[b.dataset.look] === b.dataset.v)));
     const note = box.querySelector('#lookNote');
-    if (note) note.textContent = s.picture ? `The ${s.bg === 'die' ? 'die shot is always dark' : 'routing picture is always light'}, so Mode is set by the picture.`
-      : s.bg === 'plain' && canRefract && s.fx !== 'off' ? 'Tip: on a plain background the glass has little to bend. Choose Dot grid to see the light bending and colour split.'
-      : !canRefract ? 'Light bending needs Chrome or Edge. This browser shows frosted glass with the same highlights.'
+    if (note) note.textContent = !canRefract ? 'Light bending needs Chrome or Edge. This browser shows frosted glass with the same highlights.'
       : s.glass === 'frosted' ? 'Frosted glass is easiest to read. Light bending is paused while it is on.'
       : s.fx === 'auto' && (lowPower || slowHere()) ? 'Light bending is off on this device to keep scrolling smooth. Choose On to try it.' : '';
   }

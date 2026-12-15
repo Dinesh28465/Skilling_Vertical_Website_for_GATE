@@ -94,15 +94,11 @@ stored in `site/assets/vendor/firebase` instead of being loaded from a CDN.
 
 ## Look and feel
 
-- **Backgrounds:** by default a calm two-colour wash drawn in CSS (no image to download) with a faint dot grid
-  that gives the glass something to bend: near-black with a faint navy glow in dark mode, pale blue into lavender in
-  light mode. The colours are `--wall` and `--dot` in `style.css`. Appearance also offers **Plain** (no dots) and
-  two pictures in `site/assets/img/bg/`: `die.webp`
-  (die shot, always dark) and `routing.webp` (always light), each with a phone size (`-m`) and a 2–4 KB preview
-  (`-t`). The pictures were drawn in code for this site, so they're free to use.
-- **Appearance** (bottom of every page) lets each visitor choose the background, light or dark mode (or match the
-  device), clear or frosted glass, and light bending (auto, on, off). The choice is saved in their browser
-  (`site/assets/js/look.js`).
+- **Background:** a calm two-colour wash with a faint dot grid, drawn in CSS (no image to download): pale blue into
+  lavender in light mode, near-black with a faint navy glow in dark mode. The dots give the glass something to bend.
+  The colours are `--wall` and `--dot` in `style.css`.
+- **Appearance** (bottom of every page) lets each visitor choose light or dark mode (or match the device), clear or
+  frosted glass, and light bending (auto, on, off). The choice is saved in their browser (`site/assets/js/look.js`).
 - **Liquid glass** (`site/assets/js/glass.js` and the glass section of `style.css`):
   - Small pieces of glass bend the picture at their edges and split it into red, green and blue (Chrome and Edge).
   - Pieces you press spring back and flash with light where you touch.

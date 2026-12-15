@@ -17,8 +17,6 @@
   --rim-lo: rgba(255, 255, 255, .45);
   --sheen: rgba(255, 255, 255, .5);
   --edge-top: rgba(255, 255, 255, .95); --edge-mid: rgba(255, 255, 255, .5); --edge-bot: rgba(255, 255, 255, .75); --edge-ring: rgba(30, 40, 80, .07);
-  --scrim: linear-gradient(180deg, rgba(240, 244, 251, .22), rgba(240, 244, 251, .44));
-  --halo: rgba(240, 244, 251, .95);
   --wall: radial-gradient(80vmax 60vmax at 6% -12%, #d2e1ff 0%, rgba(210, 225, 255, 0) 70%),
     radial-gradient(75vmax 60vmax at 104% 108%, #eadcf9 0%, rgba(234, 220, 249, 0) 68%), #eef1f6;
   --dot: rgba(48, 66, 120, .14);
@@ -42,7 +40,6 @@
     --glass: rgba(255, 255, 255, .05); --glass-reg: rgba(24, 28, 38, .66); --glass-hi: rgba(56, 62, 78, .8); --glass-lo: rgba(255, 255, 255, .045); --btn: rgba(255, 255, 255, .08);
     --rim: rgba(255, 255, 255, .24); --rim-lo: rgba(255, 255, 255, .07); --sheen: rgba(255, 255, 255, .16);
     --edge-top: rgba(255, 255, 255, .26); --edge-mid: rgba(255, 255, 255, .07); --edge-bot: rgba(255, 255, 255, .12); --edge-ring: rgba(255, 255, 255, .08);
-    --scrim: linear-gradient(180deg, rgba(4, 6, 14, .3), rgba(4, 6, 14, .54)); --halo: rgba(0, 0, 0, .6);
     --wall: radial-gradient(85vmax 65vmax at 10% -15%, #1b2348 0%, rgba(27, 35, 72, 0) 70%),
       radial-gradient(70vmax 55vmax at 100% 112%, #151b36 0%, rgba(21, 27, 54, 0) 65%), #0b0d12;
     --dot: rgba(255, 255, 255, .075);
@@ -58,7 +55,6 @@
   --glass: rgba(255, 255, 255, .05); --glass-reg: rgba(24, 28, 38, .66); --glass-hi: rgba(56, 62, 78, .8); --glass-lo: rgba(255, 255, 255, .045); --btn: rgba(255, 255, 255, .08);
   --rim: rgba(255, 255, 255, .24); --rim-lo: rgba(255, 255, 255, .07); --sheen: rgba(255, 255, 255, .16);
   --edge-top: rgba(255, 255, 255, .26); --edge-mid: rgba(255, 255, 255, .07); --edge-bot: rgba(255, 255, 255, .12); --edge-ring: rgba(255, 255, 255, .08);
-  --scrim: linear-gradient(180deg, rgba(4, 6, 14, .3), rgba(4, 6, 14, .54)); --halo: rgba(0, 0, 0, .6);
   --wall: radial-gradient(85vmax 65vmax at 10% -15%, #1b2348 0%, rgba(27, 35, 72, 0) 70%),
     radial-gradient(70vmax 55vmax at 100% 112%, #151b36 0%, rgba(21, 27, 54, 0) 65%), #0b0d12;
   --dot: rgba(255, 255, 255, .075);
@@ -82,28 +78,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* ---------- background ----------
-   Default: a calm two-colour wash (no image to download) with a faint layout-editor dot grid that gives the
-   glass something to bend. "Plain" drops the dots. The die-shot (dark) and routing (light) pictures are optional: their
-   2-4 KB preview sits on .wall and the full picture fades in on ::before once loaded (look.js).
-   Height uses the large viewport so phones' address bars don't resize it while scrolling. */
+   A calm two-colour wash (no image to download) with a faint layout-editor dot grid that gives the glass
+   something to bend. Colours: --wall and --dot. Height uses the large viewport so phones' address bars
+   don't resize it while scrolling. */
 .wall { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; overflow: hidden; contain: strict;
   background: var(--wall); transform: translateZ(0); }
-.wall::before { content: ""; position: absolute; inset: 0; transition: opacity .7s ease;
-  background: radial-gradient(circle, var(--dot) 1.1px, transparent 1.6px) center / 22px 22px; }
-:root[data-bg=plain] .wall::before { display: none; }
+.wall::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, var(--dot) 1.1px, transparent 1.6px) center / 22px 22px; }
 .wall i { display: none; }
-:root[data-bg=die] .wall, :root[data-bg=routing] .wall { background: var(--ground) center / cover no-repeat; }
-:root[data-bg=die] .wall { background-image: url(../img/bg/die-t.webp); }
-:root[data-bg=routing] .wall { background-image: url(../img/bg/routing-t.webp); }
-:root[data-bg=die] .wall::before { display: block; background: center / cover no-repeat url(../img/bg/die.webp); }
-:root[data-bg=routing] .wall::before { display: block; background: center / cover no-repeat url(../img/bg/routing.webp); }
-@media (max-width: 800px) {
-  :root[data-bg=die] .wall::before { background-image: url(../img/bg/die-m.webp); }
-  :root[data-bg=routing] .wall::before { background-image: url(../img/bg/routing-m.webp); }
-}
-.js-wall[data-bg=die] .wall:not(.ready)::before, .js-wall[data-bg=routing] .wall:not(.ready)::before { opacity: 0; }
-.wall.now::before { transition: none; }
-:root[data-bg=die] .wall::after, :root[data-bg=routing] .wall::after { content: ""; position: absolute; inset: 0; background: var(--scrim); }
 
 /* ---------- moving between pages and looks: a soft cross-fade ----------
    (No element gets its own view-transition-name: that would cut glass inside it off from the page behind.) */
@@ -115,7 +96,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
              --lg-filter in Chrome/Edge), or a light frost elsewhere; with the tint and inset bevel light.
    ::after   the rim: lit from the top left, with a faint rainbow where the edge splits light.
    .sheen    (added by glass.js) a soft light under the pointer and a flash where you press.
-   The element itself has no backdrop-filter, so glass inside glass still sees the picture. */
+   The element itself has no backdrop-filter, so glass inside glass still sees the background. */
 .glass { position: relative; isolation: isolate; border-radius: var(--r-lg); box-shadow: var(--shadow);
   --tint: var(--glass); --fx: var(--lg-filter, var(--blur)); }
 .glass::before {
@@ -131,8 +112,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 .glass.hi { --tint: var(--glass-hi); }
-:root[data-bg=die] :is(.hero-copy, .count, .tile, .ext, .course, .pager a, .stat),
-:root[data-bg=routing] :is(.hero-copy, .count, .tile, .ext, .course, .pager a, .stat) { text-shadow: 0 0 1px var(--halo), 0 0 12px color-mix(in srgb, var(--halo) 70%, transparent); }
 /* the menu bar frosts over when page text scrolls under it, so its labels stay readable */
 .topbar.scrolled .nav { --tint: var(--glass-reg); --fx: var(--lg-filter-soft, var(--blur-reg)); }
 /* reading surfaces are frosted so long text stays easy to read; "Frosted" in Appearance makes everything frosted */
@@ -178,7 +157,6 @@ main { max-width: 1240px; margin: 0 auto; padding: 26px 16px 40px; outline: none
 .section-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 0 4px 14px; flex-wrap: wrap; }
 .section-head h2 { font-size: clamp(24px, 3vw, 30px); }
 .section-head p { margin: 4px 0 0; color: var(--ink2); }
-:root[data-bg=die] .section-head :is(h2, p), :root[data-bg=routing] .section-head :is(h2, p) { text-shadow: 0 0 2px var(--halo), 0 0 10px var(--halo), 0 0 22px var(--halo); }
 .boot { padding: 40px; }
 .foot { max-width: 1240px; margin: 0 auto; padding: 0 16px 110px; }
 .foot-in { padding: 22px 26px; font-size: 14px; color: var(--ink2); }
@@ -526,14 +504,9 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 30px; }
 .look .seg button { display: inline-flex; align-items: center; gap: 7px; }
 .look p { margin: 0; }
 .sw { width: 18px; height: 18px; border-radius: 6px; flex: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45), 0 1px 3px rgba(0, 0, 0, .25); }
-.sw-die { background: #241c3a url(../img/bg/die-t.webp) center / cover; }
-.sw-routing { background: #eef1f7 url(../img/bg/routing-t.webp) center / cover; }
 .sw-auto { background: conic-gradient(from 45deg, #eef1f7 0 50%, #1c1830 0 100%); }
-.sw-plain { background: var(--wall); }
-.sw-grid { background: radial-gradient(circle, var(--dot) 1px, transparent 1.4px) center / 5px 5px, var(--wall); }
 .sw-light { background: linear-gradient(135deg, #d2e1ff, #eadcf9); }
 .sw-dark { background: linear-gradient(135deg, #1b2d68, #0f4250); }
-.look .seg button[aria-disabled=true] { opacity: .45; cursor: default; }
 
 /* ---------- skip link, toast ---------- */
 .skip { position: fixed; left: 12px; top: -80px; z-index: 100; padding: 10px 16px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 600; }
