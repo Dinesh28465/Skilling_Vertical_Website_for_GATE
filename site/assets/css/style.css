@@ -19,6 +19,9 @@
   --disp-a: rgba(255, 40, 90, .6); --disp-b: rgba(30, 150, 255, .65); --disp-c: rgba(255, 190, 40, .45); --disp-d: rgba(140, 70, 255, .55);
   --scrim: linear-gradient(180deg, rgba(240, 244, 251, .22), rgba(240, 244, 251, .44));
   --halo: rgba(240, 244, 251, .95);
+  --wall: radial-gradient(80vmax 60vmax at 6% -12%, #d2e1ff 0%, rgba(210, 225, 255, 0) 70%),
+    radial-gradient(75vmax 60vmax at 104% 108%, #eadcf9 0%, rgba(234, 220, 249, 0) 68%), #eef1f6;
+  --dot: rgba(48, 66, 120, .14);
   --line: rgba(17, 24, 39, .09);
   --fill: rgba(17, 24, 39, .06);
   --fill-2: rgba(17, 24, 39, .1);
@@ -39,6 +42,9 @@
     --glass: rgba(14, 18, 30, .18); --glass-reg: rgba(14, 18, 30, .62); --glass-hi: rgba(40, 46, 62, .76); --glass-lo: rgba(20, 26, 40, .3); --btn: rgba(30, 36, 54, .46);
     --rim: rgba(255, 255, 255, .62); --rim-lo: rgba(255, 255, 255, .16); --sheen: rgba(255, 255, 255, .26);
     --scrim: linear-gradient(180deg, rgba(4, 6, 14, .3), rgba(4, 6, 14, .54)); --halo: rgba(4, 6, 14, .9);
+    --wall: radial-gradient(80vmax 60vmax at 6% -12%, #1b2d68 0%, rgba(27, 45, 104, 0) 70%),
+      radial-gradient(75vmax 60vmax at 104% 108%, #0f4250 0%, rgba(15, 66, 80, 0) 66%), #090e1c;
+    --dot: rgba(170, 190, 255, .12);
     --line: rgba(255, 255, 255, .1); --fill: rgba(255, 255, 255, .08); --fill-2: rgba(255, 255, 255, .13);
     --shadow: 0 20px 60px -12px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .35);
     --ok: #4cd080; --warn: #ffb547; --bad: #ff7468;
@@ -51,6 +57,9 @@
   --glass: rgba(14, 18, 30, .18); --glass-reg: rgba(14, 18, 30, .62); --glass-hi: rgba(40, 46, 62, .76); --glass-lo: rgba(20, 26, 40, .3); --btn: rgba(30, 36, 54, .46);
   --rim: rgba(255, 255, 255, .62); --rim-lo: rgba(255, 255, 255, .16); --sheen: rgba(255, 255, 255, .26);
   --scrim: linear-gradient(180deg, rgba(4, 6, 14, .3), rgba(4, 6, 14, .54)); --halo: rgba(4, 6, 14, .9);
+    --wall: radial-gradient(80vmax 60vmax at 6% -12%, #1b2d68 0%, rgba(27, 45, 104, 0) 70%),
+      radial-gradient(75vmax 60vmax at 104% 108%, #0f4250 0%, rgba(15, 66, 80, 0) 66%), #090e1c;
+    --dot: rgba(170, 190, 255, .12);
   --line: rgba(255, 255, 255, .1); --fill: rgba(255, 255, 255, .08); --fill-2: rgba(255, 255, 255, .13);
   --shadow: 0 20px 60px -12px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .35);
   --ok: #4cd080; --warn: #ffb547; --bad: #ff7468;
@@ -70,32 +79,31 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-/* ---------- wallpaper: routing (light) or die shot (dark) ----------
-   The 2-4 KB preview sits on .wall; the full picture is on ::before and fades in once loaded (look.js).
+/* ---------- background ----------
+   Default: a calm two-colour wash (no image to download). "Dot grid" adds a faint layout-editor grid that
+   gives the glass something to bend. The die-shot (dark) and routing (light) pictures are optional: their
+   2-4 KB preview sits on .wall and the full picture fades in on ::before once loaded (look.js).
    Height uses the large viewport so phones' address bars don't resize it while scrolling. */
 .wall { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; overflow: hidden; contain: strict;
-  background: var(--ground) url(../img/bg/routing-t.webp) center / cover no-repeat; transform: translateZ(0); }
-.wall::before { content: ""; position: absolute; inset: 0; background: center / cover no-repeat url(../img/bg/routing.webp); transition: opacity .7s ease; }
-.js-wall .wall:not(.ready)::before { opacity: 0; }
-.wall.now::before { transition: none; }
-.wall::after { content: ""; position: absolute; inset: 0; background: var(--scrim); }
+  background: var(--wall); transform: translateZ(0); }
+.wall::before { content: ""; position: absolute; inset: 0; display: none; transition: opacity .7s ease; }
 .wall i { display: none; }
-@media (max-width: 800px) { .wall::before { background-image: url(../img/bg/routing-m.webp); } }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme=light]) .wall { background-image: url(../img/bg/die-t.webp); }
-  :root:not([data-theme=light]) .wall::before { background-image: url(../img/bg/die.webp); }
+:root[data-bg=grid] .wall::before { display: block; background: radial-gradient(circle, var(--dot) 1.1px, transparent 1.6px) center / 22px 22px; }
+:root[data-bg=die] .wall, :root[data-bg=routing] .wall { background: var(--ground) center / cover no-repeat; }
+:root[data-bg=die] .wall { background-image: url(../img/bg/die-t.webp); }
+:root[data-bg=routing] .wall { background-image: url(../img/bg/routing-t.webp); }
+:root[data-bg=die] .wall::before { display: block; background: center / cover no-repeat url(../img/bg/die.webp); }
+:root[data-bg=routing] .wall::before { display: block; background: center / cover no-repeat url(../img/bg/routing.webp); }
+@media (max-width: 800px) {
+  :root[data-bg=die] .wall::before { background-image: url(../img/bg/die-m.webp); }
+  :root[data-bg=routing] .wall::before { background-image: url(../img/bg/routing-m.webp); }
 }
-:root[data-theme=dark] .wall { background-image: url(../img/bg/die-t.webp); }
-:root[data-theme=dark] .wall::before { background-image: url(../img/bg/die.webp); }
-@media (prefers-color-scheme: dark) and (max-width: 800px) { :root:not([data-theme=light]) .wall::before { background-image: url(../img/bg/die-m.webp); } }
-@media (max-width: 800px) { :root[data-theme=dark] .wall::before { background-image: url(../img/bg/die-m.webp); } }
+.js-wall[data-bg=die] .wall:not(.ready)::before, .js-wall[data-bg=routing] .wall:not(.ready)::before { opacity: 0; }
+.wall.now::before { transition: none; }
+:root[data-bg=die] .wall::after, :root[data-bg=routing] .wall::after { content: ""; position: absolute; inset: 0; background: var(--scrim); }
 
-/* ---------- moving between pages and looks: a soft cross-fade, the background and menu bar stay put ---------- */
-.topbar { view-transition-name: topbar; }
-:root.vt-look .topbar { view-transition-name: none; }
-::view-transition-group(topbar) { animation: none; }
-::view-transition-old(topbar) { display: none; }
-::view-transition-new(topbar) { animation: none; }
+/* ---------- moving between pages and looks: a soft cross-fade ----------
+   (No element gets its own view-transition-name: that would cut glass inside it off from the page behind.) */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .26s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
 :root.vt-look::view-transition-old(root), :root.vt-look::view-transition-new(root) { animation-duration: .55s; }
 
@@ -380,7 +388,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 30px; }
 .weeks { display: grid; gap: 14px; margin-top: 18px; }
 .week { padding: 16px 18px; }
 .week.now { box-shadow: var(--shadow), inset 0 1px 0 var(--rim), 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent); }
-.week.past { opacity: .78; }
+.week.past > * { opacity: .78; }   /* dim the contents, not the glass (opacity on the card would cut its glass off from the page) */
 .week-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 .week-top h3 { font-size: 18px; }
 .week-top .when { color: var(--ink3); font-size: 14px; }
@@ -522,6 +530,11 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 30px; }
 .sw-die { background: #241c3a url(../img/bg/die-t.webp) center / cover; }
 .sw-routing { background: #eef1f7 url(../img/bg/routing-t.webp) center / cover; }
 .sw-auto { background: conic-gradient(from 45deg, #eef1f7 0 50%, #1c1830 0 100%); }
+.sw-plain { background: var(--wall); }
+.sw-grid { background: radial-gradient(circle, var(--dot) 1px, transparent 1.4px) center / 5px 5px, var(--wall); }
+.sw-light { background: linear-gradient(135deg, #d2e1ff, #eadcf9); }
+.sw-dark { background: linear-gradient(135deg, #1b2d68, #0f4250); }
+.look .seg button[aria-disabled=true] { opacity: .45; cursor: default; }
 
 /* ---------- skip link, toast ---------- */
 .skip { position: fixed; left: 12px; top: -80px; z-index: 100; padding: 10px 16px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 600; }

@@ -31,11 +31,11 @@
   /* bezel: how far in from the edge the glass curves (px); scale: how strongly it bends;
      chroma: how far apart red and blue land (0.3 = blue bends 30% more than green, red 30% less) */
   const RULES = [
-    ['.nav', { bezel: 22, scale: 56, chroma: .28 }],
-    ['.hero-copy, .count', { bezel: 54, scale: 100, chroma: .24 }],
-    ['.tile, .ext, .course, .pager a', { bezel: 38, scale: 84, chroma: .32 }],
-    ['.stat', { bezel: 22, scale: 50, chroma: .34 }],
-    ['.btn:not(.ghost), .search-btn, .account-btn', { bezel: 21, scale: 50, chroma: .36 }]
+    ['.nav', { bezel: 22, scale: 50, chroma: .28 }],
+    ['.hero-copy, .count', { bezel: 50, scale: 84, chroma: .24 }],
+    ['.tile, .ext, .course, .pager a', { bezel: 34, scale: 70, chroma: .32 }],
+    ['.stat', { bezel: 20, scale: 44, chroma: .34 }],
+    ['.btn:not(.ghost), .search-btn, .account-btn', { bezel: 20, scale: 44, chroma: .36 }]
   ];
   const ALL = RULES.map(r => r[0]).join(', ');
   const NS = 'http://www.w3.org/2000/svg';
@@ -65,7 +65,7 @@
         let nx, ny;                                                    // outward direction of the edge
         if (ul > 0) { nx = ux / ul * Math.sign(px); ny = uy / ul * Math.sign(py); }
         else if (nx0 > ny0) { nx = Math.sign(px); ny = 0; } else { nx = 0; ny = Math.sign(py); }
-        const s = dist / bezel, m = Math.pow(1 - s, 1.6) * (1 - Math.pow(1 - s, 12) * .3);
+        const s = dist / bezel, m = Math.pow(1 - s, 2.2);              // smooth: bends most at the rim, no sudden stretch
         d[k] = 128 - nx * m * 127; d[k + 1] = 128 - ny * m * 127;     // look further inside near the rim: a convex edge
       }
     }
@@ -283,9 +283,14 @@
   function paint() {
     if (!box) return;
     const s = L.get();
-    box.querySelectorAll('[data-look]').forEach(b => b.setAttribute('aria-pressed', String(s[b.dataset.look] === b.dataset.v)));
+    box.querySelectorAll('[data-look]').forEach(b => {
+      b.setAttribute('aria-pressed', String(s[b.dataset.look] === b.dataset.v));
+      if (b.dataset.look === 'mode') { if (s.picture) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); }
+    });
     const note = box.querySelector('#lookNote');
-    if (note) note.textContent = !canRefract ? 'Light bending needs Chrome or Edge. This browser shows frosted glass with the same highlights.'
+    if (note) note.textContent = s.picture ? `The ${s.bg === 'die' ? 'die shot is always dark' : 'routing picture is always light'}, so Mode is set by the picture.`
+      : s.bg === 'plain' && canRefract && s.fx !== 'off' ? 'Tip: on a plain background the glass has little to bend. Choose Dot grid to see the light bending and colour split.'
+      : !canRefract ? 'Light bending needs Chrome or Edge. This browser shows frosted glass with the same highlights.'
       : s.glass === 'frosted' ? 'Frosted glass is easiest to read. Light bending is paused while it is on.'
       : s.fx === 'auto' && (lowPower || slowHere()) ? 'Light bending is off on this device to keep scrolling smooth. Choose On to try it.' : '';
   }
