@@ -189,6 +189,7 @@
     const app = document.getElementById('app');
     if (app) mo.observe(app, { childList: true, subtree: true });
     setOn(fxWanted());
+    now();   /* build the pieces on screen straight away rather than waiting for idle time */
   }
 
   /* ======================================================================
