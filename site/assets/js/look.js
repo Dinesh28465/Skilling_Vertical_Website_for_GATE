@@ -1,6 +1,6 @@
 /* GATE EC Hub: applies the visitor's Appearance choices before the page draws (no flash of the wrong look),
    fades a background picture in over its tiny preview, and cross-fades when the look changes.
-   bg:    plain (calm two-colour wash, default) | grid (the wash with a faint dot grid) |
+   bg:    grid (calm two-colour wash with a faint dot grid, default) | plain (the wash alone) |
           die (die-shot picture, always dark) | routing (routing picture, always light)
    mode:  auto (match the device) | light | dark      (pictures set their own mode)
    glass: clear | frosted
@@ -11,7 +11,7 @@
   try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { s = {}; }
   if (s.bg === 'auto') delete s.bg;                       // older setting: "match my device" is now under Mode
   var BGS = { plain: 1, grid: 1, die: 1, routing: 1 };
-  var bg = function () { return BGS[s.bg] ? s.bg : 'plain'; };
+  var bg = function () { return BGS[s.bg] ? s.bg : 'grid'; };
   var picture = function () { return bg() === 'die' || bg() === 'routing'; };
   d.classList.add('js-wall');
   function apply() {

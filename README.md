@@ -94,9 +94,10 @@ stored in `site/assets/vendor/firebase` instead of being loaded from a CDN.
 
 ## Look and feel
 
-- **Backgrounds:** by default a calm two-colour wash drawn in CSS (no image to download): deep navy into teal in
-  dark mode, pale blue into lavender in light mode. The colours are `--wall` in `style.css`. Appearance also offers
-  a faint **dot grid** (gives the glass something to bend) and two pictures in `site/assets/img/bg/`: `die.webp`
+- **Backgrounds:** by default a calm two-colour wash drawn in CSS (no image to download) with a faint dot grid
+  that gives the glass something to bend: near-black with a faint navy glow in dark mode, pale blue into lavender in
+  light mode. The colours are `--wall` and `--dot` in `style.css`. Appearance also offers **Plain** (no dots) and
+  two pictures in `site/assets/img/bg/`: `die.webp`
   (die shot, always dark) and `routing.webp` (always light), each with a phone size (`-m`) and a 2–4 KB preview
   (`-t`). The pictures were drawn in code for this site, so they're free to use.
 - **Appearance** (bottom of every page) lets each visitor choose the background, light or dark mode (or match the
