@@ -90,7 +90,8 @@ there is no server of our own.
 
 Other security measures: a Content-Security-Policy in `site/index.html` allows scripts only from this site, Google
 sign-in and (if switched on) GoatCounter; all report text is shown as plain text, never as HTML; the Firebase SDK is
-stored in `site/assets/vendor/firebase` instead of being loaded from a CDN.
+stored in `site/assets/vendor/firebase` instead of being loaded from a CDN. That sign-in code only loads for people who
+use it (signed in on that browser before, or opening Account or Feedback), so most visits skip about 110 KB.
 
 ## Look and feel
 
@@ -103,8 +104,10 @@ stored in `site/assets/vendor/firebase` instead of being loaded from a CDN.
   - Small pieces of glass bend the picture at their edges and split it into red, green and blue (Chrome and Edge).
   - Pieces you press spring back and flash with light where you touch.
   - Reading surfaces (topic pages, planner, forms) use frosted glass so text stays easy to read.
-  - Light bending is off by default on phones and slower computers, and pauses for a moment while the page
-    scrolls, to keep things smooth.
+  - Light bending is off by default on phones and slower computers, and switches itself off if scrolling is slow
+    on a device (Auto), to keep things smooth.
+- **Fonts** are self-hosted in `site/assets/fonts` (Inter, plus a small Noto Sans Math subset for symbols), so pages
+  don't wait on Google Fonts. If the guides start using new math symbols, run `tools/subset_math_font.py`.
 
 ## Maintenance that runs on its own
 

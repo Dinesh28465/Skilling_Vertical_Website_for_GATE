@@ -1,12 +1,22 @@
 /* GATE EC Hub — liquid glass theme
    Light and dark follow the system; a data-theme="light|dark" on <html> overrides it. */
+/* fonts are self-hosted (SIL OFL, licences in assets/fonts); the browser fetches a file only for the characters a page uses */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(../fonts/inter-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(../fonts/inter-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(../fonts/inter-greek.woff2) format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+/* shortcut: the math font holds only the symbols the site uses today; run tools/subset_math_font.py when the guides add new ones */
+@font-face { font-family: "Noto Sans Math"; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/noto-sans-math-subset.woff2) format("woff2");
+  unicode-range: U+0307, U+042F, U+2143, U+2190, U+2192, U+2194, U+2197, U+21D2, U+21D4, U+2200, U+2207-2208, U+220B, U+2211, U+2217, U+221A, U+221D-221E, U+2220, U+2229-222B, U+223F, U+2248, U+224B, U+2260-2261, U+2264-2265, U+226A-226B, U+2282-2283, U+2286-2287, U+22A5, U+230A-230B, U+25A0, U+25B7, U+25CB, U+2605, U+2713, U+29A3, U+1D437, U+1D447, U+1D449, U+1D707; }
 :root {
   color-scheme: light;
   --ground: #e9eef6;
   --ink: #0f131b;
   --ink2: #444c5c;
   --ink3: #5a6375;
-  --accent: #0a66f0;
+  --accent: #0a66f0; --btn-primary: color-mix(in srgb, var(--accent) 84%, #0a2a66);
   --accent-ink: #0656cc;
   --glass: rgba(255, 255, 255, .16);        /* clear glass: controls, tiles, hero */
   --glass-reg: rgba(255, 255, 255, .6);     /* frosted glass: reading surfaces */
@@ -36,7 +46,7 @@
   :root:not([data-theme=light]) {
     color-scheme: dark;
     --ground: #0b0d12; --ink: #f2f4f8; --ink2: #c3c9d4; --ink3: #9ca4b4;
-    --accent: #4d94ff; --accent-ink: #8ab8ff;
+    --accent: #4d94ff; --accent-ink: #8ab8ff; --btn-primary: color-mix(in srgb, var(--accent) 62%, #0a2a66);
     --glass: rgba(255, 255, 255, .05); --glass-reg: rgba(24, 28, 38, .66); --glass-hi: rgba(56, 62, 78, .8); --glass-lo: rgba(255, 255, 255, .045); --btn: rgba(255, 255, 255, .08);
     --rim: rgba(255, 255, 255, .24); --rim-lo: rgba(255, 255, 255, .07); --sheen: rgba(255, 255, 255, .16);
     --edge-top: rgba(255, 255, 255, .26); --edge-mid: rgba(255, 255, 255, .07); --edge-bot: rgba(255, 255, 255, .12); --edge-ring: rgba(255, 255, 255, .08);
@@ -51,7 +61,7 @@
 :root[data-theme=dark] {
   color-scheme: dark;
   --ground: #0b0d12; --ink: #f2f4f8; --ink2: #c3c9d4; --ink3: #9ca4b4;
-  --accent: #4d94ff; --accent-ink: #8ab8ff;
+  --accent: #4d94ff; --accent-ink: #8ab8ff; --btn-primary: color-mix(in srgb, var(--accent) 62%, #0a2a66);
   --glass: rgba(255, 255, 255, .05); --glass-reg: rgba(24, 28, 38, .66); --glass-hi: rgba(56, 62, 78, .8); --glass-lo: rgba(255, 255, 255, .045); --btn: rgba(255, 255, 255, .08);
   --rim: rgba(255, 255, 255, .24); --rim-lo: rgba(255, 255, 255, .07); --sheen: rgba(255, 255, 255, .16);
   --edge-top: rgba(255, 255, 255, .26); --edge-mid: rgba(255, 255, 255, .07); --edge-bot: rgba(255, 255, 255, .12); --edge-ring: rgba(255, 255, 255, .08);
@@ -66,10 +76,15 @@
 
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; overflow-x: clip; scrollbar-gutter: stable; }
+[hidden] { display: none !important; }
 body { margin: 0; min-height: 100vh; background: var(--ground); color: var(--ink); font: 16px/1.6 var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; }
 a { color: var(--accent-ink); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
-h1, h2, h3, h4 { font-family: var(--font-d); letter-spacing: -.022em; margin: 0; line-height: 1.12; }
+:where(p:not(.foot-links), li, td, .prose) > a:not(.btn, .chip, .find) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+h1, h2, h3, h4 { font-family: var(--font-d); letter-spacing: -.022em; margin: 0; line-height: 1.12; text-wrap: balance; }
+a, button, input, select, textarea, label, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.stat b, .ring .num b, output, .alloc-row { font-variant-numeric: tabular-nums; }
+.palette-results, .more-sheet { overscroll-behavior: contain; }
 p { margin: 0 0 .8em; }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; border-radius: 10px; }
@@ -137,6 +152,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 999px; max-width: 1240px; width: 100%; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px; color: var(--ink); font-weight: 650; letter-spacing: -.01em; white-space: nowrap; }
 .brand:hover { text-decoration: none; }
+.logo:empty::before { content: "G"; }   /* drawn by CSS so the link's name is just "GATE EC Hub home" */
 .logo { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 700 17px/1 var(--font-d);
   background: radial-gradient(circle at 30% 25%, #8cc0ff, var(--accent) 60%, #0846b0); box-shadow: inset 0 1px 1px rgba(255,255,255,.6), 0 4px 12px rgba(10,102,240,.35); }
 .tabs { position: relative; display: flex; gap: 2px; margin: 0 auto; padding: 3px; border-radius: 999px; background: var(--fill); }
@@ -152,7 +168,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .search-btn kbd { font: 600 12px/1 var(--font); padding: 4px 7px; border-radius: 6px; background: var(--glass-hi); color: var(--ink3); }
 
 /* ---------- layout ---------- */
-main { max-width: 1240px; margin: 0 auto; padding: 26px 16px 40px; outline: none; }
+main { max-width: 1240px; min-height: 100vh; margin: 0 auto; padding: 26px 16px 40px; outline: none; }
 .section { margin-top: 34px; }
 .section-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 0 4px 14px; flex-wrap: wrap; }
 .section-head h2 { font-size: clamp(24px, 3vw, 30px); }
@@ -166,14 +182,15 @@ main { max-width: 1240px; margin: 0 auto; padding: 26px 16px 40px; outline: none
 
 /* ---------- buttons, chips ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 999px; border: 0;
-  background: var(--btn); color: var(--ink); font-weight: 600; cursor: pointer; text-decoration: none !important; white-space: nowrap;
+  background: var(--btn); color: var(--ink); font-weight: 600; cursor: pointer; text-decoration: none !important; white-space: nowrap; max-width: 100%;
   -webkit-backdrop-filter: var(--lg-filter, var(--blur)); backdrop-filter: var(--lg-filter, var(--blur));
   box-shadow: inset 0 1px 0 var(--edge-top), inset 0 0 0 1px var(--edge-ring), 0 6px 16px -8px rgba(0,0,0,.28); }
 .btn:hover { background: color-mix(in srgb, var(--btn) 70%, var(--glass-hi)); }
-.btn.primary { background: color-mix(in srgb, var(--accent) 84%, transparent); color: #fff;
+.btn.primary { background: var(--btn-primary); color: #fff;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 10px 26px -10px color-mix(in srgb, var(--accent) 75%, transparent); }
-.btn.primary:hover { background: color-mix(in srgb, var(--accent) 92%, white); }
+.btn.primary:hover { background: color-mix(in srgb, var(--btn-primary) 94%, white); }
 .btn.small { min-height: 36px; padding: 0 14px; font-size: 14px; }
+.btn.wrap { white-space: normal; text-align: center; line-height: 1.3; padding-block: 10px; }
 .btn.ghost, button.ghost { background: transparent; box-shadow: none; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 button.ghost { border: 0; padding: 8px; border-radius: 999px; cursor: pointer; color: var(--ink2); display: grid; place-items: center; }
 button.ghost:hover { background: var(--fill); }
@@ -262,7 +279,7 @@ a.chip:hover { background: var(--fill-2); text-decoration: none; color: var(--in
 .pane { display: flex; flex-direction: column; gap: 16px; }
 .head-card { padding: clamp(20px, 3vw, 32px); border-radius: var(--r-xl); }
 .crumbs { display: flex; gap: 6px; flex-wrap: wrap; font-size: 13.5px; color: var(--ink3); margin-bottom: 10px; }
-.crumbs a { color: var(--ink2); }
+.crumbs a { color: var(--ink2); padding-block: 2px; }
 .head-card h1 { font-size: clamp(28px, 4vw, 42px); letter-spacing: -.03em; }
 .head-row { display: flex; gap: 18px; align-items: center; }
 .head-row .glyph { width: 64px; height: 64px; border-radius: 20px; font-size: 22px; }
@@ -337,7 +354,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 30px; }
 .range-row { display: flex; align-items: center; gap: 14px; }
 .range-row output { min-width: 86px; text-align: right; font-weight: 700; font-size: 18px; }
 .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--fill); flex-wrap: wrap; }
-.seg button { border: 0; background: transparent; min-height: 36px; padding: 0 13px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--ink2); cursor: pointer; transition: background-color .25s, color .2s, box-shadow .25s; }
+.seg button { flex: 1 1 auto; border: 0; background: transparent; min-height: 36px; padding: 0 13px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--ink2); cursor: pointer; transition: background-color .25s, color .2s, box-shadow .25s; }
 .seg button[aria-pressed=true] { background: var(--glass-hi); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.12), inset 0 1px 0 var(--rim); }
 .know { display: grid; gap: 2px; }
 .know-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
@@ -393,6 +410,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 30px; }
 .res-list { padding: 6px 18px; }
 .res-item { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
 .res-item:first-child { border-top: 0; }
+.res-item { content-visibility: auto; contain-intrinsic-size: auto 150px; }   /* 588 rows: off-screen ones skip layout and paint */
 .res-item a.name { font-weight: 600; color: var(--ink); font-size: 15.5px; overflow-wrap: anywhere; }
 .res-item .d, .course b, .course span, .week-peek a, .item a { overflow-wrap: anywhere; }
 .res-item a.name:hover { color: var(--accent-ink); }
@@ -418,6 +436,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 30px; }
 .palette-card { width: min(680px, 100%); border-radius: 26px; padding: 10px; --tint: var(--glass-hi); }
 .palette-field { display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 12px; }
 .palette-field input { flex: 1; height: 50px; border: 0; background: transparent; font-size: 18px; outline: none; }
+.palette-field:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 16px; }
 .palette-results { max-height: 56vh; overflow: auto; border-top: 1px solid var(--line); padding-top: 6px; }
 .palette-results a { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; color: var(--ink); }
 .palette-results a:hover, .palette-results a.sel { background: var(--fill-2); text-decoration: none; }
@@ -460,6 +479,10 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 30px; }
   .know-row { grid-template-columns: 34px minmax(0, 1fr); }
   .know-row .seg { grid-column: 1 / -1; }
   .res-item { grid-template-columns: 1fr; gap: 6px; }
+  .seg button { padding: 0 10px; }
+  .prose table.plain tr { display: grid; padding: 10px 12px; border-top: 1px solid var(--line); }
+  .prose table.plain td { border: 0; padding: 3px 0; }
+  .prose table.plain td:first-child strong { white-space: normal; }
   .pager { grid-template-columns: 1fr; }
   .prose table.res thead { display: none; }
   .prose table.res tr { display: grid; padding: 10px 12px; border-top: 1px solid var(--line); }

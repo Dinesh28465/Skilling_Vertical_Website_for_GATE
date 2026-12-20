@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.goatcounter.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://*.goatcounter.com; frame-src https://gate-ec-hub.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com https://gc.zgo.at; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.googleusercontent.com https://*.goatcounter.com; connect-src 'self' https://*.googleapis.com https://apis.google.com https://*.goatcounter.com; frame-src https://gate-ec-hub.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="asset-version" content="__V__">
 <title>GATE EC Hub</title>
-<meta name="claude:search" content="An all-in-one resource website for GATE Electronics and Communication aspirants. Students browse ten subjects topic by topic, click straight through to NPTEL lectures, YouTube videos, MIT OCW notes, textbooks and past GATE questions, build a personalised week-by-week study planner, sign in to save progress, and send feedback. Frosted liquid-glass panels float over a colourful blurred wallpaper, like an Apple-style study portal.">
+<meta name="claude:search" content="An all-in-one resource website for GATE Electronics and Communication aspirants. Students browse ten subjects topic by topic, click straight through to NPTEL lectures, YouTube videos, MIT OCW notes, textbooks and past GATE questions, build a personalised week-by-week study planner, sign in to save progress, and send feedback. Clear liquid-glass panels sit on a calm dotted background, in light or dark mode.">
 <meta name="description" content="Free, TA-curated GATE EC resources: topic-wise NPTEL lectures, books, notes, past questions and a personalised week-by-week study planner.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="GATE EC Hub: every GATE EC resource, one click away">
@@ -15,17 +15,15 @@
 <meta property="og:image" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/assets/img/og.png">
 <meta property="og:url" content="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#e9eef6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#070b14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef1f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://dinesh28465.github.io/Skilling_Vertical_Website_for_GATE/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/img/icon-192.png">
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GATE EC Hub">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
+<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css?v=__V__">
 <script src="assets/js/config.js?v=__V__"></script>
 <script src="assets/js/look.js?v=__V__"></script>
@@ -37,17 +35,17 @@
 <header class="topbar">
   <nav class="nav glass" aria-label="Main">
     <a class="brand" href="#home" aria-label="GATE EC Hub home">
-      <span class="logo">G</span><span class="brand-name">GATE EC Hub</span>
+      <span class="logo" aria-hidden="true"></span><span class="brand-name">GATE EC Hub</span>
     </a>
-    <div class="tabs" role="list">
+    <div class="tabs">
       <span class="lens" aria-hidden="true"></span>
-      <a role="listitem" href="#home" data-tab="home"><svg class="i"><use href="#i-home"/></svg><span>Home</span></a>
-      <a role="listitem" href="#subjects" data-tab="subjects"><svg class="i"><use href="#i-book"/></svg><span>Subjects</span></a>
-      <a role="listitem" href="#planner" data-tab="planner"><svg class="i"><use href="#i-cal"/></svg><span>Planner</span></a>
-      <a role="listitem" href="#resources" data-tab="resources"><svg class="i"><use href="#i-layers"/></svg><span>Resources</span></a>
-      <a role="listitem" href="#beyond" data-tab="beyond" class="wide"><svg class="i"><use href="#i-target"/></svg><span>Beyond GATE</span></a>
-      <a role="listitem" href="#feedback" data-tab="feedback" class="wide"><svg class="i"><use href="#i-chat"/></svg><span>Feedback</span></a>
-      <a role="listitem" href="#about" data-tab="about" class="wide"><svg class="i"><use href="#i-info"/></svg><span>About</span></a>
+      <a href="#home" data-tab="home"><svg class="i"><use href="#i-home"/></svg><span>Home</span></a>
+      <a href="#subjects" data-tab="subjects"><svg class="i"><use href="#i-book"/></svg><span>Subjects</span></a>
+      <a href="#planner" data-tab="planner"><svg class="i"><use href="#i-cal"/></svg><span>Planner</span></a>
+      <a href="#resources" data-tab="resources"><svg class="i"><use href="#i-layers"/></svg><span>Resources</span></a>
+      <a href="#beyond" data-tab="beyond" class="wide"><svg class="i"><use href="#i-target"/></svg><span>Beyond GATE</span></a>
+      <a href="#feedback" data-tab="feedback" class="wide"><svg class="i"><use href="#i-chat"/></svg><span>Feedback</span></a>
+      <a href="#about" data-tab="about" class="wide"><svg class="i"><use href="#i-info"/></svg><span>About</span></a>
       <button type="button" class="more-btn" id="moreBtn" aria-expanded="false" aria-controls="moreSheet"><svg class="i"><use href="#i-dots"/></svg><span>More</span></button>
     </div>
     <button class="search-btn" type="button" id="openSearch" aria-label="Search topics and resources">
@@ -74,7 +72,7 @@
     <h2 id="lookTitle">Appearance</h2>
     <div class="look-row"><span>Mode</span>
       <div class="seg" role="group" aria-label="Light or dark">
-        <button type="button" data-look="mode" data-v="auto"><i class="sw sw-auto" aria-hidden="true"></i>Match my device</button>
+        <button type="button" data-look="mode" data-v="auto"><i class="sw sw-auto" aria-hidden="true"></i>Auto</button>
         <button type="button" data-look="mode" data-v="light"><i class="sw sw-light" aria-hidden="true"></i>Light</button>
         <button type="button" data-look="mode" data-v="dark"><i class="sw sw-dark" aria-hidden="true"></i>Dark</button>
       </div></div>
@@ -104,7 +102,7 @@
   <div class="palette-card glass" role="dialog" aria-modal="true" aria-label="Search">
     <label class="palette-field">
       <svg class="i"><use href="#i-search"/></svg>
-      <input id="q" type="search" placeholder="Search topics and resources, e.g. Bode plot" autocomplete="off">
+      <input id="q" type="search" placeholder="Search topics and resources, e.g. Bode plot…" autocomplete="off">
       <button type="button" class="ghost" id="closeSearch" aria-label="Close search"><svg class="i"><use href="#i-x"/></svg></button>
     </label>
     <div class="palette-results" id="qres" role="listbox"></div>

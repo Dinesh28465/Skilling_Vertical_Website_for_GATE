@@ -1282,7 +1282,6 @@ STATIC_HEAD = """<!DOCTYPE html>
 <meta property="og:url" content="{url}"><meta property="og:image" content="{base}assets/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../assets/img/icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Math&display=swap">
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head><body class="static">
 <div class="wall" aria-hidden="true"><i></i><i></i><i></i><i></i></div>

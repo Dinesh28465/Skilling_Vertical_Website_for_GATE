@@ -25,6 +25,7 @@
   const study = s => s.topics.filter(t => !t.ref);
   const glyph = (s, cls = '') => { const h = HUE[s.id] || ['#8aa', '#577']; return `<span class="glyph ${cls}" style="background:linear-gradient(145deg,${h[0]},${h[1]})" aria-hidden="true">${esc(s.glyph)}</span>`; };
   const linkCount = s => Object.values(s.links || {}).reduce((a, b) => a + b, 0);
+  const nLinks = (n, w = 'link') => `${n} ${w}${n === 1 ? '' : 's'}`;
   const fmtH = h => h < 1 ? `${Math.round(h * 60)} min` : `${Math.round(h * 10) / 10} h`;
   const tHref = (sid, tid) => `#t-${sid}--${tid}`;
 
@@ -173,7 +174,7 @@
     return `<a class="tile glass" href="#s-${s.id}">
       <div class="row" style="justify-content:space-between">${glyph(s)}<span class="chip">≈ ${s.marks} marks</span></div>
       <h3>${esc(s.name)}</h3>
-      <div class="meta">${study(s).length} topics · ${linkCount(s)} links · ~${s.hours} h</div>
+      <div class="meta">${study(s).length} topics · ${nLinks(linkCount(s))} · ~${s.hours} h</div>
       <div class="bar" title="${p.d} of ${p.n} topics done"><i style="width:${Math.round(p.p * 100)}%"></i></div>
     </a>`;
   }
@@ -292,7 +293,7 @@
       <select id="subjSel">${M.map(x => `<option value="${x.id}" ${x.id === s.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
       <div class="prog">${p.d} of ${p.n} topics done<div class="bar"><i style="width:${Math.round(p.p * 100)}%"></i></div></div>
       <button class="btn small toc-toggle" type="button" id="tocToggle">${ic('list')} Topics in ${esc(s.short)}</button>
-      <nav class="toc">${chapters}</nav>
+      <nav class="toc" aria-label="Topics in this subject">${chapters}</nav>
     </aside>`;
   }
 
@@ -312,9 +313,9 @@
         <section class="head-card glass">
           <div class="crumbs"><a href="#subjects">Subjects</a><span>›</span><span>${esc(s.name)}</span></div>
           <div class="head-row">${glyph(s)}<div><h1>${esc(s.name)}</h1></div></div>
-          <div class="tagline"><span class="chip">≈ ${s.marks} marks in GATE</span><span class="chip">${ic('clock')} ~${s.hours} h from scratch</span><span class="chip">${study(s).length} topics</span><span class="chip">${ic('ext')} ${linkCount(s)} direct links</span></div>
+          <div class="tagline"><span class="chip">≈ ${s.marks} marks in GATE</span><span class="chip">${ic('clock')} ~${s.hours} h from scratch</span><span class="chip">${study(s).length} topics</span><span class="chip">${ic('ext')} ${nLinks(linkCount(s), 'direct link')}</span></div>
           <div class="row">
-            ${first ? `<a class="btn primary" href="${tHref(s.id, first.id)}">Start with ${esc(first.title.length > 34 ? first.title.slice(0, 32) + '…' : first.title)} ${ic('right')}</a>` : ''}
+            ${first ? `<a class="btn primary wrap" href="${tHref(s.id, first.id)}">Start with ${esc(first.title.length > 34 ? first.title.slice(0, 32) + '…' : first.title)} ${ic('right')}</a>` : ''}
             ${s.pqs ? `<a class="btn" href="${esc(s.pqs)}" target="_blank" rel="noopener">${ic('target')} Past GATE questions</a>` : ''}
             ${SITE.guides ? `<a class="btn" href="${esc(s.guide)}" target="_blank" rel="noopener">${ic('down')} Full guide (PDF)</a>` : ''}
           </div>
@@ -354,7 +355,7 @@
           </div>
         </section>
         <article class="prose glass" id="topicBody"><p class="muted">Loading resources…</p></article>
-        <nav class="pager">
+        <nav class="pager" id="pager" hidden>
           ${prev ? `<a class="glass" href="${tHref(sid, prev.id)}"><small>${ic('left')} Previous</small>${esc(prev.title)}</a>` : '<span></span>'}
           ${next ? `<a class="glass next" href="${tHref(sid, next.id)}"><small>Next ${ic('right')}</small>${esc(next.title)}</a>` : `<a class="glass next" href="#s-${sid}"><small>Back to ${esc(s.short)} ${ic('right')}</small>All topics</a>`}
         </nav>
@@ -366,9 +367,10 @@
       const body = $('#topicBody');
       if (!body) return;
       body.innerHTML = (c && c[tid]) || '<p class="muted">No resources were listed for this topic in the guide.</p>';
+      const pg = $('#pager'); if (pg) pg.hidden = false;
       const direct = $$('a[href^="http"]:not(.find)', body).length, searches = $$('a.find', body).length;
       const lc = $('#linkCount');
-      if (lc) lc.innerHTML = `${ic('ext')} ${direct} direct link${direct === 1 ? '' : 's'}${searches ? ` · ${searches} search` : ''}`;
+      if (lc) { lc.innerHTML = `${ic('ext')} ${nLinks(direct, 'direct link')}${searches ? ` · ${searches} search` : ''}`; lc.hidden = !direct && !searches; }
     }).catch(() => { const b = $('#topicBody'); if (b) b.innerHTML = '<p>Could not load this subject. Check your connection and reload.</p>'; });
     const s = SUB[sid], t = s.topics.find(x => x.id === tid);
     const rep = $('#reportBtn');
@@ -655,17 +657,18 @@
         <p class="muted" style="margin:8px 0 0;max-width:64ch">Every direct link from the ten TA guides in one list: NPTEL courses, lecture videos, MIT OCW and other notes, practice sets and books. Each one shows the topics that use it.</p></section>
       <section class="filters glass">
         <div class="row">
-          <input type="search" id="rq" placeholder="Search, e.g. Smith chart, Oppenheim, matched filter" value="${esc(rf.q)}" aria-label="Search resources">
+          <input type="search" id="rq" placeholder="Search, e.g. Smith chart, Oppenheim, matched filter…" value="${esc(rf.q)}" aria-label="Search resources">
           <select id="rs" aria-label="Subject"><option value="all">All subjects</option>${M.map(s => `<option value="${s.id}" ${rf.s === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
         </div>
         <div class="seg" role="group" aria-label="Type">${KINDS.map(([v, l]) => `<button type="button" data-k="${v}" aria-pressed="${rf.k === v}">${l}</button>`).join('')}</div>
       </section>
-      <section class="section" style="margin-top:22px"><div class="section-head"><div><h2>NPTEL courses in the guides</h2><p>Every NPTEL course page the TAs point to, with the topics that use it.</p></div><button class="btn small" type="button" id="allCourses" hidden>Show all</button></div><div class="courses" id="courses"></div></section>
-      <section class="section"><div class="section-head"><div><h2>Every link</h2></div></div><div class="res-list glass" id="rlist"><p class="muted" style="padding:16px 0">Loading resources…</p></div></section>`;
+      <section class="section" style="margin-top:22px"><div class="section-head"><div><h2>NPTEL courses in the guides</h2><p>Every NPTEL course page the TAs point to, with the topics that use it.</p></div><button class="btn small" type="button" id="allCourses" hidden>Show all</button></div><div class="courses" id="courses"><p class="muted">Loading resources…</p></div></section>
+      <section class="section" id="rsec" hidden><div class="section-head"><div><h2>Every link</h2></div></div><div class="res-list glass" id="rlist"></div></section>`;
   }
 
   function wireResources() {
     loadResources().then(R => {
+      const sec = $('#rsec'); if (sec) sec.hidden = false;
       const draw = () => {
         const toks = rf.q.toLowerCase().split(/\s+/).filter(Boolean);
         const list = R.filter(r => (rf.s === 'all' || r.s === rf.s) && (rf.k === 'all' || r.k === rf.k) &&
@@ -723,7 +726,7 @@
           allBtn.addEventListener('click', () => { c.innerHTML = groupsArr.map(card).join(''); allBtn.hidden = true; });
         }
       }
-    }).catch(() => { const el = $('#rlist'); if (el) el.innerHTML = '<p>Could not load the resource list. Reload the page to try again.</p>'; });
+    }).catch(() => { const el = $('#courses'); if (el) el.innerHTML = '<p>Could not load the resource list. Reload the page to try again.</p>'; });
   }
 
   /* ---------- about ---------- */
@@ -794,7 +797,7 @@
      ====================================================================== */
   let cloud = null;
   let cst = { ready: false, user: null, admin: false };
-  let cloudStatus = 'off';            // off | loading | ready | failed
+  let cloudStatus = 'off';            // off | idle (not loaded yet) | loading | ready | failed
   let sync = { state: 'idle', at: 0, err: '' };
   let pushTimer = null, lastUid;
   const cloudWanted = () => !!(window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) && !inFrame && /^https?:$/.test(location.protocol);
@@ -872,8 +875,19 @@
     if (sync.state === 'saved') return `<span class="t-ok">${ic('check')} Saved to your account at ${new Date(sync.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</span>`;
     return `${ic('check')} Saves to your account as you go`;
   }
+  /* sign-in code (~110 KB) loads only when it's needed: signed in on this browser before, or opening Account or Feedback */
+  function startCloudIfUsed() {
+    if (!cloudWanted()) return;
+    let seen = null;
+    try { seen = localStorage.getItem('gatehub.cloud'); } catch (e) { /* storage unavailable */ }
+    if (seen === '1' || ['account', 'feedback'].includes(route().v)) return initCloud();
+    cloudStatus = 'idle';
+    /* shortcut: people signed in before this check existed have no flag yet; Firebase's own database tells us. Remove after 2027 */
+    if (seen === null && indexedDB.databases) indexedDB.databases().then(l => { if (l.some(d => d.name === 'firebaseLocalStorageDb')) initCloud(); }).catch(() => {});
+  }
   function initCloud() {
     if (!cloudWanted()) { cloudStatus = 'off'; return; }
+    if (cloudStatus === 'loading' || cloudStatus === 'ready') return;
     cloudStatus = 'loading';
     const fail = () => { if (cloudStatus === 'loading') { cloudStatus = 'failed'; refreshCloudViews(); } };
     window.addEventListener('gatecloud', () => {
@@ -888,6 +902,7 @@
   function onAuth(st) {
     cst = st;
     const uid = st.user ? st.user.uid : null;
+    if (st.ready) try { localStorage.setItem('gatehub.cloud', uid ? '1' : '0'); } catch (e) { /* storage unavailable */ }
     if (st.ready && uid !== lastUid) { lastUid = uid; if (uid) pullMerge(uid); }
     paintAccountBtn();
     refreshCloudViews();
@@ -900,7 +915,7 @@
     b.classList.toggle('signed', !!u);
     b.classList.toggle('warn', sync.state === 'error');
     b.setAttribute('aria-label', u ? `Your account: ${u.name || u.email}` : 'Sign in or manage your progress');
-    const want = u && u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : u ? `<span class="initial">${esc((u.name || u.email || '?').trim().charAt(0).toUpperCase())}</span>` : ic('user');
+    const want = u && u.photo ? `<img src="${esc(u.photo)}" alt="" width="32" height="32" referrerpolicy="no-referrer">` : u ? `<span class="initial">${esc((u.name || u.email || '?').trim().charAt(0).toUpperCase())}</span>` : ic('user');
     if (b.dataset.k !== want) { b.innerHTML = want; b.dataset.k = want; }
   }
   async function signIn(btn) {
@@ -985,7 +1000,7 @@
       return;
     }
     const n = Object.keys(done).length;
-    el.innerHTML = `<div class="who">${u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="initial">${esc((u.name || u.email).charAt(0).toUpperCase())}</span>`}
+    el.innerHTML = `<div class="who">${u.photo ? `<img src="${esc(u.photo)}" alt="" width="32" height="32" referrerpolicy="no-referrer">` : `<span class="initial">${esc((u.name || u.email).charAt(0).toUpperCase())}</span>`}
         <div><b>${esc(u.name || 'Signed in')}</b><span>${esc(u.email)}</span>${cst.admin ? '<span class="chip" style="margin-top:4px">Admin</span>' : ''}</div></div>
       <p class="sync" id="syncLine">${syncText()}</p>
       <p class="sub">${n} topic${n === 1 ? '' : 's'} ticked${store.get('gatehub.plan.v1', null) ? ' and a study plan' : ''} in your account.</p>
@@ -1084,7 +1099,7 @@
     f.innerHTML = `<h2>Send a report</h2>
       <form id="fbF" novalidate>
         <label class="field"><span>What kind of problem?</span><select id="fbCat">${CATS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>
-        <label class="field"><span>Where is it?</span><input type="text" id="fbPage" maxlength="300" value="${esc(ctx)}" placeholder="Page or topic, e.g. Signals › Fourier series"></label>
+        <label class="field"><span>Where is it?</span><input type="text" id="fbPage" maxlength="300" value="${esc(ctx)}" placeholder="Page or topic, e.g. Signals › Fourier series…"></label>
         <label class="field"><span>What happened?</span><textarea id="fbMsg" rows="6" maxlength="2000" placeholder="What you saw, and what you expected. For a broken link, say which row."></textarea>
           <small id="fbCount">0 / 2000</small></label>
         <p class="muted small">Your device and screen size are added to help fix layout problems: <code>${esc(deviceInfo())}</code></p>
@@ -1218,6 +1233,7 @@
     const html = r.v === 'home' ? vHome() : r.v === 'subjects' ? vSubjects() : r.v === 'subject' ? vSubject(r.sid)
       : r.v === 'topic' ? vTopic(r.sid, r.tid) : r.v === 'planner' ? vPlanner() : r.v === 'resources' ? vResources() : r.v === 'about' ? vAbout()
       : r.v === 'beyond' ? vBeyond() : r.v === 'feedback' ? vFeedback() : r.v === 'account' ? vAccount() : vNotFound();
+    if (cloudStatus === 'idle' && (r.v === 'account' || r.v === 'feedback')) initCloud();
     app.innerHTML = html;
     if (r.v === 'subject') wireSidebar();
     if (r.v === 'topic') { wireSidebar(); afterTopic(r.sid, r.tid); }
@@ -1338,7 +1354,7 @@
 
   if (!M.length) { app.innerHTML = '<section class="head-card glass"><h1>Content missing</h1><p>The subject data did not load. Check that assets/data/manifest.js is uploaded.</p></section>'; return; }
   render();
-  initCloud();
+  startCloudIfUsed();
   initCounter();
   paintAccountBtn();
   /* offline support: same-origin pages and data you have opened keep working without a connection */
