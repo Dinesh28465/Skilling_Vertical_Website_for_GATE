@@ -214,9 +214,8 @@
     <section class="stage">
       <div class="stage-pin">
         <div class="orbit" aria-hidden="true"><div class="orbit-move"><div class="orbit-tilt"><div class="orbit-spin">${M.map((s, i) => {
-          const h = HUE[s.id] || ['#8aa', '#577'], face = poster(s, i), t = i * 2.4;   /* where each poster flies in from: spread round the screen */
-          const fly = `--fx:${Math.round(Math.cos(t) * 1300)}px;--fy:${Math.round(Math.sin(t) * 900)}px;--fz:${300 + (i % 3) * 260}px;--fr:${(i * 53) % 120 - 60}deg;--fry:${(i * 97) % 180 - 90}deg`;
-          return `<a class="orb" href="#s-${s.id}" tabindex="-1" style="--i:${i};--a:${h[0]};--b:${h[1]};${fly}"><span class="face poster">${face}</span><span class="face poster back">${face}</span></a>`; }).join('')}</div></div></div></div>
+          const h = HUE[s.id] || ['#8aa', '#577'], face = poster(s, i);
+          return `<a class="orb" href="#s-${s.id}" tabindex="-1" style="--i:${i};--a:${h[0]};--b:${h[1]}"><span class="face poster">${face}</span><span class="face poster back">${face}</span></a>`; }).join('')}</div></div></div></div>
         <div class="stage-intro">
           <h1 class="stage-title" aria-label="Every GATE EC resource, one click away"><span aria-hidden="true">${chars('Every GATE EC resource,')} <em>${chars('(one click)', 20)}</em> ${chars('away', 30)}</span></h1>
           <p class="lede">Topic-by-topic guides written by TAs, each linking straight to the NPTEL lectures, textbook chapters and practice sets worth your time.</p>
@@ -1307,53 +1306,96 @@
     requestAnimationFrame(step);
   }
   /* home: the subject list beside the ring. The current subject (under your pointer, or reached by
-     scrolling) gets the arrow, and its poster in the ring lights up */
+     scrolling) gets the arrow, and the ring stops and turns its poster to the front */
   let homeCur = -1;
   function setCur(i) {
     if (i === homeCur) return;
     homeCur = i;
     $$('.stage-index li').forEach((li, j) => { li.classList.toggle('on', j === i); li.style.setProperty('--dist', Math.abs(j - i)); });
     $$('.orb').forEach((o, j) => o.classList.toggle('cur', j === i));
+    kickSpin();
   }
   function wireHome() {
     homeCur = -1; setCur(0);
+    hs.spin = 0; hs.cards = '';
+    const plain = e => calmMotion.matches || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
     const list = $('.stage-index'), pick = e => { const a = e.target.closest('a[data-i]'); if (a) setCur(+a.dataset.i); };
     list.addEventListener('pointerover', pick);
     list.addEventListener('focusin', pick);
-    $('.orbit').addEventListener('click', openPoster);
+    list.addEventListener('click', e => {
+      const l = e.target.closest('a[data-i]');
+      if (!l || plain(e)) return;
+      e.preventDefault(); setCur(+l.dataset.i);
+      const o = $$('.orb')[+l.dataset.i];
+      openPoster(o.firstElementChild, o);
+    });
+    $('.orbit').addEventListener('click', e => {
+      const o = e.target.closest('.orb');
+      if (!o || plain(e)) return;
+      e.preventDefault(); openPoster(e.target.closest('.face'), o);
+    });
     $$('.split', app).forEach(h => splitIO.observe(h));
   }
-  /* tapping a poster: the poster itself grows from A4 to fill the screen, the subject page is drawn
-     underneath, and the poster slides up like a page to reveal it */
-  function openPoster(e) {
-    const a = e.target.closest('.orb');
-    if (!a || calmMotion.matches || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || $('.zoom')) return;
-    e.preventDefault();
-    const face = e.target.closest('.face'), r = face.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+  /* opening a subject: its A4 poster grows to fill the screen, the subject page is drawn underneath,
+     and the poster slides up like a page to reveal it */
+  function openPoster(face, o) {
+    if ($('.zoom')) return;
+    const r = face.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
     const h0 = r.height, w0 = h0 / 1.414, x0 = r.left + (r.width - w0) / 2;   /* the ring tilts the card, so take its height and keep A4 */
     const k0 = h0 / 232, k1 = Math.min(vh / 232, vw / 164, 3);   /* 232 px is the poster's height at font-size 16px */
     const z = document.createElement('div');
-    z.className = 'zoom poster'; z.style.cssText = a.getAttribute('style');   /* carries the subject's colours */
+    z.className = 'zoom poster';
+    for (const v of ['--a', '--b']) z.style.setProperty(v, o.style.getPropertyValue(v));   /* the subject's colours (not the ring position) */
     z.innerHTML = face.innerHTML;
-    document.body.append(z); a.style.visibility = 'hidden';
+    document.body.append(z); o.style.visibility = 'hidden';
     z.animate([{ left: x0 + 'px', top: r.top + 'px', width: w0 + 'px', height: h0 + 'px', fontSize: 16 * k0 + 'px', borderRadius: 14 * k0 + 'px' },
       { left: '0px', top: '0px', width: vw + 'px', height: vh + 'px', fontSize: 16 * k1 + 'px', borderRadius: '0px' }],
-      { duration: 700, easing: 'cubic-bezier(.6, 0, .15, 1)', fill: 'forwards' })
+      { duration: 750, easing: 'cubic-bezier(.6, 0, .15, 1)', fill: 'forwards' })
       .onfinish = () => {
-        quiet = true; location.hash = a.getAttribute('href');
-        z.animate([{ transform: 'none' }, { transform: 'translateY(-104%)' }], { duration: 700, delay: 150, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' })
+        quiet = true; location.hash = o.getAttribute('href');
+        z.animate([{ transform: 'none' }, { transform: 'translateY(-104%)' }], { duration: 750, delay: 150, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' })
           .onfinish = () => z.remove();
       };
   }
   /* section titles spell themselves in when they first come into view */
   const splitIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); splitIO.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
 
-  /* scrolling: the ticks on the page edge follow along. On the home page the stage stays pinned while the
-     ring slides from the middle to the side and leans over, the headline drifts away, and the subject list
-     comes out; after that the arrow steps down the list. The ring's steady spin is a CSS animation.
-     Only transforms and opacity change here, so the browser never has to lay the page out again. */
+  /* scrolling: the ticks on the page edge follow along. The home stage stays pinned and everything in it
+     moves only as you scroll:
+       0 – .05  the headline fades; the posters wait round the edges of the screen, clear of it
+     .05 – .26  the posters come in from the edges and bunch up in the middle
+     .26 – .40  the bunch opens out into a ring, which then turns on its own
+     .50 – .62  the ring slides to the side and leans over, and the subject list comes out
+     .64 – 1    the arrow steps down the list; the ring stops and turns each subject to the front
+     Only transforms and opacity change, so the browser never has to lay the page out again. */
   const ticks = $('#ticks'), narrow = matchMedia('(max-width: 720px)');
-  const clamp01 = v => Math.min(1, Math.max(0, v)), ease = t => t * t * (3 - 2 * t);
+  const clamp01 = v => Math.min(1, Math.max(0, v)), ease = t => t * t * (3 - 2 * t), norm = d => ((d + 180) % 360 + 360) % 360 - 180;
+  /* where each poster waits before you scroll: round the edges of the screen, clear of the headline.
+     x and y are fractions of the stage from its middle, then depth (px), turn and lean (deg) */
+  const SCATTER = {
+    wide: [[-.3, -.5, 60, 14, -10], [-.05, -.55, -120, -20, 8], [.22, -.5, 100, 18, -6], [.46, -.25, 40, -16, 10], [.46, .22, 140, 24, -8],
+      [.34, .52, -80, -12, 6], [.08, .55, 120, 20, -10], [-.22, .52, -40, -26, 12], [-.46, .18, 160, 16, -4], [-.46, -.3, -60, -10, 9]],
+    narrow: [[-.5, -.38, 40, 16, -10], [-.24, -.35, 0, -20, 8], [.02, -.41, 60, 22, -6], [.27, -.36, 20, -14, 12], [.52, -.4, 80, 26, -8],
+      [-.52, .34, 30, -18, 6], [-.26, .36, 0, 24, -12], [0, .33, 50, -22, 10], [.25, .35, 10, 18, -6], [.5, .34, 60, -26, 8]]
+  };
+  const hs = { r: 0, sel: false, on: false, spin: 0, t: 0, raf: 0, cards: '' };   /* home stage: ring-ness, selecting, visible, spin angle */
+  function spinTick(t) {
+    hs.raf = 0;
+    const el = $('.orbit-spin');
+    if (!el) return;
+    const dt = hs.t ? Math.min(.05, (t - hs.t) / 1000) : 0;
+    hs.t = t;
+    let more = false;
+    if (hs.sel) {   /* turn the chosen subject to the front */
+      const gap = norm(-Math.max(homeCur, 0) * 36 - hs.spin);
+      hs.spin += gap * (1 - Math.exp(-dt * 6));
+      more = Math.abs(gap) > .05;
+    } else if (hs.r === 1) { hs.spin -= dt * 360 / 32; more = true; }   /* one turn every 32 s */
+    if (hs.r === 1) hs.spin = norm(hs.spin);
+    el.style.transform = `rotateY(${(hs.spin * hs.r).toFixed(2)}deg)`;   /* unwinds as the ring falls back into a bunch */
+    if (more && hs.on) hs.raf = requestAnimationFrame(spinTick); else hs.t = 0;
+  }
+  function kickSpin() { if (!hs.raf) hs.raf = requestAnimationFrame(spinTick); }
   let sraf = 0;
   function onScrollFrame() {
     sraf = 0;
@@ -1362,17 +1404,47 @@
     const stage = $('.stage');
     if (!stage || calmMotion.matches) return;
     const pin = stage.firstElementChild, r = stage.getBoundingClientRect(), pr = pin.getBoundingClientRect();
-    const p = clamp01((pr.top - r.top) / ((r.height - pr.height) || 1)), k = ease(clamp01(p / .3)), n = narrow.matches;
-    const orbit = pin.firstElementChild, move = orbit.firstElementChild;
-    const x = (n ? 14 : 23) * k, y = (n ? 47 : 23) * k, y0 = n ? 25 : 27;   /* % of the stage: from the middle to the side */
-    orbit.classList.toggle('away', r.bottom < 0);
+    const p = clamp01((pr.top - r.top) / ((r.height - pr.height) || 1)), n = narrow.matches;
+    const a = ease(clamp01((p - .05) / .21)), b = ease(clamp01((p - .26) / .14)), k = ease(clamp01((p - .5) / .12));
+    const orbit = pin.firstElementChild, move = orbit.firstElementChild, tilt = move.firstElementChild, orbs = tilt.firstElementChild.children;
+    hs.on = r.bottom > 0; hs.r = b; hs.sel = p > .62;
+    orbit.classList.toggle('away', !hs.on);
+    /* 1. posters: from the edges, into a bunch, out into the ring (only rewritten while that is happening) */
+    const key = `${a.toFixed(4)} ${b.toFixed(4)} ${pr.width} ${pr.height}`;
+    if (key !== hs.cards) {
+      hs.cards = key;
+      const S = SCATTER[n ? 'narrow' : 'wide'], cs = getComputedStyle(orbs[0]), R = parseFloat(cs.getPropertyValue('--R'));
+      const cw = parseFloat(cs.width) / 2 + 14, ch = parseFloat(cs.height) / 2 + 14, P = parseFloat(getComputedStyle(orbit).perspective);
+      const intro = $('.stage-intro', pin), ax = orbit.clientWidth / 2, ay = orbit.clientHeight * (n ? .45 : .48);   /* the ring's anchor in the stage */
+      const L = intro.offsetLeft - ax, Rt = L + intro.offsetWidth, T = intro.offsetTop - ay, B = T + intro.offsetHeight;
+      [...orbs].forEach((o, i) => {
+        const [sx, sy, sz, sr, sq] = S[i % S.length], ring = norm(i * 36), f = P / (P - sz);
+        let x = sx * pr.width, y = sy * pr.height;
+        /* if a waiting poster would cover the headline (small screens), push it straight out until it clears */
+        const clear = (x > 0 ? x - cw >= Rt / f : x + cw <= L / f) || (y > 0 ? y - ch >= B / f : y + ch <= T / f);
+        if (!clear) { const t = Math.min(x ? (x > 0 ? Rt / f + cw : L / f - cw) / x : Infinity, y ? (y > 0 ? B / f + ch : T / f - ch) / y : Infinity); x *= t; y *= t; }
+        o.style.transform = `translate3d(${(x * (1 - a)).toFixed(1)}px, ${(y * (1 - a)).toFixed(1)}px, ${(sz * (1 - a)).toFixed(1)}px) `
+          + `rotateY(${(sr + (ring - sr) * a).toFixed(2)}deg) translateZ(${(R * (.3 * a + .7 * b)).toFixed(1)}px) rotateZ(${(sq * (1 - a)).toFixed(2)}deg)`;
+      });
+    }
+    /* 2. the ring: leans back as it forms, then slides to the side */
+    const y0 = n ? 45 : 48;   /* % of the stage */
+    let x = 27 * k, y = 2 * k, sc = 1 - .1 * k;
+    if (n) {   /* phones: the ring goes below the list, sized to fit the space above the tab bar (84 px) */
+      const idx = $('.stage-index', pin), top = idx.offsetTop + idx.offsetHeight, bot = orbit.clientHeight - 84;
+      const need = orbs[0].offsetHeight * 1.35 + parseFloat(getComputedStyle(orbs[0]).getPropertyValue('--R')) * .5;
+      x = 12 * k; y = ((top + bot) / 2 / orbit.clientHeight * 100 - y0) * k; sc = 1 - (1 - Math.min(.9, (bot - top) / need)) * k;
+    }
     orbit.style.perspectiveOrigin = `${(50 + x).toFixed(2)}% ${(y0 + y).toFixed(2)}%`;
-    move.style.transform = `translate(${(pr.width * x / 100).toFixed(1)}px, ${(pr.height * y / 100).toFixed(1)}px)`;
-    move.firstElementChild.style.transform = `rotateZ(${(-7 * k).toFixed(2)}deg) rotateX(${(-8 - 6 * k).toFixed(2)}deg)`;
-    const intro = $('.stage-intro', pin), o = clamp01(1 - p / .14);
-    intro.style.opacity = o.toFixed(3); intro.style.translate = `0 ${(-p * 300).toFixed(1)}px`; intro.style.visibility = o ? '' : 'hidden';
-    stage.classList.toggle('listing', p > .2);
-    if (p > .2) setCur(Math.min(M.length - 1, Math.floor(clamp01((p - .34) / .62) * M.length)));
+    move.style.transform = `translate(${(pr.width * x / 100).toFixed(1)}px, ${(pr.height * y / 100).toFixed(1)}px) scale(${sc.toFixed(3)})`;
+    tilt.style.transform = `rotateZ(${(-7 * k).toFixed(2)}deg) rotateX(${(-10 * b - 4 * k).toFixed(2)}deg)`;
+    /* 3. the headline fades before the posters move */
+    const intro = $('.stage-intro', pin), o = clamp01(1 - p / .05);
+    intro.style.opacity = o.toFixed(3); intro.style.visibility = o ? '' : 'hidden';
+    /* 4. the list, and the arrow stepping down it */
+    stage.classList.toggle('listing', p > .58);
+    if (hs.sel) setCur(Math.min(M.length - 1, Math.floor(clamp01((p - .64) / .34) * M.length)));
+    kickSpin();
   }
   addEventListener('scroll', () => { if (!sraf) sraf = requestAnimationFrame(onScrollFrame); }, { passive: true });
 
