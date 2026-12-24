@@ -103,6 +103,8 @@ use it (signed in on that browser before, or opening Account or Feedback), so mo
 - **Liquid glass** (`site/assets/js/glass.js` and the glass section of `style.css`):
   - Small pieces of glass bend the picture at their edges and split it into red, green and blue (Chrome and Edge).
   - Pieces you press spring back and flash with light where you touch.
+  - Every row of options has the tab bar's sliding pill, and dropdowns open as a glass list instead of the
+    phone's own picker (the real `<select>` stays hidden underneath and keeps the value).
   - Reading surfaces (topic pages, planner, forms) use frosted glass so text stays easy to read.
   - Light bending is off by default on phones and slower computers, and switches itself off if scrolling is slow
     on a device (Auto), to keep things smooth.
