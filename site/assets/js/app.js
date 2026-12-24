@@ -26,6 +26,7 @@
   const glyph = (s, cls = '') => { const h = HUE[s.id] || ['#8aa', '#577']; return `<span class="glyph ${cls}" style="background:linear-gradient(145deg,${h[0]},${h[1]})" aria-hidden="true">${esc(s.glyph)}</span>`; };
   const linkCount = s => Object.values(s.links || {}).reduce((a, b) => a + b, 0);
   const nLinks = (n, w = 'link') => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const chars = (t, start = 0) => { let n = start; return t.split(' ').map(w => `<span class="w">${[...w].map(c => `<span class="ch" style="--n:${n++}">${esc(c)}</span>`).join('')}</span>`).join(' '); };
   const fmtH = h => h < 1 ? `${Math.round(h * 60)} min` : `${Math.round(h * 10) / 10} h`;
   const tHref = (sid, tid) => `#t-${sid}--${tid}`;
 
@@ -205,15 +206,23 @@
     const doneN = M.reduce((a, s) => a + subjectProgress(s).d, 0);
     const frac = topics ? doneN / topics : 0;
     const C = 2 * Math.PI * 76;
+    const title1 = 'Every GATE EC resource,', title2 = '(one click) away';
     return `
-    <section class="hero">
-      <div class="hero-copy glass">
-        <h1>Every GATE EC resource, one click away</h1>
+    <section class="stage">
+      <div class="orbit" aria-hidden="true"><div class="orbit-ring">${M.map((s, i) => { const face = `${glyph(s, 'sm')}<b>${esc(s.name)}</b><span>≈ ${s.marks} marks</span>`; return `<a class="orb" href="#s-${s.id}" tabindex="-1" style="--i:${i}"><span class="face">${face}</span><span class="face back">${face}</span></a>`; }).join('')}</div></div>
+      <h1 class="stage-title" aria-label="${title1} one click away"><span class="l1" aria-hidden="true">${chars(title1)}</span><span class="l2" aria-hidden="true">${chars(title2, title1.length)}</span></h1>
+      <div class="stage-foot">
         <p class="lede">Topic-by-topic guides written by TAs. Each topic links straight to the NPTEL lectures, textbook chapters, notes and practice sets worth your time. A planner then fits all of it into the weeks you have left.</p>
         <div class="row">
           <a class="btn primary" href="#planner">${ic('cal')} Build my plan</a>
           <a class="btn" href="#subjects">${ic('book')} Browse subjects</a>
         </div>
+      </div>
+    </section>
+
+    <section class="hero">
+      <div class="hero-copy glass">
+        <h2 class="glance">GATE EC, at a glance</h2>
         <div class="stats">
           <div class="stat"><b>${M.length}</b><span>subjects</span></div>
           <div class="stat"><b>${topics}</b><span>topics</span></div>
@@ -240,17 +249,21 @@
     </section>
 
     <section class="section">
-      <div class="section-head"><div><h2>Subjects</h2><p>Pick a subject, then a topic. Every resource row is a link.</p></div><a class="btn small" href="#resources">${ic('layers')} All ${links} links</a></div>
-      <div class="grid-subjects">${M.map(tile).join('')}</div>
+      <div class="section-head"><div><h2 class="split" aria-label="Pick a subject"><span aria-hidden="true">${chars('Pick a subject')}</span></h2><p>Point at one, or scroll through the list. Each opens its topic guides.</p></div><a class="btn small" href="#resources">${ic('layers')} All ${links} links</a></div>
+      <div class="sindex">
+        <ol class="sindex-list">${M.map((s, i) => `<li><a href="#s-${s.id}" data-i="${i}"><span class="arr" aria-hidden="true">→</span>${esc(s.name)}</a></li>`).join('')}</ol>
+        <aside class="sindex-card glass" id="sindexCard"></aside>
+      </div>
     </section>
 
     <section class="section">
-      <div class="section-head"><div><h2>How to use it</h2></div></div>
-      <div class="steps">
-        <div class="step glass">${ic('book')}<h3>Open a topic</h3><p>Each topic lists what to watch, read and practise, with a note on why it's useful. Click a row to go to the source.</p></div>
-        <div class="step glass">${ic('cal')}<h3>Plan your weeks</h3><p>Set your hours per week and how well you know each subject. You get a week-by-week plan up to the exam, with revision weeks at the end.</p></div>
-        <div class="step glass">${ic('check')}<h3>Tick as you go</h3><p>Mark topics done on the topic page or in the plan. Progress saves in this browser, and in your account if you <a href="#account">sign in</a>.</p></div>
-      </div>
+      <div class="section-head"><div><h2 class="split" aria-label="How it works"><span aria-hidden="true">${chars('How it works')}</span></h2></div></div>
+      <div class="steps4">${[
+        ['Pick your subjects', 'Start with the ones worth the most marks, or the ones you know least.'],
+        ['Get a plan', 'Tell the planner your hours per week. It lays out every week until the exam, with revision at the end.'],
+        ['Study each topic', 'Every topic lists what to watch, read and practise, with a note on why it is worth your time.'],
+        ['Tick it off', 'Mark topics done as you go. Progress saves in this browser, and in your account if you <a href="#account">sign in</a>.']]
+        .map(([t, d], i) => `<div class="step glass"><span class="num">0${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
     </section>
 
     <section class="section">
@@ -1239,6 +1252,7 @@
     if (r.v === 'topic') { wireSidebar(); afterTopic(r.sid, r.tid); }
     if (r.v === 'planner') { if ($('#planSummary')) wirePlannerForm(); else wirePlan(); }
     if (r.v === 'resources') wireResources();
+    if (r.v === 'home') wireHome();
     if (r.v === 'account') drawAccount();
     if (r.v === 'feedback') drawFeedback();
     const fresh = key !== last;
@@ -1251,6 +1265,7 @@
     toggleMore(false);
     if (fresh) enter();
     count();
+    requestAnimationFrame(onScrollFrame);
   }
   /* moving between pages: the old page fades away (a snapshot, so its glass stays intact), and the new
      page's cards rise and frost in one after another, numbers counting up and bars filling */
@@ -1286,6 +1301,60 @@
     };
     requestAnimationFrame(step);
   }
+  /* home: the subject index (the item under your pointer, or crossing the middle of the screen as you
+     scroll, becomes the current one and fills the card beside the list) */
+  let homeIO = null;
+  function wireHome() {
+    if (homeIO) homeIO.disconnect();
+    const list = $('.sindex-list'), card = $('#sindexCard');
+    if (list && card) {
+      const items = $$('li', list);
+      let cur = -1;
+      const show = i => {
+        if (i === cur) return;
+        cur = i;
+        items.forEach((li, j) => { li.classList.toggle('on', j === i); li.style.setProperty('--dist', Math.abs(j - i)); });
+        const s = M[i], p = subjectProgress(s);
+        card.innerHTML = `<div class="row" style="justify-content:space-between">${glyph(s)}<span class="chip">≈ ${s.marks} marks</span></div>
+          <h3>${esc(s.name)}</h3>
+          <div class="meta">${study(s).length} topics · ~${s.hours} h from scratch · ${p.d} done</div>
+          <div class="bar" title="${p.d} of ${p.n} topics done"><i style="width:${Math.round(p.p * 100)}%"></i></div>
+          <ul class="firsts">${study(s).slice(0, 3).map(t => `<li><a href="${tHref(s.id, t.id)}">${esc(t.title)}</a></li>`).join('')}</ul>
+          <a class="btn primary" href="#s-${s.id}">Open ${esc(s.name)} ${ic('right')}</a>`;
+        card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
+      };
+      const pick = e => { const a = e.target.closest('a[data-i]'); if (a) show(+a.dataset.i); };
+      list.addEventListener('pointerover', pick);
+      list.addEventListener('focusin', pick);
+      homeIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) show(+e.target.firstElementChild.dataset.i); }), { rootMargin: '-48% 0px -48% 0px' });
+      items.forEach(li => homeIO.observe(li));
+      show(0);
+    }
+    $$('.split', app).forEach(h => splitIO.observe(h));
+  }
+  /* section titles spell themselves in when they first come into view */
+  const splitIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); splitIO.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+
+  /* scrolling: the ticks on the page edge follow along; on the home page the subject ring tilts away and,
+     while the page moves, its cards split into red and blue */
+  const ticks = $('#ticks');
+  let lastY = scrollY, split = 0, sraf = 0;
+  function onScrollFrame() {
+    sraf = 0;
+    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    if (ticks) { ticks.style.setProperty('--sp', max > 0 ? Math.min(1, y / max).toFixed(4) : 0); ticks.hidden = max < 200; }
+    const orbit = $('.orbit');
+    if (orbit && !calmMotion.matches) {
+      orbit.style.setProperty('--p', Math.min(1, Math.max(0, y / orbit.parentElement.offsetHeight)).toFixed(3));
+      split = Math.min(6, split * .8 + Math.abs(y - lastY) * .12);
+      orbit.style.setProperty('--split', split.toFixed(2));
+      orbit.classList.toggle('moving', split > .3);
+      if (split > .3) sraf = requestAnimationFrame(onScrollFrame);   /* ease the split back to nothing after scrolling stops */
+    }
+    lastY = y;
+  }
+  addEventListener('scroll', () => { if (!sraf) sraf = requestAnimationFrame(onScrollFrame); }, { passive: true });
+
   const themeBtn = $('#themeBtn');
   if (themeBtn && window.GateLook) {
     const label = () => themeBtn.setAttribute('aria-label', GateLook.isDark() ? 'Switch to light mode' : 'Switch to dark mode');

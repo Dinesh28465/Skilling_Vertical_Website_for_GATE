@@ -228,6 +228,71 @@ a.chip:hover { background: var(--fill-2); text-decoration: none; color: var(--in
 .hero-copy { padding: clamp(26px, 4vw, 48px); display: flex; flex-direction: column; justify-content: center; border-radius: var(--r-xl); }
 .hero-copy h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.04; letter-spacing: -.035em; font-weight: 700; }
 .hero-copy .lede { font-size: 18px; color: var(--ink2); margin: 18px 0 24px; max-width: 58ch; }
+/* ---------- home stage: the subjects orbit a split headline; the ring tilts away as you scroll ---------- */
+/* the ring and the headline share one grid cell, so the ring always sits between the two halves of the title */
+.stage { position: relative; min-height: min(86vh, 820px); display: grid; grid-template-rows: 1fr auto; padding: 18px 6px 6px; margin-bottom: 26px; }
+.orbit { grid-area: 1 / 1; display: grid; place-items: center; perspective: 1400px; pointer-events: none; z-index: 0;
+  translate: 0 calc(var(--p, 0) * 160px); scale: calc(1 - var(--p, 0) * .22); opacity: calc(1 - var(--p, 0) * .9); }
+.orbit-ring { position: relative; width: 0; height: 0; transform-style: preserve-3d; rotate: x calc(-10deg - var(--p, 0) * 55deg); animation: orbit 70s linear infinite; }
+@keyframes orbit { from { transform: rotateY(0deg); } to { transform: rotateY(-360deg); } }
+.orbit:hover .orbit-ring { animation-play-state: paused; }
+.orb { --w: 172px; --h: 106px; --R: 390px; position: absolute; left: calc(var(--w) / -2); top: calc(var(--h) / -2); width: var(--w); height: var(--h); box-sizing: border-box;
+  transform: rotateY(calc(var(--i) * 36deg)) translateZ(var(--R)); transform-style: preserve-3d; pointer-events: auto; color: var(--ink); text-decoration: none !important; }
+/* two faces, so cards on the far side of the ring read the right way round (and sit a little dimmer) */
+.orb .face { position: absolute; inset: 0; backface-visibility: hidden; display: grid; align-content: space-between; padding: 12px 14px; border-radius: 18px;
+  background: var(--glass-hi); box-shadow: var(--shadow), inset 0 1px 0 var(--edge-top), inset 0 0 0 1px var(--edge-ring); }
+.orb .face.back { transform: rotateY(180deg); opacity: .6; }
+.orb b { font-size: 14px; line-height: 1.2; } .orb .face > span { font-size: 12px; color: var(--ink3); }
+.orb .glyph { width: 30px; height: 30px; border-radius: 10px; font-size: 12px; }
+.orbit.moving .orb .face { filter: drop-shadow(calc(var(--split) * 1px) 0 0 rgba(255, 40, 90, .5)) drop-shadow(calc(var(--split) * -1px) 0 0 rgba(40, 170, 255, .5)); }
+.stage-title { grid-area: 1 / 1; position: relative; z-index: 1; min-height: 430px; display: flex; flex-direction: column; justify-content: space-between; margin: 0;
+  font-size: clamp(44px, 7.6vw, 108px); line-height: .98; letter-spacing: -.045em; font-weight: 700; pointer-events: none; }
+.stage-title .l1 { align-self: flex-start; max-width: 9.5ch; }
+.stage-title .l2 { align-self: flex-end; text-align: right; max-width: 8ch; }
+.stage-foot { position: relative; z-index: 1; margin-top: 22px; max-width: 560px; }
+.stage-foot .lede { font-size: 17px; color: var(--ink2); margin: 0 0 18px; }
+.w { display: inline-block; white-space: nowrap; }
+.ch { display: inline-block; animation: ch-in .8s cubic-bezier(.2, .8, .2, 1) calc(var(--n) * 24ms + 80ms) backwards; }
+.split .ch { animation-play-state: paused; } .split.seen .ch { animation-play-state: running; }
+@keyframes ch-in { from { opacity: 0; translate: 0 .4em; filter: blur(8px); } }
+.hero-copy .glance { font-size: 24px; }
+
+/* ---------- subject index: a big list; the current subject gets an arrow and fills the card beside it ---------- */
+.sindex { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.sindex-list { list-style: none; margin: 0; padding: 0; }
+.sindex-list a { display: flex; align-items: center; padding: 3px 0; font-size: clamp(30px, 4.4vw, 58px); line-height: 1.12; font-weight: 650; letter-spacing: -.035em;
+  color: var(--ink); text-decoration: none !important; opacity: max(.5, calc(1 - var(--dist, 3) * .17)); transition: opacity .35s; }   /* .5 keeps the faintest name at 3:1 (large text) */
+.sindex-list .arr { display: inline-block; width: 0; overflow: hidden; color: var(--accent); opacity: 0; transition: width .4s var(--spring), opacity .3s; }
+.sindex-list li.on .arr { width: 1.15em; opacity: 1; }
+.sindex-list li.on a { opacity: 1; }
+.sindex-card { position: sticky; top: 112px; padding: 24px; display: grid; gap: 12px; }
+.sindex-card h3 { font-size: 26px; }
+.sindex-card .meta { color: var(--ink2); font-size: 14px; }
+.sindex-card .firsts { margin: 0; padding-left: 1.1em; color: var(--ink2); font-size: 15px; }
+.sindex-card .btn { justify-self: start; }
+.sindex-card.swap > * { animation: fade-in .35s ease-out backwards; }
+
+/* ---------- how it works: numbered steps ---------- */
+.steps4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.steps4 .num { display: inline-block; font: 600 13px/1 var(--font); padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink2); font-variant-numeric: tabular-nums; }
+
+/* ---------- ticks on the page edge that follow the scroll ---------- */
+.ticks { position: fixed; z-index: 20; right: 10px; top: 22vh; height: 56vh; width: 14px; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--ink) 30%, transparent) 0 1px, transparent 1px 9px) right / 7px 100% no-repeat,
+    repeating-linear-gradient(to bottom, color-mix(in srgb, var(--ink) 45%, transparent) 0 1px, transparent 1px 45px) right / 14px 100% no-repeat; }
+.ticks i { position: absolute; right: 0; top: calc(var(--sp, 0) * 100%); width: 22px; height: 2px; margin-top: -1px; border-radius: 2px; background: var(--accent); }
+@media (max-width: 900px) { .steps4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .ticks { display: none; }
+  .stage { min-height: 600px; padding: 6px 2px 0; }
+  .orbit { perspective: 900px; }
+  .orb { --w: 104px; --h: 64px; --R: 152px; }
+  .orb b { font-size: 12px; } .orb .face > span { display: none; } .orb .face { padding: 8px 10px; border-radius: 14px; } .orb .glyph { width: 24px; height: 24px; font-size: 10px; border-radius: 8px; }
+  .stage-title { font-size: 46px; min-height: 400px; }
+  .sindex { grid-template-columns: 1fr; } .sindex-card { display: none; }
+  .sindex-list a { font-size: 32px; }
+}
+@media (max-width: 520px) { .steps4 { grid-template-columns: 1fr; } }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 28px; }
 .stat { padding: 12px 14px; border-radius: var(--r-md); background: var(--glass-lo);
   box-shadow: inset 0 1px 0 var(--edge-top), inset 0 0 0 1px var(--edge-ring); }
