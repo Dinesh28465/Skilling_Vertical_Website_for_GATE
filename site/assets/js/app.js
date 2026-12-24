@@ -12,10 +12,10 @@
   try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
 
   /* ---------- subject index ---------- */
-  const HUE = {
-    aptitude: ['#ffb340', '#ff7a00'], maths: ['#6e6cf0', '#3f3cc4'], networks: ['#3a8dff', '#0a5ed8'],
-    signals: ['#3cc6dd', '#138aa0'], edc: ['#ff5d7d', '#d22a4d'], analog: ['#3fd06a', '#1d9442'],
-    digital: ['#56b8ff', '#2179c9'], control: ['#21d0c3', '#0b968c'], comm: ['#ffcf33', '#e09a00'], emft: ['#ff7f50', '#d9501f']
+  const HUE = {   /* warm family to match the burgundy and ivory tint */
+    aptitude: ['#e0a458', '#b86e1e'], maths: ['#9b4d7a', '#6b2350'], networks: ['#b3303c', '#790b13'],
+    signals: ['#d0704a', '#9c4022'], edc: ['#e07a86', '#b0404f'], analog: ['#a8705a', '#764534'],
+    digital: ['#8c2f4a', '#5a1529'], control: ['#c8865a', '#955530'], comm: ['#d9b35a', '#a8801f'], emft: ['#d9453f', '#a3121d']
   };
   const SUB = {};
   M.forEach((s, si) => {
