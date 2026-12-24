@@ -1363,9 +1363,9 @@
   /* scrolling: the ticks on the page edge follow along. The home stage stays pinned and everything in it
      moves only as you scroll:
        0 – .05  the headline fades; the posters wait round the edges of the screen, clear of it
-     .05 – .26  the posters come in from the edges and bunch up in the middle
-     .26 – .40  the bunch opens out into a ring, which then turns on its own
-     .50 – .62  the ring slides to the side and leans over, and the subject list comes out
+     .05 – .24  the posters come in and stand like pages round a spine (a library), which turns on its own
+     .34 – .46  the pages swing out to face outwards, opening the library into a ring
+     .52 – .62  the ring slides to the side and leans over, and the subject list comes out
      .64 – 1    the arrow steps down the list; the ring stops and turns each subject to the front
      Only transforms and opacity change, so the browser never has to lay the page out again. */
   const ticks = $('#ticks'), narrow = matchMedia('(max-width: 720px)');
@@ -1378,7 +1378,7 @@
     narrow: [[-.5, -.38, 40, 16, -10], [-.24, -.35, 0, -20, 8], [.02, -.41, 60, 22, -6], [.27, -.36, 20, -14, 12], [.52, -.4, 80, 26, -8],
       [-.52, .34, 30, -18, 6], [-.26, .36, 0, 24, -12], [0, .33, 50, -22, 10], [.25, .35, 10, 18, -6], [.5, .34, 60, -26, 8]]
   };
-  const hs = { r: 0, sel: false, on: false, spin: 0, t: 0, raf: 0, cards: '' };   /* home stage: ring-ness, selecting, visible, spin angle */
+  const hs = { r: 0, sel: false, on: false, spin: 0, t: 0, raf: 0, cards: '' };   /* home stage: how gathered the posters are, selecting, visible, spin angle */
   function spinTick(t) {
     hs.raf = 0;
     const el = $('.orbit-spin');
@@ -1392,7 +1392,7 @@
       more = Math.abs(gap) > .05;
     } else if (hs.r === 1) { hs.spin -= dt * 360 / 32; more = true; }   /* one turn every 32 s */
     if (hs.r === 1) hs.spin = norm(hs.spin);
-    el.style.transform = `rotateY(${(hs.spin * hs.r).toFixed(2)}deg)`;   /* unwinds as the ring falls back into a bunch */
+    el.style.transform = `rotateY(${(hs.spin * hs.r).toFixed(2)}deg)`;   /* unwinds as the posters scatter again */
     if (more && hs.on) hs.raf = requestAnimationFrame(spinTick); else hs.t = 0;
   }
   function kickSpin() { if (!hs.raf) hs.raf = requestAnimationFrame(spinTick); }
@@ -1405,11 +1405,11 @@
     if (!stage || calmMotion.matches) return;
     const pin = stage.firstElementChild, r = stage.getBoundingClientRect(), pr = pin.getBoundingClientRect();
     const p = clamp01((pr.top - r.top) / ((r.height - pr.height) || 1)), n = narrow.matches;
-    const a = ease(clamp01((p - .05) / .21)), b = ease(clamp01((p - .26) / .14)), k = ease(clamp01((p - .5) / .12));
+    const a = ease(clamp01((p - .05) / .19)), b = ease(clamp01((p - .34) / .12)), k = ease(clamp01((p - .52) / .1));
     const orbit = pin.firstElementChild, move = orbit.firstElementChild, tilt = move.firstElementChild, orbs = tilt.firstElementChild.children;
-    hs.on = r.bottom > 0; hs.r = b; hs.sel = p > .62;
+    hs.on = r.bottom > 0; hs.r = a; hs.sel = p > .63;
     orbit.classList.toggle('away', !hs.on);
-    /* 1. posters: from the edges, into a bunch, out into the ring (only rewritten while that is happening) */
+    /* 1. posters: from the edges, into the library, out into the ring (only rewritten while that is happening) */
     const key = `${a.toFixed(4)} ${b.toFixed(4)} ${pr.width} ${pr.height}`;
     if (key !== hs.cards) {
       hs.cards = key;
@@ -1423,8 +1423,12 @@
         /* if a waiting poster would cover the headline (small screens), push it straight out until it clears */
         const clear = (x > 0 ? x - cw >= Rt / f : x + cw <= L / f) || (y > 0 ? y - ch >= B / f : y + ch <= T / f);
         if (!clear) { const t = Math.min(x ? (x > 0 ? Rt / f + cw : L / f - cw) / x : Infinity, y ? (y > 0 ? B / f + ch : T / f - ch) / y : Infinity); x *= t; y *= t; }
+        /* a library page sits half a card out from the spine, turned side-on (90°) so pages never cut through each other;
+           in the ring it sits R out, facing outwards */
         o.style.transform = `translate3d(${(x * (1 - a)).toFixed(1)}px, ${(y * (1 - a)).toFixed(1)}px, ${(sz * (1 - a)).toFixed(1)}px) `
-          + `rotateY(${(sr + (ring - sr) * a).toFixed(2)}deg) translateZ(${(R * (.3 * a + .7 * b)).toFixed(1)}px) rotateZ(${(sq * (1 - a)).toFixed(2)}deg)`;
+          + `rotateY(${(sr + (ring - sr) * a).toFixed(2)}deg) translateZ(${(cw * a * (1 - b) + R * b).toFixed(1)}px) `
+          + `rotateY(${(90 * a * (1 - b)).toFixed(2)}deg) rotateZ(${(sq * (1 - a)).toFixed(2)}deg)`;
+        o.lastElementChild.style.opacity = (1 - .5 * b).toFixed(3);   /* far-side posters dim only in the ring */
       });
     }
     /* 2. the ring: leans back as it forms, then slides to the side */
@@ -1436,14 +1440,15 @@
       x = 12 * k; y = ((top + bot) / 2 / orbit.clientHeight * 100 - y0) * k; sc = 1 - (1 - Math.min(.9, (bot - top) / need)) * k;
     }
     orbit.style.perspectiveOrigin = `${(50 + x).toFixed(2)}% ${(y0 + y).toFixed(2)}%`;
+    sc *= 1 + .35 * a * (1 - b);   /* the library stands a little larger than the ring */
     move.style.transform = `translate(${(pr.width * x / 100).toFixed(1)}px, ${(pr.height * y / 100).toFixed(1)}px) scale(${sc.toFixed(3)})`;
-    tilt.style.transform = `rotateZ(${(-7 * k).toFixed(2)}deg) rotateX(${(-10 * b - 4 * k).toFixed(2)}deg)`;
+    tilt.style.transform = `rotateZ(${(-7 * k).toFixed(2)}deg) rotateX(${(-9 * a - 1 * b - 4 * k).toFixed(2)}deg)`;
     /* 3. the headline fades before the posters move */
     const intro = $('.stage-intro', pin), o = clamp01(1 - p / .05);
     intro.style.opacity = o.toFixed(3); intro.style.visibility = o ? '' : 'hidden';
     /* 4. the list, and the arrow stepping down it */
-    stage.classList.toggle('listing', p > .58);
-    if (hs.sel) setCur(Math.min(M.length - 1, Math.floor(clamp01((p - .64) / .34) * M.length)));
+    stage.classList.toggle('listing', p > .6);
+    if (hs.sel) setCur(Math.min(M.length - 1, Math.floor(clamp01((p - .65) / .34) * M.length)));
     kickSpin();
   }
   addEventListener('scroll', () => { if (!sraf) sraf = requestAnimationFrame(onScrollFrame); }, { passive: true });
