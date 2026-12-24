@@ -206,17 +206,28 @@
     const doneN = M.reduce((a, s) => a + subjectProgress(s).d, 0);
     const frac = topics ? doneN / topics : 0;
     const C = 2 * Math.PI * 76;
-    const title1 = 'Every GATE EC resource,', title2 = '(one click) away';
+    /* shortcut: soft hyphens for the two names too long for a poster line; add any new long subject name here */
+    const shy = { Electromagnetics: 'Electro\u00admagnetics', Communications: 'Communi\u00adcations' };
+    const poster = (s, i) => `<span class="pn">${String(i + 1).padStart(2, '0')}</span><span class="pm">≈ ${s.marks} marks</span>
+      <span class="pg">${esc(s.glyph)}</span><b>${esc(shy[s.name] || s.name)}</b><span class="pt">${study(s).length} topics · ~${s.hours} h</span>`;
     return `
     <section class="stage">
-      <div class="orbit" aria-hidden="true"><div class="orbit-ring">${M.map((s, i) => { const face = `${glyph(s, 'sm')}<b>${esc(s.name)}</b><span>≈ ${s.marks} marks</span>`; return `<a class="orb" href="#s-${s.id}" tabindex="-1" style="--i:${i}"><span class="face">${face}</span><span class="face back">${face}</span></a>`; }).join('')}</div></div>
-      <h1 class="stage-title" aria-label="${title1} one click away"><span class="l1" aria-hidden="true">${chars(title1)}</span><span class="l2" aria-hidden="true">${chars(title2, title1.length)}</span></h1>
-      <div class="stage-foot">
-        <p class="lede">Topic-by-topic guides written by TAs. Each topic links straight to the NPTEL lectures, textbook chapters, notes and practice sets worth your time. A planner then fits all of it into the weeks you have left.</p>
-        <div class="row">
-          <a class="btn primary" href="#planner">${ic('cal')} Build my plan</a>
-          <a class="btn" href="#subjects">${ic('book')} Browse subjects</a>
+      <div class="stage-pin">
+        <div class="stage-copy">
+          <div class="panel">
+            <h1 class="stage-title" aria-label="Every GATE EC resource, one click away"><span aria-hidden="true">${chars('Every GATE EC resource,')} <em>${chars('(one click)', 20)}</em> ${chars('away', 30)}</span></h1>
+            <p class="lede">Topic-by-topic guides written by TAs. Each topic links straight to the NPTEL lectures, textbook chapters, notes and practice sets worth your time.</p>
+            <div class="row">
+              <a class="btn primary" href="#planner">${ic('cal')} Build my plan</a>
+              <a class="btn" href="#subjects">${ic('book')} Browse subjects</a>
+            </div>
+          </div>
+          <div class="panel"><p class="say">${M.length} subjects, ${topics} topics</p><p class="lede">Each topic page lists what to watch, read and practise: ${links} hand-picked links in all, ${nptel} of them NPTEL lectures.</p></div>
+          <div class="panel"><p class="say">One plan for the weeks you have</p><p class="lede">Tell the planner your hours per week. It spreads every subject over the weeks left before ${fmtD(parseDay(SITE.examStart || '2027-02-06'))}, with revision at the end.</p></div>
         </div>
+        <div class="orbit" aria-hidden="true"><div class="orbit-tilt"><div class="orbit-spin">${M.map((s, i) => {
+          const h = HUE[s.id] || ['#8aa', '#577'], face = poster(s, i);
+          return `<a class="orb" href="#s-${s.id}" tabindex="-1" style="--i:${i};--a:${h[0]};--b:${h[1]}"><span class="face">${face}</span><span class="face back">${face}</span></a>`; }).join('')}</div></div></div>
       </div>
     </section>
 
@@ -1335,23 +1346,28 @@
   /* section titles spell themselves in when they first come into view */
   const splitIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); splitIO.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
 
-  /* scrolling: the ticks on the page edge follow along; on the home page the subject ring tilts away and,
-     while the page moves, its cards split into red and blue */
+  /* scrolling: the ticks on the page edge follow along. On the home page the stage stays pinned for a while:
+     its three lines take turns, and the ring tilts and turns with the scroll (its steady spin is a CSS animation).
+     Only transforms and opacity change here, so the browser never has to lay the page out again. */
   const ticks = $('#ticks');
-  let lastY = scrollY, split = 0, sraf = 0;
+  let sraf = 0;
   function onScrollFrame() {
     sraf = 0;
-    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
-    if (ticks) { ticks.style.setProperty('--sp', max > 0 ? Math.min(1, y / max).toFixed(4) : 0); ticks.hidden = max < 200; }
-    const orbit = $('.orbit');
-    if (orbit && !calmMotion.matches) {
-      orbit.style.setProperty('--p', Math.min(1, Math.max(0, y / orbit.parentElement.offsetHeight)).toFixed(3));
-      split = Math.min(6, split * .8 + Math.abs(y - lastY) * .12);
-      orbit.style.setProperty('--split', split.toFixed(2));
-      orbit.classList.toggle('moving', split > .3);
-      if (split > .3) sraf = requestAnimationFrame(onScrollFrame);   /* ease the split back to nothing after scrolling stops */
-    }
-    lastY = y;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    if (ticks) { ticks.style.setProperty('--sp', max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0); ticks.hidden = max < 200; }
+    const stage = $('.stage');
+    if (!stage || calmMotion.matches) return;
+    const pin = stage.firstElementChild, r = stage.getBoundingClientRect(), pr = pin.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (pr.top - r.top) / ((r.height - pr.height) || 1))), s = p * 2;
+    $$('.panel', pin).forEach((el, i) => {
+      const d = s - i, o = Math.min(1, Math.max(0, 1 - (Math.abs(d) - .25) / .3));
+      if (o === 0 && el.$o === 0) return;   /* already hidden: leave it alone */
+      if (!o !== !el.$o) el.style.visibility = o ? 'visible' : 'hidden';
+      el.$o = o; el.style.opacity = o.toFixed(3); el.style.translate = `0 ${(-d * 40).toFixed(1)}px`;
+    });
+    const orbit = $('.orbit', pin);
+    orbit.classList.toggle('away', r.bottom < 0);
+    orbit.firstElementChild.style.transform = `rotateX(${(-8 - p * 24).toFixed(2)}deg) rotateY(${(p * -150).toFixed(2)}deg)`;
   }
   addEventListener('scroll', () => { if (!sraf) sraf = requestAnimationFrame(onScrollFrame); }, { passive: true });
 
