@@ -227,7 +227,7 @@
         </div>
         <div class="orbit" aria-hidden="true"><div class="orbit-tilt"><div class="orbit-spin">${M.map((s, i) => {
           const h = HUE[s.id] || ['#8aa', '#577'], face = poster(s, i);
-          return `<a class="orb" href="#s-${s.id}" tabindex="-1" style="--i:${i};--a:${h[0]};--b:${h[1]}"><span class="face">${face}</span><span class="face back">${face}</span></a>`; }).join('')}</div></div></div>
+          return `<a class="orb" href="#s-${s.id}" tabindex="-1" style="--i:${i};--a:${h[0]};--b:${h[1]}"><span class="face poster">${face}</span><span class="face poster back">${face}</span></a>`; }).join('')}</div></div></div>
       </div>
     </section>
 
@@ -1281,9 +1281,11 @@
   /* moving between pages: the old page fades away (a snapshot, so its glass stays intact), and the new
      page's cards rise and frost in one after another, numbers counting up and bars filling */
   const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let quiet = false;   /* set when a poster zoom already covers the page change */
   function go() {
-    if (document.startViewTransition && !calmMotion.matches && last && location.hash !== '#look') document.startViewTransition(render);
+    if (!quiet && document.startViewTransition && !calmMotion.matches && last && location.hash !== '#look') document.startViewTransition(render);
     else render();
+    quiet = false;
   }
   function enter() {
     if (calmMotion.matches) return;
@@ -1317,6 +1319,26 @@
   let homeIO = null;
   function wireHome() {
     if (homeIO) homeIO.disconnect();
+    const orbit = $('.orbit');
+    if (orbit) orbit.addEventListener('click', e => {
+      const a = e.target.closest('.orb');
+      if (!a || calmMotion.matches || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || $('.zoom')) return;
+      e.preventDefault();
+      const face = e.target.closest('.face'), r = face.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+      const W = 164, H = 232, k0 = r.height / H, x0 = r.left + (r.width - W * k0) / 2;   /* the zoom poster is drawn at desktop size and scaled */
+      const k1 = Math.min(vh * .6 / H, vw * .7 / W), x1 = (vw - W * k1) / 2, y1 = (vh - H * k1) / 2;
+      const z = document.createElement('div');
+      z.className = 'zoom'; z.style.cssText = a.getAttribute('style');   /* carries the subject's colours */
+      z.innerHTML = `<div class="zoom-bg"></div><div class="poster">${face.innerHTML}</div>`;
+      document.body.append(z); a.style.visibility = 'hidden';
+      const o = { duration: 620, easing: 'cubic-bezier(.3, .7, .1, 1)', fill: 'forwards' };
+      z.lastChild.animate([{ transform: `translate(${x0}px, ${r.top}px) scale(${k0})` }, { transform: `translate(${x1}px, ${y1}px) scale(${k1})` }], o);
+      z.firstChild.animate([{ clipPath: `inset(${r.top}px ${vw - r.right}px ${vh - r.bottom}px ${r.left}px round 14px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], o)
+        .onfinish = () => {
+          quiet = true; location.hash = a.getAttribute('href');
+          z.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(1.06)' }], { duration: 420, delay: 100, easing: 'ease-out', fill: 'forwards' }).onfinish = () => z.remove();
+        };
+    });
     const list = $('.sindex-list'), card = $('#sindexCard');
     if (list && card) {
       const items = $$('li', list);
