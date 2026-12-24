@@ -111,7 +111,15 @@ use it (signed in on that browser before, or opening Account or Feedback), so mo
   - Pieces you press spring back and flash with light where you touch.
   - Every row of options has the tab bar's sliding pill, and dropdowns open as a glass list instead of the
     phone's own picker (the real `<select>` stays hidden underneath and keeps the value).
-  - People who ask their device for reduced motion get none of this, just instant changes.
+  - The home page opens on a pinned stage that moves only as you scroll: the ten subject posters (A4-shaped,
+    paper-textured, ends gently curled) wait round the headline, fly in one by one and slide into a ring, which then
+    turns on its own; further down it moves to the side and the subject list comes out. The arrow steps down the
+    list as you scroll (or follows your pointer), and the ring stops and turns that subject to the front. Opening a
+    subject, from the list or a poster, grows its poster to fill the screen and slides it up like a page. While
+    posters fly they blur with scroll speed. All of it is in the "scrolling" part of `app.js`.
+  - A thin row of ticks on the right edge shows how far down the page you are (wide screens only).
+  - People who ask their device for reduced motion get none of this, just instant changes; the home stage then
+    simply shows the ring, the headline and the list, one under another.
 - **Fonts** are self-hosted in `site/assets/fonts` (Inter, plus a small Noto Sans Math subset for symbols), so pages
   don't wait on Google Fonts. If the guides start using new math symbols, run `tools/subset_math_font.py`.
 
