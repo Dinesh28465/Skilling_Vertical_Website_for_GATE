@@ -250,12 +250,25 @@ a.chip:hover { background: var(--fill-2); text-decoration: none; color: var(--in
 .orb { --w: 164px; --h: 232px; --R: 290px; position: absolute; left: calc(var(--w) / -2); top: calc(var(--h) / -2); width: var(--w); height: var(--h);
   transform: rotateY(calc(var(--i) * 36deg)) translateZ(var(--R)); transform-style: preserve-3d; pointer-events: auto; text-decoration: none !important; }
 /* two faces, so posters on the far side of the ring read the right way round (and sit dimmer) */
-.orb .face { position: absolute; inset: 0; backface-visibility: hidden; }
-.orb .face.back { transform: rotateY(180deg); opacity: .5; }
+.orb .face { position: absolute; inset: 0; transform-style: preserve-3d; backface-visibility: hidden; transition: opacity .5s; }   /* the script blurs the whole sheet, never row by row */
+.orb .face.back { transform: rotateY(180deg); }
+/* a poster is six rows hinged from its middle: the middle rows stay flat and the end rows curl towards the
+   printed side, like paper (the script turns each hinge) */
+.strip { position: absolute; left: 0; width: 100%; height: calc(var(--h) / 6); transform-style: preserve-3d; }
+.strip.d { top: 100%; transform-origin: 50% 0; }
+.strip.u { bottom: 100%; transform-origin: 50% 100%; }
+.face > .strip.d { top: 50%; }
+.face > .strip.u { bottom: 50%; }
+.slice { position: absolute; inset: 0 0 -1px; overflow: hidden;   /* 1px taller, so no hairline shows between rows */
+  backface-visibility: hidden; }
+.slice .poster { position: absolute; left: 0; width: 100%; height: var(--h); }
+.stage.ringed .orb .face.back { opacity: .5; }   /* far-side posters dim once the ring forms (the whole sheet, so no seams) */
 .orb:hover .poster, .stage.listing .orb.cur .poster { box-shadow: inset 0 0 0 3px rgb(255 255 255 / .8); }
 /* poster text is sized in em, so a poster can grow to fill the screen when it opens */
 .poster { font-size: 16px; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto auto;
-  padding: .875em .875em .8em; border-radius: .875em; color: #fff; background: linear-gradient(165deg, var(--a), var(--b) 55%, color-mix(in srgb, var(--b) 45%, #14040a));
+  padding: .875em .875em .8em; border-radius: .875em; color: #fff;
+  background: linear-gradient(115deg, rgb(255 255 255 / .16), transparent 38%, rgb(0 0 0 / .1)),
+    linear-gradient(165deg, var(--a), var(--b) 55%, color-mix(in srgb, var(--b) 45%, #14040a));
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), inset 0 1px 0 rgb(255 255 255 / .28); }
 .poster .pn { font: 650 .75em/1 var(--font); letter-spacing: .06em; font-variant-numeric: tabular-nums; }
 .poster .pm { font: 500 .75em/1 var(--font); }
