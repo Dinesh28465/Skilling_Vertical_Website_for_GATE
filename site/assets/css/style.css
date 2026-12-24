@@ -284,7 +284,11 @@ a.chip:hover { background: var(--fill-2); text-decoration: none; color: var(--in
 .split .ch { animation-play-state: paused; } .split.seen .ch { animation-play-state: running; }
 @keyframes ch-in { from { opacity: 0; translate: 0 .35em; } }
 @media (max-width: 1060px) { .orb { --w: 138px; --h: 196px; --R: 244px; } .orb .poster { font-size: 13.5px; } }
-.hero-copy .glance { font-size: 24px; }
+.hero-copy .glance { font-size: clamp(32px, 3.8vw, 52px); line-height: 1.05; letter-spacing: -.035em; }
+.hero-copy .stats { gap: 14px; margin-top: 34px; }
+.hero-copy .stat { padding: 18px 20px; }
+.hero-copy .stat b { font-size: clamp(34px, 3.4vw, 48px); }
+.hero-copy .stat span { font-size: 15px; }
 
 /* ---------- subject list: the current subject gets an arrow; the rest fade with distance ---------- */
 .sindex-list { list-style: none; margin: 0; padding: 0; }
