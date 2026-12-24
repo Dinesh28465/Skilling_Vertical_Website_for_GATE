@@ -1369,12 +1369,11 @@
   /* scrolling: the ticks on the page edge follow along. The home stage stays pinned and everything in it
      moves only as you scroll:
        0 – .05  the headline fades; the posters wait round the edges of the screen, clear of it
-     .05 – .26  one after another, the posters fly in, line up with their place, and slide in to stand like
-                pages round a spine (a library), which then turns on its own. Each moves only within its own
-                page, so none crosses another; in flight they curl like paper and blur with speed
-     .34 – .46  the pages move out, then swing round to face outwards, opening the library into a ring
-     .52 – .62  the ring slides to the side and leans over, and the subject list comes out
-     .64 – 1    the arrow steps down the list; the ring stops and turns each subject to the front
+     .05 – .30  one after another, the posters fly in to a spot just outside their place in the ring, then slide
+                straight in (the ring is wider further out, so neighbours never touch); in flight they curl like
+                paper and blur with speed. Once all are in, the ring turns on its own
+     .42 – .54  the ring slides to the side and leans over, and the subject list comes out
+     .58 – .98  the arrow steps down the list; the ring stops and turns each subject to the front
      Only transforms and opacity change, so the browser never has to lay the page out again. */
   /* paper grain for the posters: a small tile of faint light and dark specks, painted once */
   try {
@@ -1425,39 +1424,38 @@
     if (!stage || calmMotion.matches) return;
     const pin = stage.firstElementChild, r = stage.getBoundingClientRect(), pr = pin.getBoundingClientRect();
     const p = clamp01((pr.top - r.top) / ((r.height - pr.height) || 1)), n = narrow.matches;
-    const al = clamp01((p - .05) / .21), a = ease(al), b = ease(clamp01((p - .34) / .12)), k = ease(clamp01((p - .52) / .1));
+    const al = clamp01((p - .05) / .25), a = ease(al), k = ease(clamp01((p - .42) / .12));
     hs.vel = hs.p < 0 ? 0 : Math.max(Math.abs(p - hs.p), hs.vel * .82); hs.p = p;   /* scroll speed, easing off after you stop */
     const orbit = pin.firstElementChild, move = orbit.firstElementChild, tilt = move.firstElementChild, orbs = tilt.firstElementChild.children;
-    hs.on = r.bottom > 0; hs.r = a; hs.sel = p > .63;
-    stage.classList.toggle('ringed', b > .5);
+    hs.on = r.bottom > 0; hs.r = a; hs.sel = p > .56;
+    stage.classList.toggle('ringed', a > .9);
     orbit.classList.toggle('away', !hs.on);
-    /* 1. posters: from the edges, into the library, out into the ring (only rewritten while that is happening) */
-    const key = `${al.toFixed(4)} ${b.toFixed(4)} ${pr.width} ${pr.height}`, blurNow = hs.vel > .0004;
+    /* 1. posters: from the edges into the ring (only rewritten while that is happening) */
+    const key = `${al.toFixed(4)} ${pr.width} ${pr.height}`, blurNow = hs.vel > .0004;
     if (key !== hs.cards || blurNow || hs.blurred) {
       const fresh = key !== hs.cards;
       hs.cards = key; hs.blurred = blurNow;
       const S = SCATTER[n ? 'narrow' : 'wide'], cs = getComputedStyle(orbs[0]), R = parseFloat(cs.getPropertyValue('--R'));
-      const cw = parseFloat(cs.width) / 2 + 14, ch = parseFloat(cs.height) / 2 + 14, P = parseFloat(getComputedStyle(orbit).perspective);
+      const cw = parseFloat(cs.width) / 2 + 26, ch = parseFloat(cs.height) / 2 + 26, P = parseFloat(getComputedStyle(orbit).perspective);   /* + room for curled ends */
       const intro = $('.stage-intro', pin), ax = orbit.clientWidth / 2, ay = orbit.clientHeight * (n ? .45 : .48);   /* the ring's anchor in the stage */
       const L = intro.offsetLeft - ax, Rt = L + intro.offsetWidth, T = intro.offsetTop - ay, B = T + intro.offsetHeight;
-      const b1 = clamp01(b * 2), b2 = clamp01(b * 2 - 1);   /* library to ring: first move out, then swing round */
       [...orbs].forEach((o, i) => {
         const [sx, sy, sz, sr, sq] = S[i % S.length], ring = norm(i * 36), f = P / (P - sz), dir = i % 2 ? 1 : -1;
-        const ai = ease(clamp01((al - i * .03) / .73)), u = clamp01(ai / .6), v = clamp01((ai - .6) / .4);   /* this poster's own flight */
-        const fly = Math.sin(Math.PI * u) + .7 * Math.sin(Math.PI * b);   /* 1 mid-flight, 0 at rest */
+        const ai = ease(clamp01((al - i * .03) / .73)), u = clamp01(ai / .65), v = clamp01((ai - .65) / .35);   /* this poster's own flight */
+        const fly = Math.sin(Math.PI * u) + .5 * Math.sin(Math.PI * v);   /* 1 mid-flight, 0 at rest */
         if (fresh) {
           let x = sx * pr.width, y = sy * pr.height;
           /* if a waiting poster would cover the headline (small screens), push it straight out until it clears */
           const clear = (x > 0 ? x - cw >= Rt / f : x + cw <= L / f) || (y > 0 ? y - ch >= B / f : y + ch <= T / f);
           if (!clear) { const t = Math.min(x ? (x > 0 ? Rt / f + cw : L / f - cw) / x : Infinity, y ? (y > 0 ? B / f + ch : T / f - ch) / y : Infinity); x *= t; y *= t; }
-          /* fly to a spot well outside the spine, already turned side-on like a page (u), then slide in along
-             that page (v); for the ring, move out to R (b1) and swing round to face outwards (b2) */
-          const D = R * 1.25 * u + (cw - R * 1.25) * v + (R - cw) * b1;
+          /* a poster bound for the back of the ring waits showing its back, so on the way none turns more than 90° (fast turns read as flicker) */
+          const face = (Math.abs(ring) > 90 ? (ring > 0 ? 180 : -180) : 0) + sr;
+          /* fly to a spot 1.6 R out along its place in the ring, already facing outwards (u), then slide straight in to R (v) */
+          const D = R * 1.6 * u - R * .6 * v;
           o.style.transform = `translate3d(${(x * (1 - u)).toFixed(1)}px, ${(y * (1 - u)).toFixed(1)}px, ${(sz * (1 - u)).toFixed(1)}px) `
-            + `rotateY(${(sr + (ring - sr) * u).toFixed(2)}deg) translateZ(${D.toFixed(1)}px) `
-            + `rotateY(${(90 * u * (1 - b2)).toFixed(2)}deg) rotateZ(${(sq * (1 - u)).toFixed(2)}deg)`;
+            + `rotateY(${(face + (ring - face) * u).toFixed(2)}deg) translateZ(${D.toFixed(1)}px) rotateZ(${(sq * (1 - u)).toFixed(2)}deg)`;
           /* the ends curl: some at rest, most in flight (some sheets flick the other way), least in the ring so posters read well */
-          const curl = 10 - 3 * ai - 3 * b + 14 * Math.sin(Math.PI * u) * (dir > 0 ? 1 : -.4) + 8 * Math.sin(Math.PI * b);
+          const curl = 10 - 4 * ai + 14 * Math.sin(Math.PI * u) * (dir > 0 ? 1 : -.4) + 4 * Math.sin(Math.PI * v);
           const c = Math.round(curl * 2) / 2;
           if (c !== o.$curl) {
             o.$curl = c;
@@ -1468,13 +1466,13 @@
             for (const [e, f] of o.$hinges) e.style.transform = `rotateX(${(c * f).toFixed(1)}deg)`;
           }
         }
-        /* motion blur with faint red and blue fringes: grows with scroll speed while this poster is moving;
-           steps of 0.5 px, so it repaints rarely */
-        const mb = blurNow ? Math.min(4, Math.round(hs.vel * 900 * fly * 2) / 2) : 0;
+        /* motion blur: grows with scroll speed while this poster is moving; whole-pixel steps, so it repaints rarely.
+           It blurs the artwork inside each row (a blur on the whole sheet would flatten its curl and make it jump) */
+        const mb = blurNow ? Math.min(4, Math.round(hs.vel * 900 * fly)) : 0;
         if (mb !== o.$mb) {
           o.$mb = mb;
-          const fx = mb ? `blur(${mb}px) drop-shadow(${mb * 1.5}px 0 0 rgb(255 40 90 / .3)) drop-shadow(${-mb * 1.5}px 0 0 rgb(40 160 255 / .3))` : '';
-          for (const face of o.children) face.style.filter = fx;
+          o.$art ??= o.querySelectorAll('.slice .poster');
+          for (const e of o.$art) e.style.filter = mb ? `blur(${mb}px)` : '';
         }
       });
     }
@@ -1488,15 +1486,14 @@
       x = 12 * k; y = ((top + bot) / 2 / orbit.clientHeight * 100 - y0) * k; sc = 1 - (1 - Math.min(.9, (bot - top) / need)) * k;
     }
     orbit.style.perspectiveOrigin = `${(50 + x).toFixed(2)}% ${(y0 + y).toFixed(2)}%`;
-    sc *= 1 + .35 * a * (1 - b);   /* the library stands a little larger than the ring */
     move.style.transform = `translate(${(pr.width * x / 100).toFixed(1)}px, ${(pr.height * y / 100).toFixed(1)}px) scale(${sc.toFixed(3)})`;
-    tilt.style.transform = `rotateZ(${(-7 * k).toFixed(2)}deg) rotateX(${(-20 * a + 8 * b - 2 * k).toFixed(2)}deg)`;   /* the library seen from above */
+    tilt.style.transform = `rotateZ(${(-7 * k).toFixed(2)}deg) rotateX(${(-12 * a - 2 * k).toFixed(2)}deg)`;   /* the ring seen a little from above */
     /* 3. the headline fades before the posters move */
     const intro = $('.stage-intro', pin), o = clamp01(1 - p / .05);
     intro.style.opacity = o.toFixed(3); intro.style.visibility = o ? '' : 'hidden';
     /* 4. the list, and the arrow stepping down it */
-    stage.classList.toggle('listing', p > .6);
-    if (hs.sel) setCur(Math.min(M.length - 1, Math.floor(clamp01((p - .65) / .34) * M.length)));
+    stage.classList.toggle('listing', p > .52);
+    if (hs.sel) setCur(Math.min(M.length - 1, Math.floor(clamp01((p - .58) / .4) * M.length)));
     kickSpin();
   }
   addEventListener('scroll', () => { if (!sraf) sraf = requestAnimationFrame(onScrollFrame); }, { passive: true });
