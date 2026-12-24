@@ -238,7 +238,7 @@
 
     <section class="hero">
       <div class="hero-copy glass">
-        <h2 class="glance">GATE EC, at a glance</h2>
+        <h2 class="glance"><span>GATE EC</span> at a glance</h2>
         <div class="stats">
           <div class="stat"><b>${M.length}</b><span>subjects</span></div>
           <div class="stat"><b>${topics}</b><span>topics</span></div>
