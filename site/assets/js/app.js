@@ -213,21 +213,21 @@
     return `
     <section class="stage">
       <div class="stage-pin">
-        <div class="stage-copy">
-          <div class="panel">
-            <h1 class="stage-title" aria-label="Every GATE EC resource, one click away"><span aria-hidden="true">${chars('Every GATE EC resource,')} <em>${chars('(one click)', 20)}</em> ${chars('away', 30)}</span></h1>
-            <p class="lede">Topic-by-topic guides written by TAs. Each topic links straight to the NPTEL lectures, textbook chapters, notes and practice sets worth your time.</p>
-            <div class="row">
-              <a class="btn primary" href="#planner">${ic('cal')} Build my plan</a>
-              <a class="btn" href="#subjects">${ic('book')} Browse subjects</a>
-            </div>
+        <div class="orbit" aria-hidden="true"><div class="orbit-move"><div class="orbit-tilt"><div class="orbit-spin">${M.map((s, i) => {
+          const h = HUE[s.id] || ['#8aa', '#577'], face = poster(s, i), t = i * 2.4;   /* where each poster flies in from: spread round the screen */
+          const fly = `--fx:${Math.round(Math.cos(t) * 1300)}px;--fy:${Math.round(Math.sin(t) * 900)}px;--fz:${300 + (i % 3) * 260}px;--fr:${(i * 53) % 120 - 60}deg;--fry:${(i * 97) % 180 - 90}deg`;
+          return `<a class="orb" href="#s-${s.id}" tabindex="-1" style="--i:${i};--a:${h[0]};--b:${h[1]};${fly}"><span class="face poster">${face}</span><span class="face poster back">${face}</span></a>`; }).join('')}</div></div></div></div>
+        <div class="stage-intro">
+          <h1 class="stage-title" aria-label="Every GATE EC resource, one click away"><span aria-hidden="true">${chars('Every GATE EC resource,')} <em>${chars('(one click)', 20)}</em> ${chars('away', 30)}</span></h1>
+          <p class="lede">Topic-by-topic guides written by TAs, each linking straight to the NPTEL lectures, textbook chapters and practice sets worth your time.</p>
+          <div class="row">
+            <a class="btn primary" href="#planner">${ic('cal')} Build my plan</a>
+            <a class="btn" href="#subjects">${ic('book')} Browse subjects</a>
           </div>
-          <div class="panel"><p class="say">${M.length} subjects, ${topics} topics</p><p class="lede">Each topic page lists what to watch, read and practise: ${links} hand-picked links in all, ${nptel} of them NPTEL lectures.</p></div>
-          <div class="panel"><p class="say">One plan for the weeks you have</p><p class="lede">Tell the planner your hours per week. It spreads every subject over the weeks left before ${fmtD(parseDay(SITE.examStart || '2027-02-06'))}, with revision at the end.</p></div>
         </div>
-        <div class="orbit" aria-hidden="true"><div class="orbit-tilt"><div class="orbit-spin">${M.map((s, i) => {
-          const h = HUE[s.id] || ['#8aa', '#577'], face = poster(s, i);
-          return `<a class="orb" href="#s-${s.id}" tabindex="-1" style="--i:${i};--a:${h[0]};--b:${h[1]}"><span class="face poster">${face}</span><span class="face poster back">${face}</span></a>`; }).join('')}</div></div></div>
+        <nav class="stage-index" aria-label="Subjects">
+          <ol class="sindex-list">${M.map((s, i) => `<li style="--k:${i}"><a href="#s-${s.id}" data-i="${i}"><span class="arr" aria-hidden="true">→</span>${esc(s.name)}</a></li>`).join('')}</ol>
+        </nav>
       </div>
     </section>
 
@@ -257,14 +257,6 @@
         </div>
         ${weekPeek()}
       </aside>
-    </section>
-
-    <section class="section">
-      <div class="section-head"><div><h2 class="split" aria-label="Pick a subject"><span aria-hidden="true">${chars('Pick a subject')}</span></h2><p>Point at one, or scroll through the list. Each opens its topic guides.</p></div><a class="btn small" href="#resources">${ic('layers')} All ${links} links</a></div>
-      <div class="sindex">
-        <ol class="sindex-list">${M.map((s, i) => `<li><a href="#s-${s.id}" data-i="${i}"><span class="arr" aria-hidden="true">→</span>${esc(s.name)}</a></li>`).join('')}</ol>
-        <aside class="sindex-card glass" id="sindexCard"></aside>
-      </div>
     </section>
 
     <section class="section">
@@ -1314,64 +1306,54 @@
     };
     requestAnimationFrame(step);
   }
-  /* home: the subject index (the item under your pointer, or crossing the middle of the screen as you
-     scroll, becomes the current one and fills the card beside the list) */
-  let homeIO = null;
+  /* home: the subject list beside the ring. The current subject (under your pointer, or reached by
+     scrolling) gets the arrow, and its poster in the ring lights up */
+  let homeCur = -1;
+  function setCur(i) {
+    if (i === homeCur) return;
+    homeCur = i;
+    $$('.stage-index li').forEach((li, j) => { li.classList.toggle('on', j === i); li.style.setProperty('--dist', Math.abs(j - i)); });
+    $$('.orb').forEach((o, j) => o.classList.toggle('cur', j === i));
+  }
   function wireHome() {
-    if (homeIO) homeIO.disconnect();
-    const orbit = $('.orbit');
-    if (orbit) orbit.addEventListener('click', e => {
-      const a = e.target.closest('.orb');
-      if (!a || calmMotion.matches || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || $('.zoom')) return;
-      e.preventDefault();
-      const face = e.target.closest('.face'), r = face.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
-      const W = 164, H = 232, k0 = r.height / H, x0 = r.left + (r.width - W * k0) / 2;   /* the zoom poster is drawn at desktop size and scaled */
-      const k1 = Math.min(vh * .6 / H, vw * .7 / W), x1 = (vw - W * k1) / 2, y1 = (vh - H * k1) / 2;
-      const z = document.createElement('div');
-      z.className = 'zoom'; z.style.cssText = a.getAttribute('style');   /* carries the subject's colours */
-      z.innerHTML = `<div class="zoom-bg"></div><div class="poster">${face.innerHTML}</div>`;
-      document.body.append(z); a.style.visibility = 'hidden';
-      const o = { duration: 620, easing: 'cubic-bezier(.3, .7, .1, 1)', fill: 'forwards' };
-      z.lastChild.animate([{ transform: `translate(${x0}px, ${r.top}px) scale(${k0})` }, { transform: `translate(${x1}px, ${y1}px) scale(${k1})` }], o);
-      z.firstChild.animate([{ clipPath: `inset(${r.top}px ${vw - r.right}px ${vh - r.bottom}px ${r.left}px round 14px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], o)
-        .onfinish = () => {
-          quiet = true; location.hash = a.getAttribute('href');
-          z.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(1.06)' }], { duration: 420, delay: 100, easing: 'ease-out', fill: 'forwards' }).onfinish = () => z.remove();
-        };
-    });
-    const list = $('.sindex-list'), card = $('#sindexCard');
-    if (list && card) {
-      const items = $$('li', list);
-      let cur = -1;
-      const show = i => {
-        if (i === cur) return;
-        cur = i;
-        items.forEach((li, j) => { li.classList.toggle('on', j === i); li.style.setProperty('--dist', Math.abs(j - i)); });
-        const s = M[i], p = subjectProgress(s);
-        card.innerHTML = `<div class="row" style="justify-content:space-between">${glyph(s)}<span class="chip">≈ ${s.marks} marks</span></div>
-          <h3>${esc(s.name)}</h3>
-          <div class="meta">${study(s).length} topics · ~${s.hours} h from scratch · ${p.d} done</div>
-          <div class="bar" title="${p.d} of ${p.n} topics done"><i style="width:${Math.round(p.p * 100)}%"></i></div>
-          <ul class="firsts">${study(s).slice(0, 3).map(t => `<li><a href="${tHref(s.id, t.id)}">${esc(t.title)}</a></li>`).join('')}</ul>
-          <a class="btn primary" href="#s-${s.id}">Open ${esc(s.name)} ${ic('right')}</a>`;
-        card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
-      };
-      const pick = e => { const a = e.target.closest('a[data-i]'); if (a) show(+a.dataset.i); };
-      list.addEventListener('pointerover', pick);
-      list.addEventListener('focusin', pick);
-      homeIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) show(+e.target.firstElementChild.dataset.i); }), { rootMargin: '-48% 0px -48% 0px' });
-      items.forEach(li => homeIO.observe(li));
-      show(0);
-    }
+    homeCur = -1; setCur(0);
+    const list = $('.stage-index'), pick = e => { const a = e.target.closest('a[data-i]'); if (a) setCur(+a.dataset.i); };
+    list.addEventListener('pointerover', pick);
+    list.addEventListener('focusin', pick);
+    $('.orbit').addEventListener('click', openPoster);
     $$('.split', app).forEach(h => splitIO.observe(h));
+  }
+  /* tapping a poster: the poster itself grows from A4 to fill the screen, the subject page is drawn
+     underneath, and the poster slides up like a page to reveal it */
+  function openPoster(e) {
+    const a = e.target.closest('.orb');
+    if (!a || calmMotion.matches || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || $('.zoom')) return;
+    e.preventDefault();
+    const face = e.target.closest('.face'), r = face.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+    const h0 = r.height, w0 = h0 / 1.414, x0 = r.left + (r.width - w0) / 2;   /* the ring tilts the card, so take its height and keep A4 */
+    const k0 = h0 / 232, k1 = Math.min(vh / 232, vw / 164, 3);   /* 232 px is the poster's height at font-size 16px */
+    const z = document.createElement('div');
+    z.className = 'zoom poster'; z.style.cssText = a.getAttribute('style');   /* carries the subject's colours */
+    z.innerHTML = face.innerHTML;
+    document.body.append(z); a.style.visibility = 'hidden';
+    z.animate([{ left: x0 + 'px', top: r.top + 'px', width: w0 + 'px', height: h0 + 'px', fontSize: 16 * k0 + 'px', borderRadius: 14 * k0 + 'px' },
+      { left: '0px', top: '0px', width: vw + 'px', height: vh + 'px', fontSize: 16 * k1 + 'px', borderRadius: '0px' }],
+      { duration: 700, easing: 'cubic-bezier(.6, 0, .15, 1)', fill: 'forwards' })
+      .onfinish = () => {
+        quiet = true; location.hash = a.getAttribute('href');
+        z.animate([{ transform: 'none' }, { transform: 'translateY(-104%)' }], { duration: 700, delay: 150, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' })
+          .onfinish = () => z.remove();
+      };
   }
   /* section titles spell themselves in when they first come into view */
   const splitIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); splitIO.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
 
-  /* scrolling: the ticks on the page edge follow along. On the home page the stage stays pinned for a while:
-     its three lines take turns, and the ring tilts and turns with the scroll (its steady spin is a CSS animation).
+  /* scrolling: the ticks on the page edge follow along. On the home page the stage stays pinned while the
+     ring slides from the middle to the side and leans over, the headline drifts away, and the subject list
+     comes out; after that the arrow steps down the list. The ring's steady spin is a CSS animation.
      Only transforms and opacity change here, so the browser never has to lay the page out again. */
-  const ticks = $('#ticks');
+  const ticks = $('#ticks'), narrow = matchMedia('(max-width: 720px)');
+  const clamp01 = v => Math.min(1, Math.max(0, v)), ease = t => t * t * (3 - 2 * t);
   let sraf = 0;
   function onScrollFrame() {
     sraf = 0;
@@ -1380,16 +1362,17 @@
     const stage = $('.stage');
     if (!stage || calmMotion.matches) return;
     const pin = stage.firstElementChild, r = stage.getBoundingClientRect(), pr = pin.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (pr.top - r.top) / ((r.height - pr.height) || 1))), s = p * 2;
-    $$('.panel', pin).forEach((el, i) => {
-      const d = s - i, o = Math.min(1, Math.max(0, 1 - (Math.abs(d) - .25) / .3));
-      if (o === 0 && el.$o === 0) return;   /* already hidden: leave it alone */
-      if (!o !== !el.$o) el.style.visibility = o ? 'visible' : 'hidden';
-      el.$o = o; el.style.opacity = o.toFixed(3); el.style.translate = `0 ${(-d * 40).toFixed(1)}px`;
-    });
-    const orbit = $('.orbit', pin);
+    const p = clamp01((pr.top - r.top) / ((r.height - pr.height) || 1)), k = ease(clamp01(p / .3)), n = narrow.matches;
+    const orbit = pin.firstElementChild, move = orbit.firstElementChild;
+    const x = (n ? 14 : 23) * k, y = (n ? 47 : 23) * k, y0 = n ? 25 : 27;   /* % of the stage: from the middle to the side */
     orbit.classList.toggle('away', r.bottom < 0);
-    orbit.firstElementChild.style.transform = `rotateX(${(-8 - p * 24).toFixed(2)}deg) rotateY(${(p * -150).toFixed(2)}deg)`;
+    orbit.style.perspectiveOrigin = `${(50 + x).toFixed(2)}% ${(y0 + y).toFixed(2)}%`;
+    move.style.transform = `translate(${(pr.width * x / 100).toFixed(1)}px, ${(pr.height * y / 100).toFixed(1)}px)`;
+    move.firstElementChild.style.transform = `rotateZ(${(-7 * k).toFixed(2)}deg) rotateX(${(-8 - 6 * k).toFixed(2)}deg)`;
+    const intro = $('.stage-intro', pin), o = clamp01(1 - p / .14);
+    intro.style.opacity = o.toFixed(3); intro.style.translate = `0 ${(-p * 300).toFixed(1)}px`; intro.style.visibility = o ? '' : 'hidden';
+    stage.classList.toggle('listing', p > .2);
+    if (p > .2) setCur(Math.min(M.length - 1, Math.floor(clamp01((p - .34) / .62) * M.length)));
   }
   addEventListener('scroll', () => { if (!sraf) sraf = requestAnimationFrame(onScrollFrame); }, { passive: true });
 
