@@ -1241,21 +1241,61 @@
     if (r.v === 'resources') wireResources();
     if (r.v === 'account') drawAccount();
     if (r.v === 'feedback') drawFeedback();
-    if (key !== last) { window.scrollTo(0, 0); last = key; if (document.activeElement && document.activeElement !== document.body && !app.contains(document.activeElement) && !pal.contains(document.activeElement)) app.focus({ preventScroll: true }); }
+    const fresh = key !== last;
+    if (fresh) { window.scrollTo(0, 0); last = key; if (document.activeElement && document.activeElement !== document.body && !app.contains(document.activeElement) && !pal.contains(document.activeElement)) app.focus({ preventScroll: true }); }
     const titles = { home: '', subjects: 'Subjects', planner: 'Planner', resources: 'All resources', about: 'About', beyond: 'Beyond GATE', feedback: 'Feedback', account: 'Account' };
     const s = SUB[r.sid];
     const t = s && r.tid ? s.topics.find(x => x.id === r.tid) : null;
     document.title = [t ? t.title : s ? s.name : titles[r.v], SITE.name || 'GATE EC Hub'].filter(Boolean).join(' · ');
     setTab(r.tab);
     toggleMore(false);
-    if (window.GateGlass) window.GateGlass.now();   /* the new page arrives with its glass already bending */
+    if (fresh) enter();
     count();
   }
-  /* moving between pages: a short cross-fade; the background and the menu bar stay still */
+  /* moving between pages: the old page fades away (a snapshot, so its glass stays intact), and the new
+     page's cards rise and frost in one after another, numbers counting up and bars filling */
   const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
   function go() {
     if (document.startViewTransition && !calmMotion.matches && last && location.hash !== '#look') document.startViewTransition(render);
     else render();
+  }
+  function enter() {
+    if (calmMotion.matches) return;
+    const vh = innerHeight;
+    let n = 0;
+    $$('.glass, .section-head', app).forEach(el => {
+      if (el.parentElement.closest('.glass') || el.getBoundingClientRect().top > vh) return;   /* only top-level cards on screen */
+      const d = Math.min(n++, 10) * 60;
+      el.style.setProperty('--d', d + 'ms');
+      el.classList.add('in');
+      setTimeout(() => el.classList.remove('in'), d + 1100);   /* so content redrawn later doesn't replay it */
+      $$('.stat b, .ring .num b', el).forEach(b => countUp(b, d + 120));
+    });
+  }
+  function countUp(b, delay) {
+    const txt = b.textContent, m = txt.match(/^(\D*)([\d,]+)(\D*)$/);
+    if (!m) return;
+    const to = +m[2].replace(/,/g, ''), fmt = v => m[1] + (m[2].includes(',') ? v.toLocaleString('en-IN') : v) + m[3];
+    if (!to) return;
+    const t0 = performance.now() + delay, dur = 900;
+    b.textContent = fmt(0);
+    const step = t => {
+      const k = Math.min(1, Math.max(0, (t - t0) / dur));
+      b.textContent = k < 1 ? fmt(Math.round(to * (1 - Math.pow(1 - k, 3)))) : txt;
+      if (k < 1 && b.isConnected) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  const themeBtn = $('#themeBtn');
+  if (themeBtn && window.GateLook) {
+    const label = () => themeBtn.setAttribute('aria-label', GateLook.isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+    themeBtn.addEventListener('click', () => {
+      const r = themeBtn.getBoundingClientRect();
+      GateLook.set('mode', GateLook.isDark() ? 'light' : 'dark', r.left + r.width / 2, r.top + r.height / 2);
+    });
+    window.addEventListener('gatehub-look', label);
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+    label();
   }
   const moreBtn = $('#moreBtn'), sheet = $('#moreSheet');
   function setTab(tab) {

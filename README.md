@@ -98,18 +98,20 @@ use it (signed in on that browser before, or opening Account or Feedback), so mo
 - **Colours:** burgundy (#790B13) and warm ivory (#FFF0DC). Buttons, links and highlights are burgundy; subject
   icons use a warm family (burgundy, rose, plum, amber, gold, copper).
 - **Background:** a calm two-colour wash with a faint dot grid, drawn in CSS (no image to download): ivory with a soft
-  blush in light mode, near-black wine with a faint crimson glow in dark mode. The dots give the glass something to bend.
+  blush in light mode, near-black wine with a faint crimson glow in dark mode. The frosted glass softly blurs the dots.
   The colours are `--wall` and `--dot` in `style.css`.
-- **Appearance** (bottom of every page) lets each visitor choose light or dark mode (or match the device), clear or
-  frosted glass, and light bending (auto, on, off). The choice is saved in their browser (`site/assets/js/look.js`).
-- **Liquid glass** (`site/assets/js/glass.js` and the glass section of `style.css`):
-  - Small pieces of glass bend the picture at their edges and split it into red, green and blue (Chrome and Edge).
+- **Light and dark:** the sun/moon button in the menu bar switches between them, and Appearance (bottom of every
+  page) also offers Auto (match the device). The new look spreads out in a circle from where you tapped. The choice
+  is saved in the visitor's browser (`site/assets/js/look.js`).
+- **Frosted glass** (the glass section of `style.css`): every card, button and bar is frosted glass with a thin rim
+  of light, drawn in CSS only.
+- **Motion** (`site/assets/js/glass.js` and `app.js`):
+  - Changing page: the old page fades away while the new page's cards rise in one after another; numbers count up
+    and progress bars fill.
   - Pieces you press spring back and flash with light where you touch.
   - Every row of options has the tab bar's sliding pill, and dropdowns open as a glass list instead of the
     phone's own picker (the real `<select>` stays hidden underneath and keeps the value).
-  - Reading surfaces (topic pages, planner, forms) use frosted glass so text stays easy to read.
-  - Light bending is off by default on phones and slower computers, and switches itself off if scrolling is slow
-    on a device (Auto), to keep things smooth.
+  - People who ask their device for reduced motion get none of this, just instant changes.
 - **Fonts** are self-hosted in `site/assets/fonts` (Inter, plus a small Noto Sans Math subset for symbols), so pages
   don't wait on Google Fonts. If the guides start using new math symbols, run `tools/subset_math_font.py`.
 

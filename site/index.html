@@ -51,6 +51,7 @@
     <button class="search-btn" type="button" id="openSearch" aria-label="Search topics and resources">
       <svg class="i"><use href="#i-search"/></svg><span>Search</span><kbd>/</kbd>
     </button>
+    <button class="account-btn theme-btn" type="button" id="themeBtn" aria-label="Switch to dark mode"><svg class="i moon"><use href="#i-moon"/></svg><svg class="i sun"><use href="#i-sun"/></svg></button>
     <a class="account-btn" id="accountBtn" href="#account" aria-label="Your account"><svg class="i"><use href="#i-user"/></svg></a>
   </nav>
 </header>
@@ -76,18 +77,6 @@
         <button type="button" data-look="mode" data-v="light"><i class="sw sw-light" aria-hidden="true"></i>Light</button>
         <button type="button" data-look="mode" data-v="dark"><i class="sw sw-dark" aria-hidden="true"></i>Dark</button>
       </div></div>
-    <div class="look-row"><span>Glass</span>
-      <div class="seg" role="group" aria-label="Glass">
-        <button type="button" data-look="glass" data-v="clear">Clear</button>
-        <button type="button" data-look="glass" data-v="frosted">Frosted (easier to read)</button>
-      </div></div>
-    <div class="look-row"><span>Light bending</span>
-      <div class="seg" role="group" aria-label="Light bending">
-        <button type="button" data-look="fx" data-v="auto">Auto</button>
-        <button type="button" data-look="fx" data-v="on">On</button>
-        <button type="button" data-look="fx" data-v="off">Off</button>
-      </div></div>
-    <p class="muted small" id="lookNote"></p>
   </section>
   <div class="glass foot-in">
     <p><strong>GATE EC Hub</strong> collects topic-wise resource guides written by teaching assistants for GATE EC aspirants. Every link goes to the original source: NPTEL, MIT OCW, YouTube, publishers and practice sites.</p>
@@ -131,6 +120,8 @@
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5 13.8 10.2 20.5 12l-6.7 1.8L12 20.5l-1.8-6.7L3.5 12l6.7-1.8z"/></symbol>
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17h-8l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/></symbol>
     <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7l1.2-1.2"/></symbol>
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4.5M5 5h11l-2 4 2 4H5"/></symbol>
