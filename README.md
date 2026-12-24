@@ -95,8 +95,10 @@ use it (signed in on that browser before, or opening Account or Feedback), so mo
 
 ## Look and feel
 
-- **Background:** a calm two-colour wash with a faint dot grid, drawn in CSS (no image to download): pale blue into
-  lavender in light mode, near-black with a faint navy glow in dark mode. The dots give the glass something to bend.
+- **Colours:** burgundy (#790B13) and warm ivory (#FFF0DC). Buttons, links and highlights are burgundy; subject
+  icons use a warm family (burgundy, rose, plum, amber, gold, copper).
+- **Background:** a calm two-colour wash with a faint dot grid, drawn in CSS (no image to download): ivory with a soft
+  blush in light mode, near-black wine with a faint crimson glow in dark mode. The dots give the glass something to bend.
   The colours are `--wall` and `--dot` in `style.css`.
 - **Appearance** (bottom of every page) lets each visitor choose light or dark mode (or match the device), clear or
   frosted glass, and light bending (auto, on, off). The choice is saved in their browser (`site/assets/js/look.js`).
