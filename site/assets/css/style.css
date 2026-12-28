@@ -244,21 +244,9 @@ a.chip:hover { background: var(--fill-2); text-decoration: none; color: var(--in
 .orbit { position: absolute; inset: 0; pointer-events: none; }
 /* the ring is drawn here (ring.js): it covers the whole screen, not just the page's column, so posters can wait at the edges */
 .ring-gl { position: absolute; left: 50%; top: calc(var(--bar) * -1 - 40px); width: 100vw; height: calc(100vh + 40px); height: calc(100lvh + 40px); margin-left: -50vw; }   /* 40px: the stage starts a little lower before it pins */
-/* a poster (ring.js paints the ones in the ring to match; keep the two in step) */
-/* poster text is sized in em, so a poster can grow to fill the screen when it opens */
-.poster { font-size: 16px; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto auto;
-  padding: .875em .875em .8em; border-radius: .875em; color: #fff;
-  background: linear-gradient(115deg, rgb(255 255 255 / .16), transparent 38%, rgb(0 0 0 / .1)),
-    linear-gradient(165deg, var(--a), var(--b) 55%, color-mix(in srgb, var(--b) 45%, #14040a));
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), inset 0 1px 0 rgb(255 255 255 / .28); }
-.poster .pn { font: 650 .75em/1 var(--font); letter-spacing: .06em; font-variant-numeric: tabular-nums; }
-.poster .pm { font: 500 .75em/1 var(--font); }
-.poster .pg { grid-column: 1 / -1; align-self: center; font: 600 3.125em/1 var(--font-d); letter-spacing: -.03em; color: rgb(255 255 255 / .92); }
-.poster b { grid-column: 1 / -1; font: 700 1.1875em/1.1 var(--font-d); letter-spacing: -.02em; text-wrap: balance; }
-.poster .pt { grid-column: 1 / -1; margin-top: .5em; font: 500 .75em/1.3 var(--font); color: rgb(255 255 255 / .86); }
-/* an opening poster: grows from A4 to the whole screen, then slides up like a page */
-.zoom { position: fixed; z-index: 70; pointer-events: none; box-shadow: 0 30px 90px rgb(20 4 10 / .35); }
-.zoom::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--grain) 0 0 / 11.25em; }   /* the same paper grain as in the ring */
+/* while a subject opens, the same drawing covers the whole window, above everything */
+.ring-gl.over { position: fixed; left: 0; top: 0; margin: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 90; }
+.stage.leaving .stage-index { opacity: 0; transition: opacity .3s; }
 .w { display: inline-block; white-space: nowrap; }
 .ch { display: inline-block; animation: ch-in .7s cubic-bezier(.2, .8, .2, 1) calc(var(--n) * 22ms + 80ms) backwards; }
 .split .ch { animation-play-state: paused; } .split.seen .ch { animation-play-state: running; }
@@ -297,7 +285,6 @@ a.chip:hover { background: var(--fill-2); text-decoration: none; color: var(--in
   .stage .lede { font-size: 16px; margin-bottom: 16px; }
   .stage-index { align-self: start; padding-top: 8px; }
   .sindex-list a { font-size: 27px; }
-  .poster .pm, .poster .pt { display: none; } .poster .pg { font-size: 3.2em; } .poster b { font-size: 1.4em; }
 }
 @media (max-width: 520px) { .steps4 { grid-template-columns: 1fr; } }
 /* reduced motion, or no WebGL: no pinning and nothing flies; ring, headline and list simply stack */
@@ -522,6 +509,13 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 30px; }
 .gsel-pop [role=option]:hover, .gsel-pop [role=option]:focus-visible, .gsel-pop [role=option]:focus { background: var(--fill); color: var(--ink); }
 .gsel-pop [aria-selected=true] { background: var(--glass-hi); color: var(--ink); font-weight: 650; box-shadow: inset 0 1px 0 var(--rim); }
 .gsel-pop [aria-selected=true]::after { content: ""; position: absolute; right: 14px; width: 6px; height: 11px; border: solid var(--accent-ink); border-width: 0 2px 2px 0; rotate: 45deg; margin-top: -3px; }
+/* Resources: the row of types stays pinned under the top bar, on one line (it scrolls sideways on phones) */
+.typebar.glass { position: sticky; top: 78px; z-index: 20; margin-top: 12px; padding: 6px; border-radius: 999px; }
+.typebar .seg { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; background: transparent; }
+.typebar .seg::-webkit-scrollbar { display: none; }
+.typebar .seg button { flex: 1 0 auto; min-height: 40px; }
+.results { min-height: calc(100vh - 150px); padding-top: 14px; }   /* tall enough that even a short list can come up to the row of types */
+.results .section { margin-top: 0; } .results .section + .section { margin-top: 26px; } .results .section[hidden] + .section { margin-top: 0; }
 .res-list { padding: 6px 18px; }
 .res-item { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
 .res-item:first-child { border-top: 0; }
@@ -593,6 +587,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 30px; }
   .two { grid-template-columns: 1fr; }
   .know-row { grid-template-columns: 34px minmax(0, 1fr); }
   .know-row .seg { grid-column: 1 / -1; }
+  .typebar.glass { top: 64px; } .filters .gsel { width: 100%; }
   .res-item { grid-template-columns: 1fr; gap: 6px; }
   .seg button { padding: 0 10px; }
   .prose table.plain tr { display: grid; padding: 10px 12px; border-top: 1px solid var(--line); }

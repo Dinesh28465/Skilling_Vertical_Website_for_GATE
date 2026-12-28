@@ -5,7 +5,7 @@ rules_version = '2';
 //
 // Who can do what:
 //   users/{uid}       each signed-in person reads and writes only their own progress and plan
-//   limits/{uid}      one report per person per minute (spam brake)
+//   limits/{uid}      one report per person per minute (spam brake); names the one report it allows
 //   complaints/{id}   signed-in testers file reports and read their own; admins read and answer all
 //   admins/{email}    the admin list; edited only in the Firebase console
 // Anything not listed here is denied.
@@ -13,38 +13,66 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Google accounts with a confirmed address only, even if another sign-in method is ever switched on by mistake
     function signedIn() {
-      return request.auth != null;
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
 
     function isAdmin() {
       return signedIn()
-        && request.auth.token.email_verified == true
         && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
     }
 
     // ---- Saved progress: ticks and planner settings -------------------------------------------
+    // Only real progress fits: topic names that look like topic names, each simply marked done, and the planner's
+    // own settings. The database can't be used to store anything else.
+    function doneOk(d) {
+      return d is map && d.size() <= 1500
+        && d.values().hasOnly([1, true])
+        && d.keys().join(',').size() <= 120000
+        && d.keys().join(',').matches('([a-z]+/[a-z0-9-]+,?)*');
+    }
+    function planOk(p) {
+      return p is map
+        && p.keys().hasOnly(['start', 'exam', 'hpw', 'rev', 'order', 'skipDone', 'optional', 'levels', 'include', 'excl'])
+        && p.start is string && p.start.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && p.exam is string && p.exam.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && p.hpw is number && p.hpw >= 1 && p.hpw <= 80
+        && p.levels is map && p.levels.size() <= 20 && p.levels.values().hasOnly([0, 1, 2, 3])
+        && p.include is map && p.include.size() <= 20 && p.include.values().hasOnly([true, false])
+        && (p.get('rev', 0) is number || (p.get('rev', '') is string && p.get('rev', '').size() <= 20))
+        && p.get('order', '') is string && p.get('order', '').size() <= 30
+        && p.get('skipDone', true) is bool && p.get('optional', true) is bool
+        && p.get('excl', []) is list && p.get('excl', []).size() <= 1500
+        && p.get('excl', []).join(',').size() <= 120000;
+    }
+
     match /users/{uid} {
-      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow get, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['done', 'plan', 'updatedAt'])
-        && request.resource.data.done is map
-        && request.resource.data.done.size() <= 1500
-        && (request.resource.data.plan == null
-            || (request.resource.data.plan is map && request.resource.data.plan.size() <= 20))
+        && doneOk(request.resource.data.done)
+        && (request.resource.data.plan == null || planOk(request.resource.data.plan))
         && request.resource.data.updatedAt == request.time;
     }
 
     // ---- Spam brake: one report per person per 60 seconds ---------------------------------------
+    // The note can't be deleted to get round the wait, and it names the one report it allows, so a single
+    // request can't carry many.
     match /limits/{uid} {
-      allow read, delete: if signedIn() && request.auth.uid == uid;
-      allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['lastReport'])
-        && request.resource.data.lastReport == request.time;
-      allow update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['lastReport'])
-        && request.resource.data.lastReport == request.time
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow delete: if signedIn() && request.auth.uid == uid
         && request.time > resource.data.lastReport + duration.value(60, 's');
+      allow create: if signedIn() && request.auth.uid == uid && limitOk();
+      allow update: if signedIn() && request.auth.uid == uid && limitOk()
+        && request.time > resource.data.lastReport + duration.value(60, 's');
+    }
+    function limitOk() {
+      return request.resource.data.keys().hasOnly(['lastReport', 'reportId'])
+        && request.resource.data.lastReport == request.time
+        && request.resource.data.reportId is string && request.resource.data.reportId.size() <= 40;
     }
 
     // ---- Tester reports ----------------------------------------------------------------------
@@ -65,9 +93,12 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
         // must be written together with the spam brake above, in the same batch
-        && getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data.lastReport == request.time;
+        && getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data.lastReport == request.time
+        && getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data.reportId == id;
 
-      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow get: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow list: if request.query.limit <= 300
+        && (isAdmin() || (signedIn() && resource.data.uid == request.auth.uid));
 
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reply', 'updatedAt'])
@@ -80,7 +111,7 @@ service cloud.firestore {
 
     // ---- Admin list --------------------------------------------------------------------------
     match /admins/{email} {
-      allow read: if signedIn() && request.auth.token.email == email;
+      allow get: if signedIn() && request.auth.token.email == email;
       allow write: if false;
     }
   }

@@ -91,14 +91,20 @@ window.GateCloud = {
   /* ---- reports ---- */
   async report({ category, page, message, device }) {
     if (!user) throw Object.assign(new Error('signed out'), { code: 'signed-out' });
-    const b = writeBatch(db);
-    b.set(doc(db, 'limits', user.uid), { lastReport: serverTimestamp() });
-    b.set(doc(collection(db, 'complaints')), {
-      uid: user.uid, name: (user.displayName || '').slice(0, 120), email: user.email,
-      category, page: (page || '').slice(0, 300), message, device: (device || '').slice(0, 200),
-      status: 'open', reply: '', createdAt: serverTimestamp(), updatedAt: serverTimestamp()
-    });
-    await b.commit();
+    const ref = doc(collection(db, 'complaints'));
+    const send = note => {
+      const b = writeBatch(db);
+      b.set(doc(db, 'limits', user.uid), { lastReport: serverTimestamp(), ...note });
+      b.set(ref, {
+        uid: user.uid, name: (user.displayName || '').slice(0, 120), email: user.email,
+        category, page: (page || '').slice(0, 300), message, device: (device || '').slice(0, 200),
+        status: 'open', reply: '', createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+      return b.commit();
+    };
+    /* the note names the one report it allows. Rules published before 28 Dec 2026 don't know that field, so try
+       once without it; the newer rules refuse that. Remove the second try once the new rules are published */
+    try { await send({ reportId: ref.id }); } catch (e) { if (!/permission-denied/.test((e && e.code) || '')) throw e; await send({}); }
   },
   async myReports() {
     if (!user) return [];

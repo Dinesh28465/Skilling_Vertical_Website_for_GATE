@@ -665,6 +665,7 @@
   /* ---------- resources directory ---------- */
   const KINDS = [['all', 'All'], ['nptel', 'NPTEL'], ['video', 'Video'], ['notes', 'Notes'], ['practice', 'Practice'], ['book', 'Book'], ['link', 'Other']];
   const KLABEL = { nptel: 'NPTEL', video: 'Video', notes: 'Notes', practice: 'Practice', book: 'Book', link: 'Link' };
+  const KNAME = { all: ['link', 'links'], nptel: ['NPTEL link', 'NPTEL links'], video: ['video', 'videos'], notes: ['notes link', 'notes links'], practice: ['practice set', 'practice sets'], book: ['book', 'books'], link: ['other link', 'other links'] };
   let rf = { q: '', s: 'all', k: 'all', n: 120 };
 
   function vResources() {
@@ -673,18 +674,21 @@
         <p class="muted" style="margin:8px 0 0;max-width:64ch">Every direct link from the ten TA guides in one list: NPTEL courses, lecture videos, MIT OCW and other notes, practice sets and books. Each one shows the topics that use it.</p></section>
       <section class="filters glass">
         <div class="row">
-          <input type="search" id="rq" placeholder="Search, e.g. Smith chart, Oppenheim, matched filter…" value="${esc(rf.q)}" aria-label="Search resources">
+          <input type="search" id="rq" enterkeyhint="search" placeholder="Search, e.g. Smith chart" value="${esc(rf.q)}" aria-label="Search resources">
           <select id="rs" aria-label="Subject"><option value="all">All subjects</option>${M.map(s => `<option value="${s.id}" ${rf.s === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
         </div>
-        <div class="seg" role="group" aria-label="Type">${KINDS.map(([v, l]) => `<button type="button" data-k="${v}" aria-pressed="${rf.k === v}">${l}</button>`).join('')}</div>
       </section>
-      <section class="section" style="margin-top:22px"><div class="section-head"><div><h2>NPTEL courses in the guides</h2><p>Every NPTEL course page the TAs point to, with the topics that use it.</p></div><button class="btn small" type="button" id="allCourses" hidden>Show all</button></div><div class="courses" id="courses"><p class="muted">Loading resources…</p></div></section>
-      <section class="section" id="rsec" hidden><div class="section-head"><div><h2>Every link</h2></div></div><div class="res-list glass" id="rlist"></div></section>`;
+      <div class="typebar glass" id="typebar"><div class="seg" role="group" aria-label="Type">${KINDS.map(([v, l]) => `<button type="button" data-k="${v}" aria-pressed="${rf.k === v}">${l}</button>`).join('')}</div></div>
+      <div class="results" id="results">
+        <section class="section" id="rcsec"><div class="section-head"><div><h2>NPTEL courses in the guides</h2><p>Every NPTEL course page the TAs point to, with the topics that use it.</p></div><button class="btn small" type="button" id="allCourses" hidden>Show all</button></div><div class="courses" id="courses"><p class="muted">Loading resources…</p></div></section>
+        <section class="section" id="rsec" hidden><div class="section-head"><div aria-live="polite"><h2 id="rhead"></h2><p id="rsub"></p></div><button class="btn small" type="button" id="rwider" hidden></button></div><div class="res-list glass" id="rlist"></div></section>
+      </div>`;
   }
 
   function wireResources() {
     loadResources().then(R => {
-      const sec = $('#rsec'); if (sec) sec.hidden = false;
+      const sec = $('#rsec'); if (!sec) return;   /* left the page meanwhile */
+      sec.hidden = false;
       const draw = () => {
         const toks = rf.q.toLowerCase().split(/\s+/).filter(Boolean);
         const list = R.filter(r => (rf.s === 'all' || r.s === rf.s) && (rf.k === 'all' || r.k === rf.k) &&
@@ -692,7 +696,13 @@
         const shown = list.slice(0, rf.n);
         const el = $('#rlist');
         if (!el) return;
-        el.innerHTML = (list.length ? `<p class="muted" style="margin:12px 0 4px;font-size:14px">${list.length} link${list.length === 1 ? '' : 's'}</p>` : '<p class="muted" style="padding:16px 0">Nothing matches. Try fewer words or another type.</p>') +
+        const one = list.length === 1;
+        $('#rhead').textContent = list.length ? `${list.length} ${KNAME[rf.k][one ? 0 : 1]}` : 'Nothing matches';
+        $('#rsub').textContent = [rf.s === 'all' ? 'All subjects' : SUB[rf.s].name, toks.length ? `matching “${rf.q.trim()}”` : ''].filter(Boolean).join(', ') + (list.length ? '' : '. Try fewer words, another type or another subject.');
+        el.hidden = !list.length;
+        const wider = list.length || rf.k === 'all' ? 0 : R.filter(r => (rf.s === 'all' || r.s === rf.s) && toks.every(tk => (r.n + ' ' + r.d + ' ' + r.u + ' ' + (SUB[r.s] || {}).name).toLowerCase().includes(tk))).length;
+        $('#rwider').hidden = !wider; $('#rwider').textContent = `Show ${wider} in other types`;
+        el.innerHTML =
           shown.map(r => {
             const s = SUB[r.s] || {};
             const host = (r.u.match(/^https?:\/\/(?:www\.)?([^/]+)/) || [])[1] || '';
@@ -706,10 +716,6 @@
         const more = $('#more');
         if (more) more.addEventListener('click', () => { rf.n += 120; draw(); });
       };
-      draw();
-      $('#rq').addEventListener('input', e => { rf.q = e.target.value; rf.n = 120; draw(); });
-      $('#rs').addEventListener('change', e => { rf.s = e.target.value; rf.n = 120; draw(); });
-      $$('.filters .seg button').forEach(b => b.addEventListener('click', () => { rf.k = b.dataset.k; rf.n = 120; $$('.filters .seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }));
       // NPTEL course groups
       const groups = {};
       R.forEach(r => {
@@ -734,14 +740,31 @@
         const tps = g.topics.slice(0, 3).map(t => esc(t.title)).join(', ') + (g.topics.length > 3 ? ` +${g.topics.length - 3} more` : '');
         return `<a class="course glass" href="${href}" target="_blank" rel="noopener"><span class="badge b-nptel" style="align-self:flex-start">NPTEL ${esc(g.id)}</span><b>${esc(name || 'NPTEL course ' + g.id)}</b><span>${[...g.subs].map(s => (SUB[s] || {}).short || s).join(', ')}${tps ? ' · used for ' + tps : ''}</span></a>`;
       };
-      const c = $('#courses'), allBtn = $('#allCourses');
-      if (c) {
-        c.innerHTML = groupsArr.slice(0, 8).map(card).join('') || '<p class="muted">No NPTEL course pages found.</p>';
-        if (groupsArr.length > 8 && allBtn) {
-          allBtn.hidden = false; allBtn.textContent = `Show all ${groupsArr.length}`;
-          allBtn.addEventListener('click', () => { c.innerHTML = groupsArr.map(card).join(''); allBtn.hidden = true; });
-        }
-      }
+      /* the course cards go with "All" and "NPTEL" only, so any other choice starts with its own links */
+      let every = false;
+      const drawCourses = () => {
+        const list = groupsArr.filter(g => rf.s === 'all' || g.subs.has(rf.s)), n = every ? list.length : rf.k === 'nptel' ? 8 : 4;
+        $('#rcsec').hidden = !list.length || !['all', 'nptel'].includes(rf.k) || !!rf.q.trim();
+        $('#courses').innerHTML = list.slice(0, n).map(card).join('');
+        $('#allCourses').hidden = list.length <= n; $('#allCourses').textContent = `Show all ${list.length}`;
+      };
+      const redraw = () => { rf.n = 120; every = false; draw(); drawCourses(); };
+      /* bring the start of the results up to just under the pinned row of types */
+      const show = () => {
+        const bar = $('#typebar'), top = $('#results').getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(bar).top) - bar.offsetHeight;
+        window.scrollTo({ top, behavior: calmMotion.matches ? 'auto' : 'smooth' });
+      };
+      const types = $$('#typebar button'), pill = (b, how) => { const seg = b.parentElement; seg.scrollTo({ left: b.offsetLeft - (seg.clientWidth - b.offsetWidth) / 2, behavior: how }); };
+      types.forEach(b => b.addEventListener('click', () => {
+        rf.k = b.dataset.k; types.forEach(x => x.setAttribute('aria-pressed', x === b)); pill(b, calmMotion.matches ? 'auto' : 'smooth'); redraw(); show();
+      }));
+      pill(types.find(b => b.dataset.k === rf.k), 'auto');
+      $('#rq').addEventListener('input', e => { rf.q = e.target.value; redraw(); });
+      $('#rq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.target.blur(); show(); } });
+      $('#rs').addEventListener('change', e => { rf.s = e.target.value; redraw(); show(); });
+      $('#allCourses').addEventListener('click', () => { every = true; drawCourses(); });
+      $('#rwider').addEventListener('click', () => types[0].click());
+      redraw();
     }).catch(() => { const el = $('#courses'); if (el) el.innerHTML = '<p>Could not load the resource list. Reload the page to try again.</p>'; });
   }
 
@@ -827,7 +850,7 @@
     if (!cloud || !cst.user) return;
     setSync('syncing');
     try {
-      await cloud.save(done, store.get('gatehub.plan.v1', null));
+      await cloud.save(cleanDone(done), cleanPlan(store.get('gatehub.plan.v1', null)));
       store.set('gatehub.dirty', 0);
       setSync('saved');
     } catch (e) { setSync('error', cloud.friendly(e)); }
@@ -872,7 +895,7 @@
       }
       store.set('gatehub.done.v1', done);
       store.set('gatehub.syncedUid', uid);
-      if (upload) await cloud.save(done, store.get('gatehub.plan.v1', null));
+      if (upload) await cloud.save(cleanDone(done), cleanPlan(store.get('gatehub.plan.v1', null)));
       store.set('gatehub.dirty', 0);
       setSync('saved');
       if (JSON.stringify([Object.keys(done).sort(), store.get('gatehub.plan.v1', null)]) !== before && !['feedback', 'account'].includes(route().v)) { editing = false; render(); }
@@ -1272,11 +1295,11 @@
   }
   /* moving between pages: the old page fades away (a snapshot, so its glass stays intact), and the new
      page's cards rise and frost in one after another, numbers counting up and bars filling */
-  const GateRing = window.GateRing || { attach: () => false, detach() {}, wake() {}, select() {}, quad: () => null };   /* the page still works if ring.js didn't load */
+  const GateRing = window.GateRing || { attach: () => false, detach() {}, wake() {}, select() {}, open: () => false };   /* the page still works if ring.js didn't load */
   const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let quiet = false;   /* set when a poster zoom already covers the page change */
+  let quiet = false;   /* set when an opening poster already covers the page change */
   function go() {
-    if (!quiet && document.startViewTransition && !calmMotion.matches && last && location.hash !== '#look') document.startViewTransition(render);
+    if (!quiet && document.startViewTransition && !calmMotion.matches && last && location.hash !== '#look') document.startViewTransition(render).ready.catch(() => {});   /* skipped when you move on quickly: fine */
     else render();
     quiet = false;
   }
@@ -1321,7 +1344,9 @@
     const go = (i, e) => {   /* reduced motion and "open in a new tab" clicks behave like any link */
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault(); setCur(i);
-      if (calmMotion.matches || !GateRing.quad(i)) location.hash = '#s-' + M[i].id; else openPoster(P[i], i);
+      const to = '#s-' + M[i].id;
+      /* the poster covers the screen, the subject page is drawn underneath, and the poster rolls away */
+      if (calmMotion.matches || !GateRing.open(i, () => { quiet = true; location.hash = to; })) location.hash = to;
     };
     homeCur = homeStep = -1;
     stage.classList.toggle('flat', calmMotion.matches);
@@ -1344,30 +1369,6 @@
     list.addEventListener('focusin', pick);
     list.addEventListener('click', e => { const l = e.target.closest('a[data-i]'); if (l) go(+l.dataset.i, e); });
     $$('.split', app).forEach(h => splitIO.observe(h));
-  }
-  /* opening a subject: its poster leaves the ring and grows from A4 to fill the screen, the subject page is
-     drawn underneath, and the poster slides up like a page to reveal it */
-  function openPoster(d, i) {
-    if ($('.zoom')) return;
-    const q = GateRing.quad(i), vw = innerWidth, vh = innerHeight, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    const T = mid(q[0], q[1]), B = mid(q[3], q[2]), Lf = mid(q[0], q[3]), R = mid(q[1], q[2]);
-    /* start exactly where the ring shows it: same height, lean and foreshortened width */
-    const h0 = Math.hypot(B[0] - T[0], B[1] - T[1]), w0 = h0 / 1.4146, cx = (T[0] + B[0]) / 2, cy = (T[1] + B[1]) / 2;
-    const turn = Math.atan2(T[0] - B[0], B[1] - T[1]), thin = Math.max(.05, Math.hypot(R[0] - Lf[0], R[1] - Lf[1]) / w0);
-    const em = h0 / 14.5, end = Math.min(vh / 14.5, vw / 10.25, 48);
-    const z = document.createElement('div');
-    z.className = 'zoom poster';
-    z.style.setProperty('--a', d.a); z.style.setProperty('--b', d.b); z.style.setProperty('--grain', `url(${GateRing.grain()})`);
-    z.innerHTML = `<span class="pn">${d.no}</span><span class="pm">${d.marks}</span><span class="pg">${esc(d.glyph)}</span><b>${esc(d.name)}</b><span class="pt">${d.meta}</span>`;
-    document.body.append(z); GateRing.hide(i);
-    z.animate([{ left: cx - w0 / 2 + 'px', top: cy - h0 / 2 + 'px', width: w0 + 'px', height: h0 + 'px', fontSize: em + 'px', borderRadius: .875 * em + 'px', transform: `rotate(${turn}rad) scaleX(${thin})`, boxShadow: '0 30px 90px rgb(20 4 10 / 0)' },
-      { left: '0px', top: '0px', width: vw + 'px', height: vh + 'px', fontSize: end + 'px', borderRadius: '0px', transform: 'rotate(0rad) scaleX(1)' }],
-      { duration: 800, easing: 'cubic-bezier(.6, 0, .15, 1)', fill: 'forwards' })
-      .onfinish = () => {
-        quiet = true; location.hash = '#s-' + M[i].id;
-        z.animate([{ transform: 'none' }, { transform: 'translateY(-104%)' }], { duration: 750, delay: 150, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' })
-          .onfinish = () => z.remove();
-      };
   }
   /* section titles spell themselves in when they first come into view */
   const splitIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); splitIO.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });

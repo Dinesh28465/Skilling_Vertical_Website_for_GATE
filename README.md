@@ -74,10 +74,14 @@ there is no server of our own.
   saving progress in the browser only.
 - **Security rules:** `firebase/firestore.rules`. They decide who can read or write what, so they are the real
   protection. After changing the file, paste it into Firebase console → Firestore Database → Rules → **Publish**.
-  - Each person can read and change only their own progress (`users/{uid}`).
-  - Anyone signed in can file a report, one a minute (`complaints`, `limits`). Testers see only their own.
+  - Only Google accounts with a confirmed address count as signed in.
+  - Each person can read and change only their own progress (`users/{uid}`). Nobody can list users, admins included.
+    Only topic ticks and planner settings fit in it; anything else is refused.
+  - Anyone signed in can file a report, one a minute (`complaints`, `limits`). Testers see only their own. The limit
+    can't be skipped by deleting its note or by packing several reports into one request.
   - Admins read every report, change its status and reply.
   - Nobody can make themselves an admin from the website.
+  - `node firebase/test_rules.mjs` tries 35 cases (normal use and attacks) against the file. Run it after every change.
 - **Add or remove an admin:** Firebase console → Firestore Database → Data → collection `admins` → add a document
   whose ID is the person's Google email in lowercase (any field, for example `role: admin`). Delete the document to
   remove them. Admins see **All tester reports** at the bottom of the Feedback page.
@@ -114,12 +118,11 @@ use it (signed in on that browser before, or opening Account or Feedback), so mo
   - The home page opens on a pinned stage that moves only as you scroll: the ten subject posters wait round the
     headline, swoop in one by one and settle into a ring, which then turns on its own; further down it moves to the
     side and the subject list comes out. The arrow steps down the list as you scroll (or follows your pointer), and the
-    ring stops and turns that subject to the front. Opening a subject, from the list or a poster, grows its poster to
-    fill the screen and slides it up like a page.
+    ring stops and turns that subject to the front. Opening a subject, from the list or a poster: its poster flies out
+    and grows to fill the screen while the others scatter, then the sheet rolls up like paper to show the subject page.
   - The ring is drawn on the graphics card (WebGL 2) in `ring.js`, with no libraries. Each poster is one curved sheet;
     the scroll is smoothed through a spring; fast posters, the screen's edges and loose sheets split light into colours.
-    It draws only while something moves. `paint()` there repeats the `.poster` design from `style.css`, so change both
-    together. Devices without WebGL 2 or a working graphics
+    It draws only while something moves. `paint()` there is the poster's design. Devices without WebGL 2 or a working graphics
     card show the headline and the list.
   - A thin row of ticks on the right edge shows how far down the page you are (wide screens only).
   - People who ask their device for reduced motion get none of this, just instant changes; the home stage then
@@ -158,7 +161,7 @@ site/            the website that gets published (static HTML, CSS, JS)
   guides/        PDF copies of each guide, offered as downloads
 guides-src/      the TA guides (source of the topic pages) and links-to-add.csv
 tools/           build_content.py (converter), site_rules.py (links and past-question rules), check_links.py
-firebase/        firestore.rules, the database security rules
+firebase/        firestore.rules, the database security rules, and test_rules.mjs, which checks them
 .github/         publish, weekly link check, Dependabot
 ```
 
