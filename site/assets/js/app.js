@@ -198,6 +198,13 @@
     return `<div class="week-peek"><h3><span>Week ${wk.n} of ${plan.totalWeeks}</span><a href="#planner" style="font-size:14px">Open plan</a></h3>${rows}</div>`;
   }
 
+  /* what each subject's poster says, for the ring (ring.js paints it) and for the poster that opens */
+  /* shortcut: soft hyphens for the two names too long for a poster line; add any new long subject name here */
+  const SHY = { Electromagnetics: 'Electro\u00admagnetics', Communications: 'Communi\u00adcations' };
+  const posters = () => M.map((s, i) => {
+    const h = HUE[s.id] || ['#88aaaa', '#557777'];
+    return { a: h[0], b: h[1], no: String(i + 1).padStart(2, '0'), marks: `≈ ${s.marks} marks`, glyph: s.glyph, name: SHY[s.name] || s.name, meta: `${study(s).length} topics · ~${s.hours} h` };
+  });
   function vHome() {
     const days = daysTo(SITE.examStart || '2027-02-06');
     const topics = M.reduce((a, s) => a + study(s).length, 0);
@@ -206,22 +213,10 @@
     const doneN = M.reduce((a, s) => a + subjectProgress(s).d, 0);
     const frac = topics ? doneN / topics : 0;
     const C = 2 * Math.PI * 76;
-    /* shortcut: soft hyphens for the two names too long for a poster line; add any new long subject name here */
-    const shy = { Electromagnetics: 'Electro\u00admagnetics', Communications: 'Communi\u00adcations' };
-    /* a poster face is six rows hinged from its middle, each showing its slice of the poster, so the
-       ends can curl like paper (the script sets --curl) */
-    const sheet = face => {
-      const chain = (side, ks) => ks.reduceRight((inner, k) => `<span class="strip ${side}"><span class="slice"><span class="poster" style="top:calc(var(--h) * ${-k} / 6)">${face}</span></span>${inner}</span>`, '');
-      return chain('d', [3, 4, 5]) + chain('u', [2, 1, 0]);
-    };
-    const poster = (s, i) => `<span class="pn">${String(i + 1).padStart(2, '0')}</span><span class="pm">≈ ${s.marks} marks</span>
-      <span class="pg">${esc(s.glyph)}</span><b>${esc(shy[s.name] || s.name)}</b><span class="pt">${study(s).length} topics · ~${s.hours} h</span>`;
     return `
     <section class="stage">
       <div class="stage-pin">
-        <div class="orbit" aria-hidden="true"><div class="orbit-move"><div class="orbit-tilt"><div class="orbit-spin">${M.map((s, i) => {
-          const h = HUE[s.id] || ['#8aa', '#577'], face = poster(s, i);
-          return `<a class="orb" href="#s-${s.id}" tabindex="-1" style="--i:${i};--a:${h[0]};--b:${h[1]}"><span class="face">${sheet(face)}</span><span class="face back">${sheet(face)}</span></a>`; }).join('')}</div></div></div></div>
+        <div class="orbit" aria-hidden="true"></div>
         <div class="stage-intro">
           <h1 class="stage-title" aria-label="Every GATE EC resource, one click away"><span aria-hidden="true">${chars('Every GATE EC resource,')} <em>${chars('(one click)', 20)}</em> ${chars('away', 30)}</span></h1>
           <p class="lede">Topic-by-topic guides written by TAs, each linking straight to the NPTEL lectures, textbook chapters and practice sets worth your time.</p>
@@ -1260,7 +1255,7 @@
     if (r.v === 'topic') { wireSidebar(); afterTopic(r.sid, r.tid); }
     if (r.v === 'planner') { if ($('#planSummary')) wirePlannerForm(); else wirePlan(); }
     if (r.v === 'resources') wireResources();
-    if (r.v === 'home') wireHome();
+    if (r.v === 'home') wireHome(); else GateRing.detach();
     if (r.v === 'account') drawAccount();
     if (r.v === 'feedback') drawFeedback();
     const fresh = key !== last;
@@ -1277,6 +1272,7 @@
   }
   /* moving between pages: the old page fades away (a snapshot, so its glass stays intact), and the new
      page's cards rise and frost in one after another, numbers counting up and bars filling */
+  const GateRing = window.GateRing || { attach: () => false, detach() {}, wake() {}, select() {}, quad: () => null };   /* the page still works if ring.js didn't load */
   const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let quiet = false;   /* set when a poster zoom already covers the page change */
   function go() {
@@ -1313,52 +1309,62 @@
   }
   /* home: the subject list beside the ring. The current subject (under your pointer, or reached by
      scrolling) gets the arrow, and the ring stops and turns its poster to the front */
-  let homeCur = -1;
+  let homeCur = -1, homeStep = -1;
   function setCur(i) {
     if (i === homeCur) return;
     homeCur = i;
     $$('.stage-index li').forEach((li, j) => { li.classList.toggle('on', j === i); li.style.setProperty('--dist', Math.abs(j - i)); });
-    $$('.orb').forEach((o, j) => o.classList.toggle('cur', j === i));
-    kickSpin();
+    GateRing.select(i);
   }
   function wireHome() {
-    homeCur = -1; setCur(0);
-    hs.spin = 0; hs.cards = ''; hs.p = -1; hs.vel = 0;
-    const plain = e => calmMotion.matches || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
-    const list = $('.stage-index'), pick = e => { const a = e.target.closest('a[data-i]'); if (a) setCur(+a.dataset.i); };
+    const stage = $('.stage'), intro = $('.stage-intro'), list = $('.stage-index'), P = posters();
+    const go = (i, e) => {   /* reduced motion and "open in a new tab" clicks behave like any link */
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault(); setCur(i);
+      if (calmMotion.matches || !GateRing.quad(i)) location.hash = '#s-' + M[i].id; else openPoster(P[i], i);
+    };
+    homeCur = homeStep = -1;
+    stage.classList.toggle('flat', calmMotion.matches);
+    const noRing = () => { stage.classList.add('flat'); $('.orbit').remove(); };   /* no graphics card or no WebGL 2: headline and list only */
+    const ring = GateRing.attach({
+      stage, pin: $('.stage-pin'), orbit: $('.orbit'), intro, index: list, flat: calmMotion.matches, posters: P, onPick: go, onFail: noRing,
+      onFrame(p) {   /* p: how far through the stage you are, smoothed */
+        if (calmMotion.matches) return;
+        const o = Math.max(0, 1 - p / .05);   /* the headline is gone before the posters move */
+        intro.style.opacity = o.toFixed(3); intro.style.visibility = o ? '' : 'hidden';
+        stage.classList.toggle('listing', p > .52);
+        const step = p > .56 ? Math.min(M.length - 1, Math.floor(Math.max(0, (p - .58) / .4) * M.length)) : 0;
+        if (step !== homeStep) { homeStep = step; setCur(step); }
+      }
+    });
+    if (!ring) noRing();
+    setCur(0);
+    const pick = e => { const a = e.target.closest('a[data-i]'); if (a) setCur(+a.dataset.i); };
     list.addEventListener('pointerover', pick);
     list.addEventListener('focusin', pick);
-    list.addEventListener('click', e => {
-      const l = e.target.closest('a[data-i]');
-      if (!l || plain(e)) return;
-      e.preventDefault(); setCur(+l.dataset.i);
-      const o = $$('.orb')[+l.dataset.i];
-      openPoster(o.firstElementChild, o);
-    });
-    $('.orbit').addEventListener('click', e => {
-      const o = e.target.closest('.orb');
-      if (!o || plain(e)) return;
-      e.preventDefault(); openPoster(e.target.closest('.face'), o);
-    });
+    list.addEventListener('click', e => { const l = e.target.closest('a[data-i]'); if (l) go(+l.dataset.i, e); });
     $$('.split', app).forEach(h => splitIO.observe(h));
   }
-  /* opening a subject: its A4 poster grows to fill the screen, the subject page is drawn underneath,
-     and the poster slides up like a page to reveal it */
-  function openPoster(face, o) {
+  /* opening a subject: its poster leaves the ring and grows from A4 to fill the screen, the subject page is
+     drawn underneath, and the poster slides up like a page to reveal it */
+  function openPoster(d, i) {
     if ($('.zoom')) return;
-    const r = face.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
-    const h0 = r.height, w0 = h0 / 1.414, x0 = r.left + (r.width - w0) / 2;   /* the ring tilts the card, so take its height and keep A4 */
-    const k0 = h0 / 232, k1 = Math.min(vh / 232, vw / 164, 3);   /* 232 px is the poster's height at font-size 16px */
+    const q = GateRing.quad(i), vw = innerWidth, vh = innerHeight, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const T = mid(q[0], q[1]), B = mid(q[3], q[2]), Lf = mid(q[0], q[3]), R = mid(q[1], q[2]);
+    /* start exactly where the ring shows it: same height, lean and foreshortened width */
+    const h0 = Math.hypot(B[0] - T[0], B[1] - T[1]), w0 = h0 / 1.4146, cx = (T[0] + B[0]) / 2, cy = (T[1] + B[1]) / 2;
+    const turn = Math.atan2(T[0] - B[0], B[1] - T[1]), thin = Math.max(.05, Math.hypot(R[0] - Lf[0], R[1] - Lf[1]) / w0);
+    const em = h0 / 14.5, end = Math.min(vh / 14.5, vw / 10.25, 48);
     const z = document.createElement('div');
     z.className = 'zoom poster';
-    for (const v of ['--a', '--b']) z.style.setProperty(v, o.style.getPropertyValue(v));   /* the subject's colours (not the ring position) */
-    z.innerHTML = face.querySelector('.poster').innerHTML;
-    document.body.append(z); o.style.visibility = 'hidden';
-    z.animate([{ left: x0 + 'px', top: r.top + 'px', width: w0 + 'px', height: h0 + 'px', fontSize: 16 * k0 + 'px', borderRadius: 14 * k0 + 'px' },
-      { left: '0px', top: '0px', width: vw + 'px', height: vh + 'px', fontSize: 16 * k1 + 'px', borderRadius: '0px' }],
-      { duration: 750, easing: 'cubic-bezier(.6, 0, .15, 1)', fill: 'forwards' })
+    z.style.setProperty('--a', d.a); z.style.setProperty('--b', d.b); z.style.setProperty('--grain', `url(${GateRing.grain()})`);
+    z.innerHTML = `<span class="pn">${d.no}</span><span class="pm">${d.marks}</span><span class="pg">${esc(d.glyph)}</span><b>${esc(d.name)}</b><span class="pt">${d.meta}</span>`;
+    document.body.append(z); GateRing.hide(i);
+    z.animate([{ left: cx - w0 / 2 + 'px', top: cy - h0 / 2 + 'px', width: w0 + 'px', height: h0 + 'px', fontSize: em + 'px', borderRadius: .875 * em + 'px', transform: `rotate(${turn}rad) scaleX(${thin})`, boxShadow: '0 30px 90px rgb(20 4 10 / 0)' },
+      { left: '0px', top: '0px', width: vw + 'px', height: vh + 'px', fontSize: end + 'px', borderRadius: '0px', transform: 'rotate(0rad) scaleX(1)' }],
+      { duration: 800, easing: 'cubic-bezier(.6, 0, .15, 1)', fill: 'forwards' })
       .onfinish = () => {
-        quiet = true; location.hash = o.getAttribute('href');
+        quiet = true; location.hash = '#s-' + M[i].id;
         z.animate([{ transform: 'none' }, { transform: 'translateY(-104%)' }], { duration: 750, delay: 150, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' })
           .onfinish = () => z.remove();
       };
@@ -1366,135 +1372,14 @@
   /* section titles spell themselves in when they first come into view */
   const splitIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); splitIO.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
 
-  /* scrolling: the ticks on the page edge follow along. The home stage stays pinned and everything in it
-     moves only as you scroll:
-       0 – .05  the headline fades; the posters wait round the edges of the screen, clear of it
-     .05 – .30  one after another, the posters fly in to a spot just outside their place in the ring, then slide
-                straight in (the ring is wider further out, so neighbours never touch); in flight they curl like
-                paper and blur with speed. Once all are in, the ring turns on its own
-     .42 – .54  the ring slides to the side and leans over, and the subject list comes out
-     .58 – .98  the arrow steps down the list; the ring stops and turns each subject to the front
-     Only transforms and opacity change, so the browser never has to lay the page out again. */
-  /* paper grain for the posters: a small tile of faint light and dark specks, painted once */
-  try {
-    const c = document.createElement('canvas'); c.width = c.height = 180;
-    const g = c.getContext('2d'), img = g.createImageData(180, 180);
-    for (let i = 0; i < img.data.length; i += 4) { img.data[i] = img.data[i + 1] = img.data[i + 2] = Math.random() < .5 ? 0 : 255; img.data[i + 3] = Math.random() * 26; }
-    g.putImageData(img, 0, 0);
-    /* its own rule with no style variables in it: a rule that mixes this long image with var() is re-read for
-       every poster on every frame */
-    const st = document.createElement('style');
-    st.textContent = `.poster::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: url(${c.toDataURL()}) 0 0 / 180px; }`;
-    document.head.append(st);
-  } catch (e) { /* no canvas: the posters simply stay smooth */ }
-  const ticks = $('#ticks'), narrow = matchMedia('(max-width: 720px)');
-  const clamp01 = v => Math.min(1, Math.max(0, v)), ease = t => t * t * (3 - 2 * t), norm = d => ((d + 180) % 360 + 360) % 360 - 180;
-  /* where each poster waits before you scroll: round the edges of the screen, clear of the headline.
-     x and y are fractions of the stage from its middle, then depth (px), turn and lean (deg) */
-  const SCATTER = {
-    wide: [[-.3, -.5, 60, 14, -10], [-.05, -.55, -120, -20, 8], [.22, -.5, 100, 18, -6], [.46, -.25, 40, -16, 10], [.46, .22, 140, 24, -8],
-      [.34, .52, -80, -12, 6], [.08, .55, 120, 20, -10], [-.22, .52, -40, -26, 12], [-.46, .18, 160, 16, -4], [-.46, -.3, -60, -10, 9]],
-    narrow: [[-.5, -.38, 40, 16, -10], [-.24, -.35, 0, -20, 8], [.02, -.41, 60, 22, -6], [.27, -.36, 20, -14, 12], [.52, -.4, 80, 26, -8],
-      [-.52, .34, 30, -18, 6], [-.26, .36, 0, 24, -12], [0, .33, 50, -22, 10], [.25, .35, 10, 18, -6], [.5, .34, 60, -26, 8]]
-  };
-  const hs = { r: 0, sel: false, on: false, spin: 0, t: 0, raf: 0, cards: '', p: 0, vel: 0 };   /* home stage: how gathered the posters are, selecting, visible, spin angle */
-  function spinTick(t) {
-    hs.raf = 0;
-    const el = $('.orbit-spin');
-    if (!el) return;
-    const dt = hs.t ? Math.min(.05, (t - hs.t) / 1000) : 0;
-    hs.t = t;
-    let more = false;
-    if (hs.sel) {   /* turn the chosen subject to the front */
-      const gap = norm(-Math.max(homeCur, 0) * 36 - hs.spin);
-      hs.spin += gap * (1 - Math.exp(-dt * 6));
-      more = Math.abs(gap) > .05;
-    } else if (hs.r === 1) { hs.spin -= dt * 360 / 32; more = true; }   /* one turn every 32 s */
-    if (hs.r === 1) hs.spin = norm(hs.spin);
-    el.style.transform = `rotateY(${(hs.spin * hs.r).toFixed(2)}deg)`;   /* unwinds as the posters scatter again */
-    if (more && hs.on) hs.raf = requestAnimationFrame(spinTick); else hs.t = 0;
-  }
-  function kickSpin() { if (!hs.raf) hs.raf = requestAnimationFrame(spinTick); }
+  /* scrolling: the ticks on the page edge follow along; the home page's ring follows in ring.js */
+  const ticks = $('#ticks');
   let sraf = 0;
   function onScrollFrame() {
     sraf = 0;
     const max = document.documentElement.scrollHeight - innerHeight;
     if (ticks) { ticks.style.setProperty('--sp', max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0); ticks.hidden = max < 200; }
-    const stage = $('.stage');
-    if (!stage || calmMotion.matches) return;
-    const pin = stage.firstElementChild, r = stage.getBoundingClientRect(), pr = pin.getBoundingClientRect();
-    const p = clamp01((pr.top - r.top) / ((r.height - pr.height) || 1)), n = narrow.matches;
-    const al = clamp01((p - .05) / .25), a = ease(al), k = ease(clamp01((p - .42) / .12));
-    hs.vel = hs.p < 0 ? 0 : Math.max(Math.abs(p - hs.p), hs.vel * .82); hs.p = p;   /* scroll speed, easing off after you stop */
-    const orbit = pin.firstElementChild, move = orbit.firstElementChild, tilt = move.firstElementChild, orbs = tilt.firstElementChild.children;
-    hs.on = r.bottom > 0; hs.r = a; hs.sel = p > .56;
-    stage.classList.toggle('ringed', a > .9);
-    orbit.classList.toggle('away', !hs.on);
-    /* 1. posters: from the edges into the ring (only rewritten while that is happening) */
-    const key = `${al.toFixed(4)} ${pr.width} ${pr.height}`, blurNow = hs.vel > .0004;
-    if (key !== hs.cards || blurNow || hs.blurred) {
-      const fresh = key !== hs.cards;
-      hs.cards = key; hs.blurred = blurNow;
-      const S = SCATTER[n ? 'narrow' : 'wide'], cs = getComputedStyle(orbs[0]), R = parseFloat(cs.getPropertyValue('--R'));
-      const cw = parseFloat(cs.width) / 2 + 26, ch = parseFloat(cs.height) / 2 + 26, P = parseFloat(getComputedStyle(orbit).perspective);   /* + room for curled ends */
-      const intro = $('.stage-intro', pin), ax = orbit.clientWidth / 2, ay = orbit.clientHeight * (n ? .45 : .48);   /* the ring's anchor in the stage */
-      const L = intro.offsetLeft - ax, Rt = L + intro.offsetWidth, T = intro.offsetTop - ay, B = T + intro.offsetHeight;
-      [...orbs].forEach((o, i) => {
-        const [sx, sy, sz, sr, sq] = S[i % S.length], ring = norm(i * 36), f = P / (P - sz), dir = i % 2 ? 1 : -1;
-        const ai = ease(clamp01((al - i * .03) / .73)), u = clamp01(ai / .65), v = clamp01((ai - .65) / .35);   /* this poster's own flight */
-        const fly = Math.sin(Math.PI * u) + .5 * Math.sin(Math.PI * v);   /* 1 mid-flight, 0 at rest */
-        if (fresh) {
-          let x = sx * pr.width, y = sy * pr.height;
-          /* if a waiting poster would cover the headline (small screens), push it straight out until it clears */
-          const clear = (x > 0 ? x - cw >= Rt / f : x + cw <= L / f) || (y > 0 ? y - ch >= B / f : y + ch <= T / f);
-          if (!clear) { const t = Math.min(x ? (x > 0 ? Rt / f + cw : L / f - cw) / x : Infinity, y ? (y > 0 ? B / f + ch : T / f - ch) / y : Infinity); x *= t; y *= t; }
-          /* a poster bound for the back of the ring waits showing its back, so on the way none turns more than 90° (fast turns read as flicker) */
-          const face = (Math.abs(ring) > 90 ? (ring > 0 ? 180 : -180) : 0) + sr;
-          /* fly to a spot 1.6 R out along its place in the ring, already facing outwards (u), then slide straight in to R (v) */
-          const D = R * 1.6 * u - R * .6 * v;
-          o.style.transform = `translate3d(${(x * (1 - u)).toFixed(1)}px, ${(y * (1 - u)).toFixed(1)}px, ${(sz * (1 - u)).toFixed(1)}px) `
-            + `rotateY(${(face + (ring - face) * u).toFixed(2)}deg) translateZ(${D.toFixed(1)}px) rotateZ(${(sq * (1 - u)).toFixed(2)}deg)`;
-          /* the ends curl: some at rest, most in flight (some sheets flick the other way), least in the ring so posters read well */
-          const curl = 10 - 4 * ai + 14 * Math.sin(Math.PI * u) * (dir > 0 ? 1 : -.4) + 4 * Math.sin(Math.PI * v);
-          const c = Math.round(curl * 2) / 2;
-          if (c !== o.$curl) {
-            o.$curl = c;
-            /* each hinge is turned directly (a shared style variable would make the browser recheck every element in the poster);
-               the second hinge out turns 0.35 of the curl, the outermost the full curl; the back's turn the other way */
-            o.$hinges ??= [...o.querySelectorAll('.strip')].map(e => { const lvl = e.parentElement.classList.contains('strip') ? (e.parentElement.parentElement.classList.contains('strip') ? 1 : .35) : 0;
-              return [e, lvl * (e.classList.contains('d') ? 1 : -1) * (e.closest('.back') ? -1 : 1)]; }).filter(h => h[1]);
-            for (const [e, f] of o.$hinges) e.style.transform = `rotateX(${(c * f).toFixed(1)}deg)`;
-          }
-        }
-        /* motion blur: grows with scroll speed while this poster is moving; whole-pixel steps, so it repaints rarely.
-           It blurs the artwork inside each row (a blur on the whole sheet would flatten its curl and make it jump) */
-        const mb = blurNow ? Math.min(4, Math.round(hs.vel * 900 * fly)) : 0;
-        if (mb !== o.$mb) {
-          o.$mb = mb;
-          o.$art ??= o.querySelectorAll('.slice .poster');
-          for (const e of o.$art) e.style.filter = mb ? `blur(${mb}px)` : '';
-        }
-      });
-    }
-    if (hs.vel > .0004) { cancelAnimationFrame(sraf); sraf = requestAnimationFrame(onScrollFrame); } else hs.vel = 0;   /* let the blur fade after you stop */
-    /* 2. the ring: leans back as it forms, then slides to the side */
-    const y0 = n ? 45 : 48;   /* % of the stage */
-    let x = 27 * k, y = 2 * k, sc = 1 - .1 * k;
-    if (n) {   /* phones: the ring goes below the list, sized to fit the space above the tab bar (84 px) */
-      const idx = $('.stage-index', pin), top = idx.offsetTop + idx.offsetHeight, bot = orbit.clientHeight - 84;
-      const need = orbs[0].offsetHeight * 1.35 + parseFloat(getComputedStyle(orbs[0]).getPropertyValue('--R')) * .5;
-      x = 12 * k; y = ((top + bot) / 2 / orbit.clientHeight * 100 - y0) * k; sc = 1 - (1 - Math.min(.9, (bot - top) / need)) * k;
-    }
-    orbit.style.perspectiveOrigin = `${(50 + x).toFixed(2)}% ${(y0 + y).toFixed(2)}%`;
-    move.style.transform = `translate(${(pr.width * x / 100).toFixed(1)}px, ${(pr.height * y / 100).toFixed(1)}px) scale(${sc.toFixed(3)})`;
-    tilt.style.transform = `rotateZ(${(-7 * k).toFixed(2)}deg) rotateX(${(-12 * a - 2 * k).toFixed(2)}deg)`;   /* the ring seen a little from above */
-    /* 3. the headline fades before the posters move */
-    const intro = $('.stage-intro', pin), o = clamp01(1 - p / .05);
-    intro.style.opacity = o.toFixed(3); intro.style.visibility = o ? '' : 'hidden';
-    /* 4. the list, and the arrow stepping down it */
-    stage.classList.toggle('listing', p > .52);
-    if (hs.sel) setCur(Math.min(M.length - 1, Math.floor(clamp01((p - .58) / .4) * M.length)));
-    kickSpin();
+    GateRing.wake();
   }
   addEventListener('scroll', () => { if (!sraf) sraf = requestAnimationFrame(onScrollFrame); }, { passive: true });
 

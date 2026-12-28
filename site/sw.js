@@ -2,7 +2,7 @@
    Always tries the network first, so a fresh deploy shows up straight away; the saved copy
    is only used when the network is down or too slow. Only same-origin files are stored. */
 const CACHE = 'gatehub-v1';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'assets/css/style.css', 'assets/js/config.js', 'assets/js/app.js',
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'assets/css/style.css', 'assets/js/config.js', 'assets/js/ring.js', 'assets/js/app.js',
   'assets/data/manifest.js', 'assets/img/icon-192.png'];
 
 self.addEventListener('install', e => {
